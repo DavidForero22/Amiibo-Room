@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import { STORAGE_KEYS } from "../storageKeys";
 
 /** How long `theme-switching` stays on <body>; covers the room's lamp and window animations. */
 const THEME_SWITCH_MS = 1000;
@@ -30,14 +31,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     // 1. Initialize state lazily
     const [theme, setTheme] = useState<Theme>(() => {
         // Read the value from local storage to prevent flickering on reload
-        const savedTheme = localStorage.getItem("amiiboFinderSiteTheme");
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
         return (savedTheme as Theme) || "light";
     });
     const switchTimer = useRef<number | undefined>(undefined);
 
     useEffect(() => {
         // 2. Synchronization
-        localStorage.setItem("amiiboFinderSiteTheme", theme);
+        localStorage.setItem(STORAGE_KEYS.theme, theme);
 
         // Update the DOM body class based on the current theme state.
         // This ensures the visual styles match the React state.

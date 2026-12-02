@@ -4,7 +4,7 @@
  */
 const en = {
 	common: {
-		appName: "Amiibo Safari",
+		appName: "Amiibo Room",
 		skipToContent: "Skip to content",
 		dismiss: "Dismiss message",
 	},
@@ -13,7 +13,7 @@ const en = {
 		changeTo: "Change language",
 	},
 	header: {
-		homeLink: "Amiibo Safari, go to your collection",
+		homeLink: "Amiibo Room, go to your collection",
 		navLabel: "Main",
 		nav: {
 			collection: "Collection",
@@ -42,7 +42,7 @@ const en = {
 			nothingToExport: "Nothing to export yet. Unlock a figure first.",
 			exported: "Collection exported as a .json file.",
 			imported: "Collection imported. Your shelves are restocked.",
-			importInvalid: "That file isn't an Amiibo Safari export. Choose a .json file saved from this site.",
+			importInvalid: "That file isn't an Amiibo Room export. Choose a .json file saved from this site.",
 			importRead: "The file couldn't be read. Try choosing it again.",
 			deleted: "Collection deleted. Your shelves are empty.",
 		},
@@ -69,15 +69,15 @@ const en = {
 	},
 	seo: {
 		home: {
-			title: "Amiibo Safari: collect Amiibo figures",
+			title: "Amiibo Room: collect Amiibo figures",
 			description: "Build your virtual Amiibo collection: open mystery gifts, unlock new figures and display your favorites!",
 		},
 		unlock: {
-			title: "Amiibo Safari: Unlock a new Amiibo figure",
+			title: "Amiibo Room: Unlock a new Amiibo figure",
 			description: "Open the mystery gift and meet the next Amiibo figure joining your collection. A new delivery arrives every two hours.",
 		},
 		notFound: {
-			title: "Amiibo Safari: Page not found",
+			title: "Amiibo Room: Page not found",
 			description: "This page doesn't exist. Head back to your Amiibo collection or open your next gift.",
 			heading: "This page isn't on the shelf.",
 			back: "Back to your collection",

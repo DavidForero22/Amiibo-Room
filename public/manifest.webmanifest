@@ -1,6 +1,6 @@
 {
-  "name": "Amiibo Safari",
-  "short_name": "Amiibo Safari",
+  "name": "Amiibo Room",
+  "short_name": "Amiibo Room",
   "description": "Open a mystery gift every two hours and fill your room with Amiibo figures.",
   "start_url": "/",
   "scope": "/",

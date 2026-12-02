@@ -1,4 +1,4 @@
-<h1 align="center">Amiibo Safari</h1>
+<h1 align="center">Amiibo Room</h1>
 
 <p align="center">
 <em>Unlock, collect, and manage your favorite Nintendo figures in this Gacha-style Amiibo discovery experience.</em>
@@ -38,9 +38,9 @@ To run this project locally, ensure you have Node.js installed and run the follo
 
 
 ```bash
-git clone https://github.com/your-username/amiibo-finder.git
+git clone https://github.com/your-username/amiibo-room.git
 
-cd amiibo-finder
+cd amiibo-room
 
 npm install
 

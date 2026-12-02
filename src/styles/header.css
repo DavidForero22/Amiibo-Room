@@ -239,7 +239,7 @@
 
 /* Narrow phones: brand mark only, so logo and actions share one row
    (the link keeps its accessible name through aria-label) */
-@media (max-width: 420px) {
+@media (max-width: 440px) {
     .brand-name {
         display: none;
     }

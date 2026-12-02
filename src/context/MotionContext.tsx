@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { STORAGE_KEYS } from "../storageKeys";
 
-const STORAGE_KEY = "amiiboFinderMotion";
 const OS_QUERY = "(prefers-reduced-motion: reduce)";
 
 interface MotionContextType {
@@ -14,7 +14,7 @@ const MotionContext = createContext<MotionContextType | undefined>(undefined);
 /** The user's saved choice, or null when they have not made one. */
 const readStored = (): boolean | null => {
     try {
-        const value = localStorage.getItem(STORAGE_KEY);
+        const value = localStorage.getItem(STORAGE_KEYS.motion);
         if (value === "reduce") return true;
         if (value === "full") return false;
     } catch {
@@ -49,7 +49,7 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const next = !reduceMotion;
         setStored(next);
         try {
-            localStorage.setItem(STORAGE_KEY, next ? "reduce" : "full");
+            localStorage.setItem(STORAGE_KEYS.motion, next ? "reduce" : "full");
         } catch {
             /* storage unavailable: the choice lasts for this visit */
         }

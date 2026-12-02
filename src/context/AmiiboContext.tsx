@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import { amiiboId, isAmiiboList } from "../logic/utils";
+import { STORAGE_KEYS } from "../storageKeys";
 
 /**
  * Represents the structure of an Amiibo object.
@@ -66,7 +67,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 
 	// Load from Local Storage on mount
 	useEffect(() => {
-		const stored = localStorage.getItem("amiiboFinderUserList");
+		const stored = localStorage.getItem(STORAGE_KEYS.collection);
 		if (stored) {
 			setUserAmiibos(JSON.parse(stored));
 		}
@@ -78,7 +79,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	 */
 	const saveToStorage = (list: Amiibo[]) => {
 		setUserAmiibos(list);
-		localStorage.setItem("amiiboFinderUserList", JSON.stringify(list));
+		localStorage.setItem(STORAGE_KEYS.collection, JSON.stringify(list));
 	};
 
 	/**
@@ -108,7 +109,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	 * Wipes all data from memory and storage.
 	 */
 	const clearStorage = () => {
-		localStorage.removeItem("amiiboFinderUserList");
+		localStorage.removeItem(STORAGE_KEYS.collection);
 		setUserAmiibos([]);
 	};
 
@@ -126,7 +127,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = `amiibo-collection-${new Date()
+		link.download = `amiibo-room-collection-${new Date()
 			.toISOString()
 			.slice(0, 10)}.json`;
 		document.body.appendChild(link);

@@ -1,0 +1,19 @@
+/**
+ * Every localStorage key the app uses. localStorage is shared by everything
+ * served from the same origin (e.g. other projects on localhost:5173), so each
+ * key carries the app name plus a random id that belongs to this project only.
+ *
+ * index.html reads the theme key before the bundle loads and repeats it as a
+ * literal: change both together.
+ */
+const NAMESPACE = "amiibo-room:7b8ce5f9";
+
+export const STORAGE_KEYS = {
+	collection: `${NAMESPACE}:collection`,
+	catalog: `${NAMESPACE}:catalog`,
+	lastUnlockTime: `${NAMESPACE}:last-unlock-time`,
+	notificationSent: `${NAMESPACE}:notification-sent`,
+	theme: `${NAMESPACE}:theme`,
+	motion: `${NAMESPACE}:motion`,
+	language: `${NAMESPACE}:language`,
+} as const;

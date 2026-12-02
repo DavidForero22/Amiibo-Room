@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import en from "./locales/en";
 import es from "./locales/es";
+import { STORAGE_KEYS } from "../storageKeys";
 
 export const SUPPORTED_LANGUAGES = ["en", "es"] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -33,7 +34,7 @@ i18n
 		load: "languageOnly",
 		detection: {
 			order: ["localStorage", "navigator"],
-			lookupLocalStorage: "amiiboFinderLanguage",
+			lookupLocalStorage: STORAGE_KEYS.language,
 			caches: ["localStorage"],
 		},
 		interpolation: {

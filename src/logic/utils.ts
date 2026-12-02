@@ -1,9 +1,8 @@
 import i18n from "../i18n";
 import type { Amiibo } from "../context/AmiiboContext";
+import { STORAGE_KEYS } from "../storageKeys";
 
 const API_URL = "https://amiiboapi.org/api/amiibo/?type=figure";
-const CACHE_KEY = "amiiboFinderCatalog.v2";
-const LEGACY_CACHE_KEY = "amiiboFinderFullList";
 const CACHE_TTL = 24 * 60 * 60 * 1000;
 
 /** Unique figure id. `head` alone is shared by variants (e.g. Inkling / Inkling - Yellow). */
@@ -45,9 +44,8 @@ export const isAmiiboList = (value: unknown): value is Amiibo[] =>
  * Returns the cached catalog if present and fresh, without touching the network.
  */
 export const readCachedAmiiboList = (): Amiibo[] | null => {
-    localStorage.removeItem(LEGACY_CACHE_KEY);
     try {
-        const raw = localStorage.getItem(CACHE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEYS.catalog);
         if (!raw) return null;
         const cache = JSON.parse(raw) as CatalogCache;
         if (Date.now() - cache.savedAt > CACHE_TTL || !isAmiiboList(cache.list)) {
@@ -92,7 +90,7 @@ export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
 
     try {
         const cache: CatalogCache = { savedAt: Date.now(), list };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(cache));
     } catch {
         // Cache is best-effort; quota errors must not break the unlock.
     }

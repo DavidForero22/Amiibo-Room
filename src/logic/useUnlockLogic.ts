@@ -10,6 +10,7 @@ import {
 	formatTime,
 	triggerBrowserNotification,
 } from "./utils";
+import { STORAGE_KEYS } from "../storageKeys";
 
 const COOLDOWN_TIME = 2 * 60 * 60 * 1000; // 2 Hours in milliseconds
 
@@ -45,7 +46,7 @@ export const useUnlockLogic = () => {
 	// --- TIMER LOGIC ---
 	useEffect(() => {
 		const checkTimer = () => {
-			const lastUnlock = localStorage.getItem("lastUnlockTime");
+			const lastUnlock = localStorage.getItem(STORAGE_KEYS.lastUnlockTime);
 
 			if (lastUnlock) {
 				const elapsed = Date.now() - parseInt(lastUnlock, 10);
@@ -54,7 +55,7 @@ export const useUnlockLogic = () => {
 				if (left > 0) {
 					setRemainingTime(left);
 					// Reset notification flag while waiting
-					localStorage.setItem("amiiboNotificationSent", "false");
+					localStorage.setItem(STORAGE_KEYS.notificationSent, "false");
 				} else {
 					setRemainingTime(0);
 
@@ -62,15 +63,15 @@ export const useUnlockLogic = () => {
 					// and only once per cycle.
 					if (!isFirstCheck.current) {
 						const notificationSent = localStorage.getItem(
-							"amiiboNotificationSent"
+							STORAGE_KEYS.notificationSent
 						);
 
 						if (notificationSent !== "true") {
 							triggerBrowserNotification();
-							localStorage.setItem("amiiboNotificationSent", "true");
+							localStorage.setItem(STORAGE_KEYS.notificationSent, "true");
 						}
 					} else {
-						localStorage.setItem("amiiboNotificationSent", "true");
+						localStorage.setItem(STORAGE_KEYS.notificationSent, "true");
 					}
 				}
 			}
@@ -115,8 +116,8 @@ export const useUnlockLogic = () => {
 				preloadImage(random.imgwebp ?? random.image),
 			]);
 
-			localStorage.setItem("lastUnlockTime", Date.now().toString());
-			localStorage.setItem("amiiboNotificationSent", "false");
+			localStorage.setItem(STORAGE_KEYS.lastUnlockTime, Date.now().toString());
+			localStorage.setItem(STORAGE_KEYS.notificationSent, "false");
 			setRemainingTime(COOLDOWN_TIME);
 
 			const amiiboToSave: Amiibo = {

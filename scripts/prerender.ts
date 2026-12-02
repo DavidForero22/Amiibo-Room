@@ -97,7 +97,7 @@ export default function prerender(): Plugin {
 	let outDir = "dist";
 
 	return {
-		name: "amiibo-prerender",
+		name: "amiibo-room-prerender",
 		configResolved(config) {
 			outDir = join(config.root, config.build.outDir);
 		},
