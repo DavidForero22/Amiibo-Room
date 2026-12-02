@@ -1,137 +1,156 @@
-# Auditoría de diseño: AI-Slop, problemas y soluciones
+# Auditoría de diseño y rediseño "la web es la habitación"
 
-Fecha: 2 de diciembre de 2026. Estado: **cambio de nombre y claves de `localStorage` hechos**. Los 9 problemas de diseño siguen **pendientes**.
+Fecha: 2 de diciembre de 2026.
 
-## Decisión principal: el proyecto pasa a llamarse "Amiibo Room"
+**Estado en una línea:** el cambio de nombre está hecho en el sitio; el rediseño existe **solo como prototipo** (`docs/mockups/`). El código del sitio no tiene todavía nada del rediseño. El trabajo está en pausa.
 
-El problema de fondo era que el diseño (una habitación de coleccionista) no tenía relación con el nombre "Amiibo Safari". Con el nuevo nombre, la habitación queda justificada.
+## Cómo retomarlo
 
-Consecuencias:
+1. Abrir `docs/mockups/prototipo-habitacion.html` (necesita conexión para las fotos).
+2. Para probarlo en el móvil, en la misma red wifi: `npm run dev -- --host`, abrir la dirección "Network" y añadir `/docs/mockups/prototipo-habitacion.html`. Cerrar el servidor al terminar.
+3. Seguir por "Orden de trabajo propuesto", al final.
 
-- Se **mantiene** el mundo visual: verde botella, nogal, latón, roble, cobalto y los temas de día y noche.
-- Se **descartan** las direcciones A (cuaderno de campo) y C (centro de paquetería).
-- Se adopta la dirección **B**: evolucionar la habitación, con las figuras más grandes y menos adornos de utilería.
-- Se mantienen la caja de regalo, la espera de 2 horas, las notificaciones y el confeti.
+## Decisiones tomadas
 
-El nombre nuevo resuelve la temática, pero **no** los problemas de la lista siguiente.
+### Nombre: "Amiibo Room"
 
-Se eligió la versión corta de "My Amiibo Room". La disponibilidad de "Amiibo Room" está por comprobar (ver los pendientes manuales). "Amiibo" es marca de Nintendo, así que el aviso de proyecto no oficial del pie debe conservarse.
+El diseño (una habitación de coleccionista) no tenía relación con "Amiibo Safari". Con el nombre nuevo, la habitación queda justificada. "Amiibo" es marca de Nintendo, así que el aviso de proyecto no oficial debe conservarse.
 
-## Diagnóstico general
+### La web entera es la habitación
 
-El sitio no presenta el AI-Slop clásico: no hay degradados morados, glassmorphism en tarjetas, tipografías genéricas, formas decorativas flotantes ni hero centrado. Puntuación heurística (Nielsen, a juicio del revisor): **26/40**.
+Sustituye a la dirección anterior (mejorar la habitación dentro de las dos páginas actuales).
 
-Alcance de la revisión: las dos páginas a 1440×900 y 390×844, en claro y oscuro, con 22 figuras de prueba. Los estados de error, el borrado y la importación no se probaron. No se usaron subagentes ni el detector automático de `impeccable`.
+- La habitación ocupa la web; la colección es un **panel lateral** que se abre con un botón.
+- El usuario **coloca, intercambia y deja en el suelo** sus figuras.
+- Si se suelta una figura en el aire, **cae** al suelo. Sin físicas ni lanzamientos: las figuras son fotos planas.
+- Todo lo que se hace arrastrando se puede hacer también **tocando** (figura y destino) o con teclado.
+- Hay **Deshacer** y **Ordenar**.
+- Se mantienen el mundo visual (verde botella, nogal, latón, roble, cobalto), día y noche, la caja de regalo, la espera de 2 horas, las notificaciones y el confeti.
 
-### Qué se conserva
+### Composición
 
-- La habitación y el modo noche con la lámpara.
-- Las tipografías Anybody y Atkinson Hyperlegible.
-- El cobalto como único color de acción.
-- La pantalla de revelación.
-- Los controles nativos, los objetivos táctiles de 44 px o más y el soporte para reducir animaciones.
+Habitación de frente de 1600×900, con tres muebles y 25 huecos, más el suelo.
 
-## Problemas y soluciones
-
-Prioridad: **P1** importante, **P2** menor.
-
-| Nº | Prioridad | Problema | Solución |
+| Bloque | Contenido | Huecos | Franja horizontal (px) |
 |---|---|---|---|
-| 1 | P1 | Figuras diminutas en la habitación | Habitación de frente |
-| 2 | P1 | La colección queda escondida | Escena compacta en Colección |
-| 3 | P1 | No se ve el progreso | Contador de figuras |
-| 4 | P2 | Registro uniforme | Estantería agrupada |
-| 5 | P2 | Adornos de utilería | Menos objetos simulados |
-| 6 | P2 | Tiempo repetido | Un solo contador |
-| 7 | P2 | Cabecera alta en móvil | Navegación inferior |
-| 8 | P2 | Fallos en la revelación | Correcciones puntuales |
-| 9 | P2 | Microinteracciones | Ajustes de movimiento |
+| Estantería | 3 × 3 | 9 | 0 a 525 |
+| Baldas | 2 baldas y aparador, 4 columnas | 12 | 525 a 1135 |
+| Rincón | Estantería pequeña de 2 × 2, ventana y lámpara | 4 | 1135 a 1600 |
 
-### 1. Figuras diminutas en la habitación
+El reloj va arriba en el centro y las luces sobre la estantería grande.
 
-- **Problema:** en móvil miden unos 28 px de ancho. Se amontonan en diagonal, las filas se pisan y la tercera balda queda vacía.
-- **Solución:** dibujar la habitación **de frente** en lugar de isométrica, con una pared, baldas anchas, suelo, ventana y lámpara.
-- **Cambio visual:** figuras de 120 a 220 px en escritorio, apoyadas en la balda, con 3 a 5 favoritas destacadas. En móvil, menos figuras por balda en vez de figuras más pequeñas.
-- **Por qué:** la fotografía de la figura es lo mejor del sitio y pasa a ser la protagonista.
+### Comportamiento según la pantalla
 
-### 2. La colección queda escondida
+| Pantalla | Comportamiento |
+|---|---|
+| Escritorio | Habitación completa; se decora directamente. Botones Mirar y Decorar |
+| Móvil en vertical | Habitación completa solo para mirar; al tocar un mueble se amplía y se decora. Con ‹ › se cambia de mueble sin perder la figura seleccionada |
+| Móvil en horizontal | Habitación completa; se decora directamente. Botones en una columna a la izquierda |
 
-- **Problema:** en escritorio el registro empieza a 970 px, por debajo de una pantalla de 900 px. Las dos rutas parecen la misma página.
-- **Solución:** habitación completa en Desbloquear; en Colección, una versión baja (la pared con las baldas).
-- **Cambio visual:** en el primer pantallazo de Colección se ven el progreso, las favoritas y la primera fila del registro.
-- **Por qué:** cada ruta tiene un papel. Desbloquear es el ritual y Colección es tu habitación ordenada.
+En vertical hay un aviso descartable que invita a girar el móvil. **No se obliga** a girarlo: iPhone no permite forzarlo y limitaría la accesibilidad.
 
-### 3. No se ve el progreso
+Probado por el autor en horizontal: se decora bien.
 
-- **Problema:** no aparece "22 de 258" en ninguna parte. `DESIGN.md` describe esa placa, pero no está implementada.
-- **Solución:** contador grande de figuras obtenidas y avance por saga.
-- **Cambio visual:** `022 / 258` como pieza tipográfica principal de Colección.
-- **Por qué:** es un motivo para volver. Solo muestra cifras, no figuras sin obtener.
+### 2D, no 3D en tiempo real
 
-### 4. Registro uniforme
+Las figuras son fotos planas y en una sala 3D parecerían cartones. Si se usa Blender, es solo para **renderizar el fondo** como imagen; las figuras siguen siendo elementos de la página.
 
-- **Problema:** 22 cajas verdes idénticas, con el mismo corazón y el mismo icono de información. La favorita solo se distingue por un borde. Los datos están escondidos tras girar la carta.
-- **Solución:** figuras sobre baldas continuas, agrupadas por saga o por fecha de obtención.
-- **Cambio visual:** sin caja individual; nombre, número y fecha bajo cada figura; la última obtenida, más grande. El detalle se abre en una ficha amplia en lugar de girar la carta.
-- **Por qué:** se parece a una habitación que has ido llenando, no a un catálogo.
+### Opciones descartadas
 
-### 5. Adornos de utilería
+- Direcciones iniciales: A (cuaderno de campo) y C (centro de paquetería).
+- Maquetas de vitrina de frente: pared de baldas, aparador y rincón con hornacina (`docs/mockups/habitacion-frontal.html`). Enseñaban pocas favoritas.
+- Móvil con desplazamiento lateral, o con la habitación repartida en tres pantallas.
 
-- **Problema:** tornillos en el título, agujeros perforados, etiqueta inclinada y una caja distinta para cada dato. "Ir a Desbloquear" parece texto y no un botón.
-- **Solución:** los materiales de la habitación se quedan dentro de la escena; la interfaz usa tipografía y controles claros.
-- **Cambio visual:** título sin placa, aviso en una línea con un botón visible, sin tornillos ni perforaciones.
-- **Por qué:** la personalidad la aportan la habitación y las figuras, no la imitación de objetos en cada control.
+## Fondo en Blender
 
-### 6. Tiempo repetido
+La versión renderizada **gustó** y la intención es iterarla. Falta confirmar que será el fondo definitivo.
 
-- **Problema:** en Desbloquear el tiempo aparece en el reloj, en su placa y en el contador, y el texto además remite al reloj.
-- **Solución:** un único contador en el lugar donde llegará el regalo.
-- **Cambio visual:** cifras grandes sobre la alfombra; el reloj de pared queda sin cifras o se elimina. El texto se actualiza en consecuencia.
-- **Por qué:** la espera forma parte de la escena. El contador debe seguir anunciándose a lectores de pantalla.
+- Los renders de `docs/mockups/blender/` corresponden a la **composición anterior** (5 columnas, sin estantería pequeña): hay que rehacerlos. El prototipo ya no los usa.
+- La escena `AmiiboRoom` se creó en un archivo sin guardar. Solo existe si se guardó el `.blend`.
+- Fijar primero la composición y después embellecer: los huecos deben coincidir con las baldas dibujadas.
+- Basta **un diseño** para escritorio y móvil.
+- Renderizar **más ancho que 16:9** (pared y suelo recortables a los lados) y con **más resolución**, para que el zoom móvil se vea nítido.
+- Dos versiones, día y noche. En la prueba, de noche la estantería quedaba demasiado oscura y las figuras parecían pegadas.
+- Los muebles fundidos en el fondo no se podrán mover. Si más adelante se quieren muebles móviles, habrá que renderizarlos por separado.
 
-### 7. Cabecera alta en móvil
+## Qué tiene el prototipo y qué no
 
-- **Problema:** ocupa 101 px en dos filas y el selector de idioma pesa más que el resto.
-- **Solución:** los dos destinos pasan a una barra inferior; los ajustes, al menú.
-- **Cambio visual:** arriba, marca y menú; abajo, "Colección" y "Regalo", este con el tiempo restante.
-- **Por qué:** la navegación queda al alcance del pulgar y el estado del regalo se ve siempre.
+| Incluido | Falta |
+|---|---|
+| Colocar, intercambiar, suelo, deshacer, ordenar | Mover o añadir muebles |
+| Panel con búsqueda por nombre | Filtro por saga, orden, favoritas y ficha de cada figura |
+| Día y noche | Animaciones de ambiente |
+| Regalo de prueba inmediato | Espera de 2 horas, notificaciones, revelación y confeti |
+| Guardado en el navegador | Exportar, importar y vaciar |
+| Textos en español | Inglés, selector de idioma y reducir animaciones desde el menú |
+| Hasta 30 figuras de prueba (16 sin la API) | El catálogo real |
 
-### 8. Fallos en la revelación
+## Auditoría original: estado de cada problema
 
-La pantalla se mantiene. Se corrige:
+El sitio actual no presenta el AI-Slop clásico (degradados morados, glassmorphism en tarjetas, tipografías genéricas, formas flotantes o hero centrado). Puntuación heurística (Nielsen, a juicio del revisor): **26/40**. Se revisaron las dos páginas a 1440×900 y 390×844, en claro y oscuro, con 22 figuras. No se probaron errores, borrado ni importación; no se usaron subagentes ni el detector de `impeccable`.
 
-- **Doble punto:** se lee "Super Mario Bros.." porque el texto `reveal.desc` añade un punto a una serie que ya termina en punto.
-- **Scroll lateral en móvil:** el diálogo mide 358 px y su contenido 465 px, porque `.reveal-spot` sobresale.
-- **Descripción:** quitar la caja con borde, que parece una alerta.
-- **Botón:** cambiar "Aceptar" por "Ver en mi colección", que describe lo que hace.
+Se conservan las tipografías Anybody y Atkinson Hyperlegible, el cobalto como color de acción, la pantalla de revelación, los controles nativos y los objetivos táctiles de 44 px o más.
 
-### 9. Microinteracciones
+| Nº | Problema (sitio actual) | Con el rediseño | Estado |
+|---|---|---|---|
+| 1 | Figuras diminutas en la habitación (28 px en móvil) | Habitación de frente; zoom y modo horizontal | Resuelto en el prototipo |
+| 2 | La colección queda escondida (empieza a 970 px) | Una sola habitación y panel lateral | Resuelto en el prototipo |
+| 3 | No se ve el progreso ("22 de 258") | Contador de figuras y avance por saga | **Pendiente**: decidir dónde va |
+| 4 | Registro de 22 cajas idénticas | La habitación lo sustituye como vista principal | **Pendiente**: llevar filtros y ficha al panel |
+| 5 | Adornos de utilería (tornillos, etiqueta perforada) | Controles claros fuera de la escena | Aplicado en el prototipo |
+| 6 | El tiempo aparece repetido tres veces | Un solo contador dentro de la habitación | **Pendiente** |
+| 7 | Cabecera de 101 px en móvil | Barras propias de cada orientación | **Parcial**: faltan idioma, avisos y menú |
+| 8 | Fallos en la revelación | Correcciones puntuales | **Pendiente** |
+| 9 | Microinteracciones | Ajustes de movimiento | **Pendiente** |
 
-| Ahora | Después | Por qué |
-|---|---|---|
-| La carta gira -10° y la figura sube al pasar el cursor | Solo sube la figura, de 2 a 4 px | Acción frecuente; dos movimientos sobran |
-| `.tile-card:hover .tile-figure` sin `@media (hover: hover)` | Añadir la condición | En táctil el estado puede quedarse pegado |
-| `.btn:active { transform: translateY(1px) }` | `transform: scale(0.97)` | Respuesta al pulsar más perceptible |
-| Giro 3D de 640 ms para ver datos | Ficha que se abre en 200 a 300 ms | Consultar datos debe ser rápido |
+### Detalle de lo pendiente
 
-## Ideas nuevas (pendientes de decidir)
+**3. Progreso.** Solo cifras, sin mostrar figuras no obtenidas. Candidatos: la cabecera del panel o el espacio libre de la vista vertical.
 
-No corrigen un problema y no están aprobadas.
+**6. Contador.** Un único contador donde llega el regalo; debe seguir anunciándose a lectores de pantalla.
 
-- [ ] **Sello de obtención:** número, fecha y hora, visible al revelar y en la ficha.
-- [ ] **Señales durante la espera:** pequeños cambios en la habitación que anticipen la entrega sin desvelar la figura.
-- [ ] **Confeti propio:** formas de la habitación (lazo, caja) en lugar de rectángulos.
-- [ ] **Póster de tu habitación:** exportar una imagen, además del JSON.
-- [ ] **Hitos por saga:** una marca discreta al reunir varias figuras de la misma serie.
-- [ ] **Diario:** vista cronológica de lo obtenido cada día.
+**8. Revelación.**
+
+- Doble punto ("Super Mario Bros.."): `reveal.desc` añade un punto a una serie que ya termina en punto.
+- Scroll lateral en móvil: el diálogo mide 358 px y su contenido 465 px, porque `.reveal-spot` sobresale.
+- Quitar la caja con borde de la descripción, que parece una alerta.
+- Cambiar "Aceptar" por un texto que diga qué hace. Con la habitación única podría ser "Colocar en mi habitación".
+
+Los dos primeros son fallos del sitio actual y se pueden corregir sin esperar al rediseño.
+
+**9. Movimiento.** `.btn:active` con `transform: scale(0.97)`. Si se conserva la carta de detalle: quitar el giro al pasar el cursor, limitar `.tile-card:hover .tile-figure` a `@media (hover: hover)` y abrir la ficha en 200 a 300 ms.
+
+## Por decidir
+
+- [ ] ¿Se confirma el fondo de Blender?
+- [ ] ¿Qué significa "favorita" ahora? Propuesta sin confirmar: se exhibe lo que se coloca y el corazón queda para filtrar.
+- [ ] ¿Qué pasa con la ruta `/unlock`? El regalo pasa a llegar a la habitación; afecta al SEO y a las miniaturas sociales.
+- [ ] ¿Cómo se ve una cuenta nueva, con la habitación casi vacía?
+- [ ] ¿Qué pasa cuando haya más figuras que huecos?
+
+Ideas no aprobadas:
+
+- [ ] Muebles que se desbloquean al reunir figuras.
+- [ ] Sello de obtención con número, fecha y hora.
+- [ ] Señales en la habitación durante la espera, sin desvelar la figura.
+- [ ] Confeti con formas de la habitación.
+- [ ] Exportar un póster de tu habitación.
+- [ ] Hitos por saga y diario cronológico.
+
+## Riesgos y avisos técnicos
+
+- **`amiiboapi.org` puede no responder.** Ocurrió durante las pruebas del 2 de diciembre de 2026. El sitio guarda el catálogo 24 horas; pasado ese plazo, o sin copia previa, no se puede desbloquear mientras siga caída. Conviene prever una copia de respaldo.
+- **Guardar posiciones** relativas a la habitación (hueco o coordenadas de la escena), no en píxeles de pantalla, e incluirlas en exportar e importar. Toca la capa de datos, que `PRODUCT.md` asigna a otro frente de trabajo.
+- **Rendimiento:** medir con muchas figuras y fondos grandes en un móvil modesto.
+- **Táctil:** las pruebas hechas con el navegador usaron ratón o eventos simulados; el tacto solo lo ha probado el autor.
+- **Móvil en horizontal:** las figuras miden unos 60 px como máximo; las barras del navegador pueden reducirlas.
+- **Documentos desfasados:** `PRODUCT.md` (describe dos rutas), `DESIGN.md`, `.impeccable/design.json` y `.impeccable/surfaces/` describen la habitación isométrica y el registro.
 
 ## Cambio de nombre (hecho)
 
-El nombre "Amiibo Room" se aplicó a los textos en inglés y español, el título y el manifiesto, el README, `PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, los avisos de terceros, el nombre del paquete y el nombre del archivo que se exporta.
+"Amiibo Room" está aplicado en los textos en inglés y español, el título y el manifiesto, el README, `PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, los avisos de terceros, el nombre del paquete y el archivo que se exporta.
 
-Las claves de `localStorage` se definen en `src/storageKeys.ts` con el prefijo `amiibo-room:7b8ce5f9:`. `index.html` repite la clave del tema como texto: hay que cambiar ambas a la vez. No hay migración de claves antiguas, porque el proyecto está en desarrollo y no hay datos que conservar.
-
-Lo que falta está en la lista siguiente.
+Las claves de `localStorage` están en `src/storageKeys.ts` con el prefijo `amiibo-room:7b8ce5f9:`. `index.html` repite la clave del tema como texto: hay que cambiar ambas a la vez. No hay migración de claves antiguas porque el proyecto está en desarrollo.
 
 ## Pendientes manuales (los cambia el autor)
 
@@ -146,12 +165,15 @@ Lo que falta está en la lista siguiente.
 - [ ] **Carpeta local.** Sigue como `Amiibo-Finder` (opcional).
 - [ ] **GIF del README.** `src/assets/docs/collection-showcase.gif` y `unlock-showcase.gif` muestran un diseño antiguo. Grabarlos tras el rediseño.
 - [ ] **Disponibilidad de "Amiibo Room".** La búsqueda previa fue de "My Amiibo Room". Comprobar el nombre corto, el dominio y las marcas registradas.
+- [ ] **Commit de `docs/mockups/`.** Sigue sin versionar.
 
 ## Orden de trabajo propuesto
 
 1. ~~Cambio de nombre.~~ Hecho.
-2. Correcciones de la revelación (8) y del movimiento (9).
-3. Habitación de frente y reparto entre páginas (1 y 2).
-4. Progreso y registro (3 y 4).
-5. Limpieza de adornos, contador y móvil (5, 6 y 7).
-6. Actualizar `PRODUCT.md` y `DESIGN.md`.
+2. Corregir el doble punto y el scroll lateral de la revelación (se puede hacer ya).
+3. Resolver las preguntas de "Por decidir" y fijar la composición.
+4. Rehacer el fondo en Blender sobre esa composición.
+5. Llevar la habitación al sitio: escena, huecos, guardado, exportar e importar.
+6. Integrar el regalo con su espera, la revelación, el contador y el progreso.
+7. Completar el panel (filtros, orden, favoritas, ficha) y los ajustes de cada orientación.
+8. Actualizar `PRODUCT.md` y `DESIGN.md`.
