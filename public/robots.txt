@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://amiibofinder.vercel.app/sitemap.xml
+Sitemap: https://amiiboroom.vercel.app/sitemap.xml

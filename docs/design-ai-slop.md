@@ -154,18 +154,15 @@ Las claves de `localStorage` están en `src/storageKeys.ts` con el prefijo `amii
 
 ## Pendientes manuales (los cambia el autor)
 
-- [ ] **URL de producción.** Sigue siendo `https://amiibofinder.vercel.app`. Cuando exista el dominio nuevo, cambiarla en:
-  - `src/seo/pages.ts` (`SITE_URL`)
-  - `public/robots.txt`
-  - `public/sitemap.xml` (dos direcciones)
+- [x] **URL de producción.** Es `https://amiiboroom.vercel.app` (`src/seo/pages.ts`, `public/robots.txt`, `public/sitemap.xml`).
 - [ ] **Colecciones al cambiar de dominio.** `localStorage` no pasa de un dominio a otro. Si para entonces hay usuarios, avisarles de que exporten su colección.
-- [ ] **Proyecto en Vercel.** Renombrarlo o añadir el dominio nuevo antes de tocar la URL.
+- [x] **Proyecto en Vercel.** Responde en el dominio nuevo.
 - [ ] **Repositorio en GitHub.** Sigue como `Amiibo-Finder`. Al renombrarlo, actualizar el remoto local (`git remote set-url origin <url>`).
 - [ ] **URL de clonado del README.** Usa `your-username/amiibo-room`, que es un texto de ejemplo: poner la dirección real.
 - [ ] **Carpeta local.** Sigue como `Amiibo-Finder` (opcional).
 - [ ] **GIF del README.** `src/assets/docs/collection-showcase.gif` y `unlock-showcase.gif` muestran un diseño antiguo. Grabarlos tras el rediseño.
 - [ ] **Disponibilidad de "Amiibo Room".** La búsqueda previa fue de "My Amiibo Room". Comprobar el nombre corto, el dominio y las marcas registradas.
-- [ ] **Commit de `docs/mockups/`.** Sigue sin versionar.
+- [x] **Commit de `docs/mockups/`.** Hecho en la rama `dev`.
 
 ## Orden de trabajo propuesto
 
