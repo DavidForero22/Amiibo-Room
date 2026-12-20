@@ -206,6 +206,8 @@ components:
 
 # Design System: Amiibo Room
 
+⬅️ [Back to README](README.md)
+
 ## Overview
 
 **Creative North Star: "The Collector's Den"**
@@ -214,7 +216,7 @@ The collection is a room you fill. An isometric SVG den (bottle-green painted wa
 
 Day and night are the same room under different light. Day is a cool concrete-grey ground with daylight through the window; night is a dark slate ground with one warm floor lamp casting a pool of light (the lamp is the only glow in the system). Outside the room the page is quiet and legible: Atkinson Hyperlegible for everything you read, Anybody's variable width for the voice of headings, Atkinson Mono for anything that counts.
 
-The collection ledger below the room is the operational part: familiar controls, a dense tile grid, scanability first. The one authored moment is the reveal: a native dialog that is itself a wall of the room, the figure under a brass spotlight, the name at poster scale, then "Put it on the shelf" flies the figure into its slot with a View Transition. The system rejects childish toy pastels, Nintendo trade dress, dark neon gamer styling and the sober admin dashboard.
+The collection ledger below the room is the operational part: familiar controls, a dense tile grid, scanability first. The one authored moment is the reveal: a native dialog that is itself a wall of the room, the figure under a brass spotlight, the name at poster scale, then "Accept" flies the figure into its slot with a View Transition. The system rejects childish toy pastels, Nintendo trade dress, dark neon gamer styling and the sober admin dashboard.
 
 **Key Characteristics:**
 - An isometric room is the hero surface on both routes; figures live on its shelves.
@@ -318,7 +320,7 @@ Solid, legible and tactile: a 1px press on `:active`, color changes on hover, no
 - **Shape:** gently rounded (10px), 1.5px border, min height 44px (52px at the large size used on Unlock), padding 0.6em 1.15em, bold label, 1.15em inline SVG icon with 0.5em gap.
 - **Default:** raised surface fill, strong-line border; hover darkens the border to ink.
 - **Primary:** cobalt fill, white ink, Cobalt Lift shadow; hover to cobalt-hover.
-- **Quiet:** transparent until hover, then surface fill with a line border. Used for secondary navigation actions ("Back to collection").
+- **Quiet:** transparent until hover, then surface fill with a line border. Used for secondary actions ("Reset filters").
 - **Danger:** danger fill, white ink by day, near-black ink by night.
 - **Reveal:** inside the reveal dialog the primary button is polished brass with dark ink, hover #ffd887.
 - **Toggle:** an expanded toggle (Filters) takes the cobalt wash with a cobalt border and shows a brass pill badge with the active filter count.
@@ -342,7 +344,7 @@ A luggage tag in paper stock (`paper`), chamfered left end, 13px brass-ringed pu
 Native `<dialog>` opened with `showModal()`, so focus trap, Escape and inert background come from the platform. 16px radius, raised surface, Float shadow, a 62% near-black backdrop with 3px blur, a 320ms rise-and-fade entry, a 44px icon close button top right. Body scroll locks while any dialog is open. The confirm dialog (460px) carries a 48px danger-wash circle icon, a 1.75rem title and right-aligned actions that stack full width under 480px.
 
 ### Reveal Dialog (signature)
-The dialog becomes a wall of the room: a bottle-green gradient with a walnut floor strip along the bottom 20%, a 3px brass ring. Left, the figure rises (900ms settle) under a warm brass spotlight onto a soft plinth shadow; right, the name wipes in left to right at Display size in cream (`reveal-ink`), a walnut description plate with brass text, and the brass "Put it on the shelf" button. Focus rings inside switch to polished brass. Under 760px it stacks with the floor strip under the figure. On "Put it on the shelf" the figure (view-transition-name `arriving-figure`) flies to its shelf slot over 720ms (`cubic-bezier(0.5, 0, 0.2, 1)`) while the page hands over (old out in 180ms, new in over 240ms after 120ms), then lands with a 700ms settle bounce. With reduced motion, or without View Transitions support, the dialog simply closes and the figure appears. Confetti on unlock uses the room's colors (brass, cobalt wrap, bottle green, paper) and is skipped entirely under reduced motion.
+The dialog becomes a wall of the room: a bottle-green gradient with a walnut floor strip along the bottom 20%, a 3px brass ring. Left, the figure rises (900ms settle) under a warm brass spotlight onto a soft plinth shadow; right, the name wipes in left to right at Display size in cream (`reveal-ink`), a walnut description plate with brass text, and the brass "Accept" button. Focus rings inside switch to polished brass. Under 760px it stacks with the floor strip under the figure. On "Accept" the figure (view-transition-name `arriving-figure`) flies to its shelf slot over 720ms (`cubic-bezier(0.5, 0, 0.2, 1)`) while the page hands over (old out in 180ms, new in over 240ms after 120ms), then lands with a 700ms settle bounce. With reduced motion, or without View Transitions support, the dialog simply closes and the figure appears. Confetti on unlock uses the room's colors (brass, cobalt wrap, bottle green, paper) and is skipped entirely under reduced motion.
 
 ### Gift Box
 An isometric SVG box on the rug that is the primary button on Unlock. Ready: a 3.4s idle hop with a squash and a bow wiggle, paused and lifted 3% on hover or focus. Opening: the lid pops off (700ms) and pale gold rays rise from inside. Waiting: an empty spot on the rug outlined by a marching dashed brass ring. Box and spot share the view-transition name `delivery`, so moving between Collection and Unlock fades them out or in (380ms) while the room (`room`) glides to its new place; they also fade in on mount where View Transitions are unsupported.

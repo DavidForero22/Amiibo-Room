@@ -1,5 +1,7 @@
 # Product
 
+⬅️ [Back to README](README.md)
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -28,16 +30,17 @@ Not a catalogue or database viewer: a gacha-style ritual around real Amiibo data
 - Two routes: `/` Collection (the user's owned Amiibos) and `/unlock` (the gift box).
 - Loop: open gift → reveal modal with confetti → wait out the 2-hour cooldown (browser notification when ready) → browse the collection.
 - Collection tools: search by name, filter by game series, favorites-only toggle, sort (newest, oldest, name A–Z/Z–A, series, favorites first), favorite toggle per figure.
-- User menu: theme toggle, export collection to JSON, import from JSON, clear collection (with confirmation modal).
+- Header: notifications, light/dark theme and language.
+- More options menu: export collection to JSON, import from JSON, reduce animations, delete collection (with confirmation modal).
 - Everything persists in localStorage; there are no accounts or backend.
 - Visitors arrive on desktop and mobile browsers.
 
 ## Capabilities and Constraints
 
-- Stack: React 19 + TypeScript, Vite, React Router 7, vanilla CSS, react-icons, react-confetti. Deployed on Vercel.
+- Stack: React 19 + TypeScript, Vite, React Router 7, i18next, vanilla CSS, react-icons, react-confetti. Deployed on Vercel.
 - Data: community AmiiboAPI fork (`amiiboapi.org/api/amiibo/?type=figure`, 258 figures), cached locally. Every figure has `image`, `imgwebp`, and `gameSeries`; regional `release` dates may be null. Collections saved before the API switch lack `imgwebp`, so `image` is the fallback.
-- Data layer (AmiiboContext, FilterContext, `src/logic/*`, API modules) is owned by a separate workstream; UI consumes its contract: `useUnlockLogic` exposes `error: 'network' | 'server' | 'unknown' | null`, `retry()`, `isCollectionComplete`; `importFromFile` returns `'ok' | 'invalid' | 'read'`.
-- UI language: English source copy; Spanish translations via react-i18next are in progress on a separate workstream (`i18n` branch). Layouts must tolerate ~30% longer strings.
+- Data layer (AmiiboContext, FilterContext, `src/logic/*`, API modules) is owned by a separate workstream; UI consumes its contract: `useUnlockLogic` exposes `error: 'network' | 'server' | 'unknown' | null`, `retry()`, `isCollectionComplete`; `parseImportFile` resolves to a status of `'ok' | 'invalid' | 'read'`.
+- UI languages: English (source copy) and Spanish, via react-i18next. Layouts must tolerate ~30% longer strings.
 - Must preserve through any redesign: the mystery gift box metaphor, the real-time 2-hour cooldown with notifications, persistent light/dark theme, and confetti on unlock.
 
 ## Brand Commitments
@@ -50,7 +53,7 @@ Not a catalogue or database viewer: a gacha-style ritual around real Amiibo data
 
 - Figure imagery and metadata from the API (real, 258 figures).
 - `src/assets/gift-closed.png`, `src/assets/gift-open.png`: current gift box art.
-- `src/assets/docs/unlock-showcase.gif`, `src/assets/docs/collection-showcase.gif`: README demos of the current UI.
+- `src/assets/docs/unlock-showcase.gif`, `src/assets/docs/collection-showcase.gif`: user guide demos of the current UI.
 - No user counts, testimonials, or metrics exist; do not invent any.
 
 ## Product Principles
