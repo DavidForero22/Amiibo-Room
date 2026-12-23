@@ -4,6 +4,8 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 
 **98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
 
+**Plan para los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html), sin integrar todavía.
+
 ## Cómo funciona
 
 - **Menú:** el botón «Logros», junto a «Sacudir». Es una sola lista: primero los conseguidos, del más reciente al más antiguo, y después los bloqueados, de los que solo se ve el lugar.
