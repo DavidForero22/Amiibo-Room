@@ -340,6 +340,7 @@
 }
 
 .house-tools button:active svg {
+    transition-duration: 60ms;
     transform: scale(1.02);
 }
 

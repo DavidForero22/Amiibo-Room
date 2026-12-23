@@ -39,11 +39,11 @@ interface Light {
 /** While a window is open, the tool it came from stays lit. */
 const isWindowOpen = () => document.querySelector("dialog[open]") !== null;
 
-/** The answer of the tools that act at once. */
+/** The answer of the tools that act at once. It is biggest right after the click, or it would seem late. */
 const bounce = (button: HTMLElement) =>
 	button.querySelector(".house-tools-icon")?.animate(
-		{ transform: ["scale(1)", "scale(1.45)", "scale(0.88)", "scale(1.14)", "scale(1)"], offset: [0, 0.3, 0.58, 0.8, 1] },
-		{ duration: 520, easing: "ease-in-out" }
+		{ transform: ["scale(1)", "scale(1.45)", "scale(0.9)", "scale(1.08)", "scale(1)"], offset: [0, 0.2, 0.52, 0.78, 1], easing: "ease-out" },
+		{ duration: 300 }
 	);
 
 /** What can be done to the whole room at once, the achievements and the options. */
