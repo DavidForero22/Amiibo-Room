@@ -28,6 +28,8 @@ export interface KeyboardContext {
 	say: (key: TextKey, params?: TextParams) => void;
 	/** Puts it in the drawer. */
 	keep: (figure: Figure) => void;
+	/** Choosing a figure keeps it instead of picking it up. */
+	isKeeping: () => boolean;
 }
 
 /** Everything that is dragged with the mouse can also be done from the keyboard. */
@@ -66,8 +68,10 @@ export class KeyboardInput {
 
 	private whileChoosing(event: KeyboardEvent): boolean {
 		const { key } = event;
-		const { room, hand, highlight, showName, say, keep } = this.context;
+		const { room, hand, highlight, showName, say, keep, isKeeping } = this.context;
 		const { figures } = room;
+		const isThere = this.selected !== undefined && figures.includes(this.selected);
+		const isChosen = key === "Enter" || key === " ";
 		if (ARROWS[key] && figures.length) {
 			const [x, y] = ARROWS[key];
 			const current = this.selected ? figures.indexOf(this.selected) : -1;
@@ -78,16 +82,16 @@ export class KeyboardInput {
 			say("house.say.selected", { name: this.selected.figure!.name });
 			return true;
 		}
-		if ((key === "Enter" || key === " ") && this.selected && !this.selected.isRemoved) {
+		if (isThere && (isKeepKey(event) || (isChosen && isKeeping()))) {
+			keep(this.selected!.figure!);
+			return true;
+		}
+		if (isChosen && isThere && this.selected) {
 			highlight(null);
 			hand.pick(this.selected);
 			this.spot.copy(this.selected.position);
 			this.carrying = true;
 			say("house.say.held", { name: this.selected.figure!.name });
-			return true;
-		}
-		if (isKeepKey(event) && this.selected && !this.selected.isRemoved) {
-			keep(this.selected.figure!);
 			return true;
 		}
 		return false;

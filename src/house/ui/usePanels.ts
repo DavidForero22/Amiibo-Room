@@ -28,14 +28,14 @@ export const usePanels = (isEnabled: boolean) => {
 	}, []);
 
 	/** Closes, in a moment, what opened by itself. */
-	const relax = useCallback(() => {
+	const relax = useCallback((ms = RELAX_MS) => {
 		clearTimeout(relaxing.current);
 		relaxing.current = setTimeout(() => {
 			setPanels(({ map, drawer }) => ({
 				map: map === "sprung" ? "closed" : map,
 				drawer: drawer === "sprung" ? "closed" : drawer,
 			}));
-		}, RELAX_MS);
+		}, ms);
 	}, []);
 
 	useEffect(() => () => clearTimeout(relaxing.current), []);

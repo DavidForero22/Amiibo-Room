@@ -1,6 +1,6 @@
 import { RigidBodyType, type Collider, type RigidBody } from "@dimforge/rapier3d-compat";
 import { Box3, Quaternion, Vector3, type Object3D } from "three";
-import { clamp, easeInOutSoft, linear, UP, vec, type Easing } from "./math";
+import { clamp, easeInOutSoft, lerp, linear, UP, vec, type Easing } from "./math";
 import type { LiveRoom } from "./LiveRoom";
 import type { SoundMaterial } from "./sound";
 import { isOver, type Surface } from "./surfaces";
@@ -47,6 +47,8 @@ interface Flight {
 	duration?: number;
 	arc?: number;
 	ease?: Easing;
+	/** Starts this small and grows on the way, or the opposite if it is flying away. */
+	size?: number;
 }
 
 /** Something loose that can be picked up, thrown and knocked over. */
@@ -69,6 +71,10 @@ export class Item {
 	isGuided = false;
 	isHeld = false;
 	isRemoved = false;
+	/** On its way out: it no longer counts as being in the room. */
+	isLeaving = false;
+	/** Where it is flying to, which is already taken. */
+	heading?: Vector3;
 	wasThrown = false;
 	/** Somebody has picked it up since the room was opened. */
 	wasCarried = false;
@@ -170,6 +176,9 @@ export class Item {
 
 	guide(on: boolean) {
 		this.isGuided = on;
+		// Whatever flight there was is over
+		this.heading = undefined;
+		this.mesh.scale.setScalar(1);
 		this.body.setBodyType(on ? RigidBodyType.KinematicPositionBased : RigidBodyType.Dynamic, true);
 		for (const collider of this.colliders) {
 			collider.setCollisionGroups(on ? COLLIDES_WITH_NOTHING : COLLIDES_WITH_ALL);
@@ -203,24 +212,37 @@ export class Item {
 	}
 
 	/** Jumps in an arc to a point and lands standing, then physics takes over again. */
-	async flyTo(goal: Vector3, facing: number, { duration, arc, ease = easeInOutSoft, isLying = false }: Flight = {}) {
+	async flyTo(goal: Vector3, facing: number, { duration, arc, ease = easeInOutSoft, isLying = false, size = 1 }: Flight = {}) {
 		const from = { position: this.position.clone(), rotation: this.rotation.clone() };
 		const to = { position: goal.clone(), rotation: new Quaternion().setFromAxisAngle(UP, facing) };
 		if (isLying) to.rotation.multiply(ON_ITS_BACK);
 		const distance = from.position.distanceTo(to.position);
 		const height = arc ?? 0.5 + distance * 0.16;
-		const landed = await this.guideAlong(duration ?? clamp(0.3 + distance * 0.045, 0.34, 0.8), (t) => {
+		const flying = this.guideAlong(duration ?? clamp(0.3 + distance * 0.045, 0.34, 0.8), (t) => {
 			const position = vec().lerpVectors(from.position, to.position, t);
 			position.y += Math.sin(t * Math.PI) * height;
 			this.put(position, from.rotation.clone().slerp(to.rotation, Math.min(1, t * 1.4)));
+			this.mesh.scale.setScalar(lerp(size, 1, t));
 		}, ease);
-		if (!landed) return;
+		this.heading = to.position;
+		if (!(await flying)) return;
 
 		this.flight = undefined;
 		this.guide(false);
 		this.put(to.position, to.rotation);
 		this.squash = 1;
 		this.room.sound.knock(this.room.materialAt(to.position), 3, this.material);
+	}
+
+	/** Leaves in an arc, without landing. @returns whether it got there; it is still guided then. */
+	flyAway(goal: Vector3, { duration = 0.5, arc = 0.5, size = 1 }: Flight = {}): Promise<boolean> {
+		const from = this.position.clone();
+		return this.guideAlong(duration, (t) => {
+			const position = vec().lerpVectors(from, goal, t);
+			position.y += Math.sin(t * Math.PI) * arc;
+			this.put(position);
+			this.mesh.scale.setScalar(lerp(1, size, t));
+		}, easeInOutSoft);
 	}
 
 	/** Before each physics step. */

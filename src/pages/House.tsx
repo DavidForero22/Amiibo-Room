@@ -32,6 +32,7 @@ import { useHouseEngine } from "../house/ui/useHouseEngine";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
 import { useSky } from "../house/ui/useSky";
+import { useWrittenMoves } from "../house/ui/useWrittenMoves";
 import WeatherControl from "../house/ui/WeatherControl";
 import WeatherCredit from "../house/ui/WeatherCredit";
 import { uncover } from "../intro";
@@ -59,6 +60,7 @@ const House = () => {
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
 	const tag = useRef<HTMLDivElement>(null);
+	const drawer = useRef<HTMLElement>(null);
 	const gestureButton = useRef<HTMLButtonElement>(null);
 
 	const catalog = useCatalog();
@@ -68,9 +70,12 @@ const House = () => {
 	const { won, news, dismiss, achieve, winSample } = useAchievements(isTesting);
 	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
+	const writtenMoves = useWrittenMoves();
+	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
+	const [isQuick, setIsQuick] = useState(false);
 	const house = useHouseEngine({
 		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: moveByDoor,
-		reducedMotion: reduceMotion, container, tag, gestureButton,
+		reducedMotion: reduceMotion, writesMoves: writtenMoves.isOn, container, tag, gestureButton,
 		onOpenParcel: () => void openParcel(),
 		onCarry: (figure) => carry(figure),
 		onDrop: (carry) => dropOnPage(carry),
@@ -82,7 +87,10 @@ const House = () => {
 	const panels = usePanels(status === "ready" && !isOnShow);
 	const { isMapOpen, isDrawerOpen, toggle } = panels;
 	const { carried, over, picture, carry, targetAt } = useCarrying(panels);
-	const { place, takeAllOut, canTake } = useMoving({ ...home, move }, engine, house.announce, achieve);
+	const { place, takeAllOut, canTake, dropPointOf } = useMoving({
+		house: { ...home, move }, engine, panels, drawer, announce: house.announce, confirm: house.confirm, achieve,
+	});
+	if (isQuick && !isDrawerOpen) setIsQuick(false);
 	const title = definition?.title ?? "house.bedroom.title";
 	const isCovered = useIntroPlaying();
 	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
@@ -102,6 +110,10 @@ const House = () => {
 		engine?.setGiftReady(isThere);
 		// Also on entering a room, which starts without knowing it
 	}, [engine, isThere, definition]);
+
+	useEffect(() => {
+		engine?.setKeepsOnTap(isQuick);
+	}, [engine, isQuick]);
 
 	const closeGraphics = () => {
 		sessionStorage.setItem(STORAGE_KEYS.houseGraphicsSeen, "1");
@@ -131,7 +143,7 @@ const House = () => {
 	/** @returns whether a figure was let go over something of the page. */
 	const dropOnPage = (carry: Carry) => {
 		const target = targetAt(carry);
-		if (target && target !== "map" && target !== "mapButton") place(carry.figure, target);
+		if (target && target !== "map" && target !== "mapButton") place(carry.figure, target, target === DRAWER ? carry : undefined);
 		return target !== null;
 	};
 
@@ -237,11 +249,18 @@ const House = () => {
 					/>
 					{hasDrawer && (
 						<Drawer
+							ref={drawer}
 							figures={inDrawer}
 							isOpen={isDrawerOpen}
 							isSprung={panels.isDrawerSprung}
+							carried={carried}
 							isOver={over === DRAWER}
+							isQuick={isQuick}
+							canTakeOut={canTake(room)}
+							reducedMotion={reduceMotion}
+							dropPointOf={dropPointOf}
 							onToggle={() => toggle("drawer")}
+							onQuick={() => setIsQuick(!isQuick)}
 							onTakeOut={(figure) => place(figure, room)}
 							onTakeAllOut={takeAllOut}
 							onCarry={carry}
@@ -298,7 +317,7 @@ const House = () => {
 
 			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
-			{dialog === "options" && <Options onClose={() => setDialog(null)} onGraphics={() => setDialog("graphics")} />}
+			{dialog === "options" && <Options writtenMoves={writtenMoves} onClose={() => setDialog(null)} onGraphics={() => setDialog("graphics")} />}
 			{(dialog === "graphics" || (status === "ready" && !isCovered && !isSlownessTold && !dialog)) && (
 				<GraphicsHelp onClose={closeGraphics} />
 			)}

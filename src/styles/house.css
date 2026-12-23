@@ -610,7 +610,7 @@
     z-index: 3;
     bottom: 0;
     left: 50%;
-    width: min(760px, 100%);
+    width: min(800px, 100%);
     transform: translate(-50%, calc(100% - var(--front) - env(safe-area-inset-bottom)));
     transition: transform 380ms var(--ease-out);
 }
@@ -647,8 +647,24 @@
     font-weight: 400;
 }
 
-.house-drawer[data-over] .house-drawer-front {
-    box-shadow: inset 0 0 0 3px var(--house-focus);
+/* What is carried can be left here: the whole drawer says so */
+.house-drawer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--house-focus);
+    border-radius: 9px 9px 0 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast);
+}
+
+.house-drawer[data-wanted="near"]::after {
+    opacity: 0.4;
+}
+
+.house-drawer[data-wanted="over"]::after {
+    opacity: 1;
 }
 
 .house-drawer-tray {
@@ -665,6 +681,46 @@
 
 .house-drawer[data-open] .house-drawer-tray {
     visibility: visible;
+}
+
+.house-drawer-window {
+    position: relative;
+}
+
+/* The pages are side by side and slide together */
+.house-drawer-window[data-turning] {
+    overflow: clip;
+}
+
+.house-drawer-window ul.is-leaving {
+    position: absolute;
+    inset: 0;
+}
+
+.house-drawer-window[data-turning] ul {
+    --beyond: calc(100% + 6px);
+
+    animation: house-page-in 340ms var(--ease-out);
+}
+
+.house-drawer-window[data-turning="back"] ul {
+    --beyond: calc(-100% - 6px);
+}
+
+.house-drawer-window[data-turning] ul.is-leaving {
+    animation: house-page-out 340ms var(--ease-out) forwards;
+}
+
+@keyframes house-page-in {
+    from {
+        transform: translateX(var(--beyond));
+    }
+}
+
+@keyframes house-page-out {
+    to {
+        transform: translateX(calc(-1 * var(--beyond)));
+    }
 }
 
 .house-drawer ul {
@@ -685,11 +741,12 @@
     box-shadow: inset 0 5px 8px rgb(0 0 0 / 0.5);
 }
 
-.house-drawer[data-over] li:empty {
-    box-shadow: inset 0 0 0 2px var(--house-focus);
+.house-drawer li[data-lifted] {
+    opacity: 0.35;
 }
 
-.house-drawer li button {
+.house-drawer li button,
+.house-drawer .is-leaving li {
     display: grid;
     place-items: center;
     width: 100%;
@@ -747,23 +804,58 @@
     height: 20px;
 }
 
-.house .house-drawer-all {
-    width: 92px;
-    min-height: 48px;
-    padding: 4px 8px;
-    border-radius: 9px;
-    background: var(--house-go);
-    color: var(--house-on-go);
-    font-weight: 700;
-    line-height: 1.2;
+.house-drawer-actions {
+    display: grid;
+    gap: 6px;
+    width: 166px;
 }
 
-.house-drawer-empty {
-    width: 190px;
-    margin: 0;
+.house-drawer-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 4px 8px;
+    border-radius: 9px;
+    background: #6d3a1c;
     font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.15;
+    transition: background-color var(--dur-fast);
+}
+
+.house-drawer-actions button:hover {
+    background: #81471f;
+}
+
+.house .house-drawer-actions button[aria-pressed="true"] {
+    background: var(--house-go);
+    color: var(--house-on-go);
+}
+
+.house-drawer-actions svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+}
+
+/* Over the empty slots */
+.house-drawer-empty {
+    position: absolute;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    max-width: calc(100% - 16px);
+    margin: auto;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: #4d2712;
+    font-size: 0.95rem;
     line-height: 1.3;
+    text-align: center;
     text-wrap: balance;
+    pointer-events: none;
 }
 
 /* Picture of what is being carried, with its feet on the pointer */
@@ -1148,7 +1240,7 @@
 /* Phones: two rows in the drawer, and taller rooms in the map */
 @media (max-width: 600px) {
     .house[data-drawer="open"] {
-        --house-foot: 252px;
+        --house-foot: 256px;
     }
 
     .house-map {
@@ -1174,8 +1266,11 @@
         grid-template-columns: auto minmax(0, 1fr);
     }
 
-    .house-drawer ul {
+    .house-drawer-window {
         grid-column: 1 / -1;
+    }
+
+    .house-drawer ul {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
@@ -1187,11 +1282,16 @@
         height: 54px;
     }
 
-    .house .house-drawer-all,
-    .house-drawer-empty {
+    .house-drawer-actions {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
         grid-column: -2 / -1;
-        justify-self: end;
         width: auto;
+        min-height: 48px;
+    }
+
+    .house-drawer-actions svg {
+        display: none;
     }
 
     /* While carrying it only peeks out, to leave the floor in sight */
@@ -1277,15 +1377,8 @@
         display: none;
     }
 
-    .house-drawer li {
-        height: 56px;
-    }
-
-    .house-drawer li img {
-        height: 48px;
-    }
-
-    .house[data-drawer="open"] {
-        --house-foot: 124px;
+    /* Clear of the buttons at the side, if the slots do not get too small */
+    .house-drawer {
+        width: max(min(660px, 100%), min(800px, 100% - 140px));
     }
 }

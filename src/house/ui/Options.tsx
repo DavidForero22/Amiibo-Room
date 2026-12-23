@@ -5,16 +5,18 @@ import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { graphics } from "../engine/graphics";
+import type { WrittenMoves } from "./useWrittenMoves";
 import "../../styles/house-options.css";
 
 interface Props {
 	onClose: () => void;
 	/** Asks for help with the graphics card. */
 	onGraphics: () => void;
+	writtenMoves: WrittenMoves;
 }
 
 /** Language, animations, the saved collection and the credits. */
-const Options: React.FC<Props> = ({ onClose, onGraphics }) => {
+const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -60,7 +62,7 @@ const Options: React.FC<Props> = ({ onClose, onGraphics }) => {
 							</div>
 						</section>
 					)}
-					<Preferences />
+					<Preferences writtenMoves={writtenMoves} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
 					<About />
 				</div>
@@ -69,7 +71,7 @@ const Options: React.FC<Props> = ({ onClose, onGraphics }) => {
 	);
 };
 
-const Preferences: React.FC = () => {
+const Preferences: React.FC<Pick<Props, "writtenMoves">> = ({ writtenMoves }) => {
 	const { t, i18n } = useTranslation();
 	const { reduceMotion, toggleMotion } = useMotion();
 
@@ -92,6 +94,10 @@ const Preferences: React.FC = () => {
 			<label>
 				<input type="checkbox" checked={reduceMotion} onChange={toggleMotion} />
 				{t("house.options.reduceMotion")}
+			</label>
+			<label>
+				<input type="checkbox" checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
+				{t("house.options.writtenMoves")}
 			</label>
 		</section>
 	);

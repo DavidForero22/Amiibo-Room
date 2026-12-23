@@ -72,7 +72,7 @@ export interface EngineEvents {
 	 * which can keep it with `takeOut`. If it does not, it goes back to its spot.
 	 */
 	onDrop: (carry: Carry) => boolean;
-	/** Asked from the keyboard to put a figure in the drawer. */
+	/** Asked to put a figure in the drawer, from the keyboard or by tapping it. */
 	onKeep: (figure: Figure) => void;
 	/** Figure to name with a floating label, or null. */
 	onTag: (figure: Figure | null) => void;
@@ -103,6 +103,11 @@ export interface EngineOptions {
 	tag: HTMLElement;
 }
 
+/** To and from the drawer. Seen from so close, figures would look too big. */
+const OUT_FLIGHT = { duration: 0.6, arc: 1.3, size: 0.45 };
+const AWAY_FLIGHT = { duration: 0.48, arc: 0.9, size: 0.45 };
+/** Between one and the next, when several come out. */
+const OUT_BEAT = 0.07;
 /** Long enough to reach the button in the label. */
 const TAG_SECONDS = 4;
 /** Tidying up this soon hides what has happened. */
@@ -136,6 +141,10 @@ export class HouseEngine {
 	private tagged: { item: Item; left: number } | null = null;
 	/** The scene is running by itself: a gift, a game, a screen, or going through a door. */
 	private staging = false;
+	/** Tapping a figure asks to keep it. */
+	private keepsOnTap = false;
+	/** From which point of the window figures will come into the room. */
+	private readonly origins = new Map<string, { x: number; y: number }>();
 	private filling: Promise<void> = Promise.resolve();
 	/** Until it ends, the room does not take in changes of the collection. */
 	private presenting: Promise<unknown> = Promise.resolve();
@@ -268,9 +277,13 @@ export class HouseEngine {
 			const { position, rotation } = places[figure.id]!;
 			item.put(vec(...position), new Quaternion(...rotation));
 		}
+		let coming = 0;
 		for (const figure of missing.filter(({ id }) => !places[id])) {
 			const spot = room.freeSlot() ?? room.floorSpot();
-			await this.addFigure(figure, spot, room.facingFrom(spot));
+			const item = await this.addFigure(figure, spot, room.facingFrom(spot));
+			const origin = this.origins.get(figure.id);
+			this.origins.delete(figure.id);
+			if (origin && !this.tweens.reducedMotion) this.flyIn(item, origin, OUT_BEAT * coming++);
 		}
 		this.events.onFigures(room.figures.length);
 	}
@@ -281,6 +294,50 @@ export class HouseEngine {
 		if (!item) return;
 		this.removeFigure(item);
 		this.events.onFigures(this.room!.figures.length);
+	}
+
+	/** Like `takeOut`, but it is seen flying to a point of the window. */
+	async putAway(id: string, { x, y }: { x: number; y: number }) {
+		const { room } = this;
+		const item = room?.figures.find(({ figure }) => figure!.id === id);
+		if (!room || !item) return;
+		if (this.hand?.held === item) this.hand.cancel();
+		if (this.tweens.reducedMotion) return this.takeOut(id);
+		if (this.highlighted === item) this.setHighlight(null);
+		if (this.tagged?.item === item) this.showTag(null);
+		item.isLeaving = true;
+		this.events.onFigures(room.figures.length);
+		this.sound.pickUp();
+		const isGone = await item.flyAway(this.camera.pointBefore(x, y), AWAY_FLIGHT);
+		if (!isGone || room !== this.room) return;
+		this.sound.knock("wood", 2, item.material);
+		this.removeFigure(item);
+	}
+
+	/** The next time `setFigures` adds this figure, it will come flying from a point of the window. */
+	expectFrom(id: string, point: { x: number; y: number }) {
+		this.origins.set(id, point);
+	}
+
+	private flyIn(item: Item, { x, y }: { x: number; y: number }, delay: number) {
+		const room = this.room!;
+		const spot = item.position.clone();
+		item.guide(true);
+		item.put(this.camera.pointBefore(x, y));
+		item.heading = spot;
+		item.mesh.visible = false;
+		room.after(delay, () => {
+			item.mesh.visible = true;
+			if (item.isRemoved || item.isHeld) return;
+			this.sound.pickUp();
+			void item.flyTo(spot, room.facingFrom(spot), OUT_FLIGHT);
+		});
+	}
+
+	/** While it is on, tapping a figure asks to keep it instead of making it hop. */
+	setKeepsOnTap(on: boolean) {
+		this.keepsOnTap = on;
+		if (!on) this.setHighlight(null);
 	}
 
 	/** Brings a figure in, let go at a point of the window. */
@@ -487,10 +544,11 @@ export class HouseEngine {
 		const isEnabled = () => !this.staging;
 		this.pointer = new PointerInput({
 			canvas, room, hand, isEnabled, gesture: () => this.gesture, game: () => this.game, onTapItem: (item) => this.tapItem(item),
-			onCarry: this.events.onCarry, onDrop: this.events.onDrop,
+			onCarry: this.events.onCarry, onDrop: this.events.onDrop, isKeeping: () => this.keepsOnTap, highlight: this.setHighlight,
 		});
 		const keyboard = new KeyboardInput({
 			canvas, room, hand, isEnabled, highlight: this.setHighlight, showName: (item) => this.showTag(item), say, keep: this.events.onKeep,
+			isKeeping: () => this.keepsOnTap,
 		});
 		this.inputs = [this.pointer, keyboard];
 
@@ -618,6 +676,7 @@ export class HouseEngine {
 
 	/** Figures say their name and stand up; the rest just hops. */
 	private tapItem(item: Item) {
+		if (this.keepsOnTap && item.figure) return this.events.onKeep(item.figure);
 		const room = this.room!;
 		if (!item.figure) {
 			item.body.applyImpulse(vec(0, item.body.mass() * 5, 0), true);

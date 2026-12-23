@@ -55,9 +55,11 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 **Cajón**
 - Sirve para llevar figuras de un cuarto a otro. **No tiene límite**: enseña ocho por página, en una fila o en dos si la pantalla es estrecha. Lo último guardado sale primero.
 - Se abre solo al levantar una figura, y con su tirador o con `C`. Sigue abierto al cambiar de cuarto.
-- Para guardar: arrastrar la figura al cajón, tocarla y pulsar «Guardar», o `G` con el teclado.
-- Para sacar: tocarla y sale aquí, arrastrarla a su sitio, o «Sacar todas aquí». Un cuarto admite 30 figuras; las que no caben se quedan en el cajón.
+- Para guardar: arrastrar la figura al cajón, tocarla y pulsar «Guardar», o `G` con el teclado. Con **Guardado rápido**, un botón del cajón, basta con tocar cada figura (`Intro` con el teclado); se apaga al cerrar el cajón.
+- Para sacar: tocarla y sale aquí, arrastrarla a su sitio, o «Sacar todas». Un cuarto admite 30 figuras; las que no caben se quedan en el cajón.
 - Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
+- Las figuras vuelan en 3D hasta detrás del frente del cajón y salen de ahí (`putAway` y `expectFrom` en `HouseEngine`). Sus fotos caen en la casilla o suben desde ella, y las demás hacen sitio (`ui/drawerMotion.ts`). Con las animaciones reducidas nada de esto se mueve.
+- Lo que ya se ve («… ya está en el tejado») solo se dice a los lectores de pantalla (`confirm`). En Opciones se puede pedir también por escrito. Lo que hay que saber, como que no cabe nadie más, sale siempre (`announce`).
 - El motor no sabe nada del cajón: avisa de lo que se lleva y se suelta (`onCarry`, `onDrop`), y la página decide. Lo que acepta figuras lleva `data-drop` en el HTML.
 
 ## Entregas
@@ -126,6 +128,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 | `housePlacements` | Cuarto (o `drawer`, el cajón), posición y giro de cada figura, por `amiiboId` |
 | `houseVisited` | Puertas que ya abriste, para no repetir la animación |
 | `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
+| `houseWrittenMoves` | Si se avisa por escrito al mover figuras |
 | `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
 | `houseAchievements` | Logros conseguidos y progreso |
@@ -178,7 +181,7 @@ En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y tod
 | Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
 | Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco, `followDaylight` en sus luces y `showsSky` en `plan.ts` |
 | Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
-| Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx` y `styles/house.css` |
+| Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx`, `ui/drawerMotion.ts` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
 | Cambiar cómo se lanzan las figuras | `engine/figures/` |
 | Ajustar el rendimiento en móviles | `engine/quality.ts` |

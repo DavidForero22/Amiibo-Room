@@ -51,6 +51,8 @@ interface HouseOptions {
 	/** Someone wants this figure in the drawer. */
 	onKeep: (figure: Figure) => void;
 	reducedMotion: boolean;
+	/** Also say in writing what can already be seen. */
+	writesMoves: boolean;
 	container: RefObject<HTMLElement | null>;
 	tag: RefObject<HTMLElement | null>;
 	/** Receives `--progress` while a gesture advances. */
@@ -101,6 +103,12 @@ export const useHouseEngine = (options: HouseOptions) => {
 		setMessage(text);
 		setNotice(text);
 	}, []);
+
+	/** Says what can already be seen: always to screen readers, and in writing only if asked for. */
+	const confirm = useCallback(
+		(text: string) => (latest.current.writesMoves ? announce(text) : setMessage(text)),
+		[announce]
+	);
 
 	const record = useCallback((from: HouseEngine | null | undefined) => {
 		if (!from) return;
@@ -248,7 +256,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 							const to = roomBehind(onScreen.current, side);
 							if (!to) return;
 							latest.current.onMove([figure.id], to);
-							announce(translate("house.say.sent", { name: figure.name, to: translate(`house.${to}.to`) }));
+							confirm(translate("house.say.sent", { name: figure.name, to: translate(`house.${to}.to`) }));
 						},
 						onCarry: (carry) => latest.current.onCarry(carry),
 						onDrop: (carry) => latest.current.onDrop(carry),
@@ -290,7 +298,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			current?.dispose();
 			setEngine(null);
 		};
-	}, [attempt, container, tag, gestureButton, record, announce]);
+	}, [attempt, container, tag, gestureButton, record, announce, confirm]);
 
 	useEffect(() => {
 		if (!engine) return;
@@ -352,7 +360,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	}, []);
 
 	return {
-		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, isDark,
+		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, confirm, isDark,
 		objects, shown, message, notice, tagged, gesture, game, screen, revealed, handled,
 	};
 };

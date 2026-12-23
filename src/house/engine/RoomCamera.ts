@@ -40,6 +40,17 @@ export class RoomCamera {
 		return this.camera.aspect < 1;
 	}
 
+	/** What is seen at a point of the window, in the air between the camera and the room. */
+	pointBefore(x: number, y: number) {
+		const { camera, controls } = this;
+		const { left, top, width, height } = this.canvas.getBoundingClientRect();
+		const towards = vec(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2, 0.5)
+			.unproject(camera).sub(camera.position).normalize();
+		const toRoom = camera.position.distanceTo(controls.target) * 0.6;
+		const toFloor = towards.y < 0 ? (camera.position.y / -towards.y) * 0.8 : Infinity;
+		return camera.position.clone().addScaledVector(towards, Math.min(toRoom, toFloor));
+	}
+
 	enter(room: RoomDefinition) {
 		this.room = room;
 		this.camera.fov = room.camera.fieldOfView;

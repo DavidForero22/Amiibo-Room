@@ -418,7 +418,7 @@ export class LiveRoom implements RoomServices {
 	}
 
 	get figures() {
-		return this.items.filter((item) => item.figure);
+		return this.items.filter((item) => item.figure && !item.isLeaving);
 	}
 
 	itemsOf(kind: ItemKind) {
@@ -458,7 +458,7 @@ export class LiveRoom implements RoomServices {
 	/** The nearest slot with nothing on it. */
 	freeSlot(near?: Vector3): Vector3 | undefined {
 		const free = this.slots.filter(({ position }) =>
-			this.items.every((item) => item.position.distanceTo(position) > Math.max(0.45, item.radius))
+			this.items.every((item) => (item.heading ?? item.position).distanceTo(position) > Math.max(0.45, item.radius))
 		);
 		if (near) free.sort((a, b) => a.position.distanceTo(near) - b.position.distanceTo(near));
 		return free[0]?.position.clone();

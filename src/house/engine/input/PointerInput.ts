@@ -28,6 +28,9 @@ export interface PointerContext {
 	onCarry: (carry: Carry) => void;
 	/** @returns whether something of the page was there. */
 	onDrop: (carry: Carry) => boolean;
+	/** Tapping a figure keeps it: the one that would go is lit up. */
+	isKeeping: () => boolean;
+	highlight: (item: Item | null) => void;
 }
 
 interface Press {
@@ -127,7 +130,9 @@ export class PointerInput {
 
 		const { press } = this;
 		if (!press) {
-			if (event.pointerType === "mouse" && event.target === canvas && isEnabled()) this.showCursor(event);
+			if (event.pointerType !== "mouse") return;
+			if (event.target === canvas && isEnabled()) this.showCursor(event);
+			else if (this.context.isKeeping()) this.context.highlight(null);
 			return;
 		}
 		if (event.pointerId !== press.id) return;
@@ -206,7 +211,10 @@ export class PointerInput {
 
 	private showCursor({ clientX, clientY }: PointerEvent) {
 		const { item, tap } = this.findAt(clientX, clientY);
-		this.context.canvas.style.cursor = item ? "grab" : tap ? "pointer" : "";
+		const { canvas, isKeeping, highlight } = this.context;
+		const wouldKeep = isKeeping() && item?.figure !== undefined;
+		if (isKeeping()) highlight(wouldKeep ? item! : null);
+		canvas.style.cursor = wouldKeep ? "pointer" : item ? "grab" : tap ? "pointer" : "";
 	}
 
 	private aimHand(x: number, y: number) {
