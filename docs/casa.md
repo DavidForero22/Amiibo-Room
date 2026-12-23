@@ -41,6 +41,7 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 
 **Puertas**
 - Tocar una puerta lateral te lleva al cuarto de ese lado, y entras por el lado contrario. Arriba y abajo se resuelven con escaleras o trampillas.
+- Al cambiar de cuarto se ve la puerta del cuarto al que vas (`ui/Doorway.tsx`). Sus bombillas se encienden según se prepara; cuando está listo, se abre y la vista la cruza. Detrás está el cuarto de verdad. Con las animaciones reducidas hay un fundido a oscuro.
 - Una puerta cerrada tiene seis bombillas que muestran el avance hacia ella. Solo las tiene la **siguiente** por abrir: con 205 figuras no cabría una bombilla por cada una.
 - El cuarto oscuro no enseña puerta. Se descubre con el libro de la biblioteca.
 - Arrastrar una figura hasta una puerta abierta la muda.

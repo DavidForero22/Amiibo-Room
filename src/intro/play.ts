@@ -7,6 +7,8 @@ import { introText } from "./text";
 export interface Player {
 	/** The page behind is ready: the van finds the pothole. */
 	uncover: () => void;
+	/** How much of it has loaded, from 0 to 1. */
+	advance?: (loaded: number) => void;
 }
 
 /** The van is seen for at least this long. */

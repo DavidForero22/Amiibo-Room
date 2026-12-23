@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import i18n from "../../i18n";
+import { advance } from "../../intro";
 import type { Achieve } from "../achievements/catalogue";
 import { watchRoom } from "../achievements/everywhere";
 import type { RoomDefinition } from "../engine/defineRoom";
@@ -8,7 +9,7 @@ import { HouseEngine, type Carry } from "../engine/HouseEngine";
 import type { GameControls } from "../engine/input/game";
 import type { GestureRequest } from "../engine/input/Gesture";
 import type { Tappable } from "../engine/LiveRoom";
-import type { Passage, Side } from "../engine/passage";
+import { DOOR_BULBS, type Passage, type Side } from "../engine/passage";
 import { lowerQuality, type QualityLevel } from "../engine/quality";
 import type { Screen } from "../engine/screen";
 import type { Sky } from "../engine/sky";
@@ -18,6 +19,7 @@ import { doorsOf } from "../planQueries";
 import { loadRoom, type BuiltRoomId } from "../rooms";
 import { roomBehind } from "../state/passages";
 import type { Home, Placements } from "../state/placements";
+import type { Trip } from "./Doorway";
 import type { QualityChoice } from "./useQuality";
 
 export type HouseStatus = "loading" | "ready" | "failed";
@@ -30,6 +32,8 @@ const NOTICE_MS = 4200;
 const WALK_MS = 420;
 /** The same as the transition of .house-dark. */
 const DARK_MS = 320;
+/** The same as the animation of .house-doorway. */
+const DOOR_MS = 180;
 
 interface HouseOptions {
 	room: BuiltRoomId;
@@ -70,6 +74,10 @@ const translate = (key: TextKey, params?: TextParams): string => String(i18n.t(k
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+/** The first picture of a room takes longer than the rest: it had better not be in the middle of an animation. */
+const untilDrawn = () =>
+	Promise.race([new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))), wait(400)]);
+
 /** Runs the 3D house: opens it, goes from room to room and tells React what happens in it. */
 export const useHouseEngine = (options: HouseOptions) => {
 	const { room, figures, passages, collected, sky, placements, reducedMotion, quality: choice, container, tag, gestureButton } = options;
@@ -97,7 +105,9 @@ export const useHouseEngine = (options: HouseOptions) => {
 	const [screen, setScreen] = useState<Screen | null>(null);
 	const [revealed, setRevealed] = useState<Figure | null>(null);
 	const [handled, setHandled] = useState(false);
+	/** With reduced motion there is no door, just the dark. */
 	const [isDark, setIsDark] = useState(false);
+	const [trip, setTrip] = useState<Trip | null>(null);
 	const [isPresenting, setIsPresenting] = useState(false);
 
 	/** The room the engine is showing, which during a trip is not yet the one React knows. */
@@ -134,13 +144,22 @@ export const useHouseEngine = (options: HouseOptions) => {
 			try {
 				const loading = loadRoom(to);
 				await wait(side ? WALK_MS : 0);
-				setIsDark(true);
-				const [definition] = await Promise.all([loading, walk, wait(DARK_MS)]);
+				if (latest.current.reducedMotion) setIsDark(true);
+				else setTrip({ to, lit: DOOR_BULBS / 3, isOpen: false });
+				const [definition] = await Promise.all([
+					loading.then((definition) => {
+						setTrip((trip) => trip && { ...trip, lit: DOOR_BULBS / 1.5 });
+						return definition;
+					}),
+					walk,
+					wait(latest.current.reducedMotion ? DARK_MS : DOOR_MS),
+				]);
 				arrival.current = { definition, from: side && OPPOSITE[side] };
 				latest.current.onRoom(to);
 			} catch (error) {
 				console.error(error);
 				setIsDark(false);
+				setTrip(null);
 				travelling.current = false;
 				announce(translate("house.say.unreachable"));
 				await walk;
@@ -235,6 +254,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 		const open = async () => {
 			const { room } = latest.current;
 			const loaded = await loadRoom(room);
+			advance(0.75);
 			if (left) return;
 			const { figures, passages, collected, sky, placements, reducedMotion, quality: choice } = latest.current;
 			drawnFor.current = choice;
@@ -288,6 +308,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			travelling.current = false;
 			arrival.current = null;
 			setIsDark(false);
+			setTrip(null);
 			setDefinition(loaded);
 			setEngine(opened);
 			setStatus("ready");
@@ -322,10 +343,12 @@ export const useHouseEngine = (options: HouseOptions) => {
 		const { passages, collected, sky } = latest.current;
 		engine
 			.enterRoom({ room: arriving.definition, figures, places, progress: { passages, collected }, sky }, arriving.from)
+			.then(untilDrawn)
 			.then(() => {
 				setDefinition(arriving.definition);
 				setMessage(translate(arriving.definition.title));
 				setIsDark(false);
+				setTrip((trip) => trip && { ...trip, lit: DOOR_BULBS, isOpen: true });
 				travelling.current = false;
 				// The button used to come here may be gone with the old room
 				if (document.activeElement === document.body) engine.focus();
@@ -367,6 +390,8 @@ export const useHouseEngine = (options: HouseOptions) => {
 		return () => clearTimeout(timer);
 	}, [notice]);
 
+	const endTrip = useCallback(() => setTrip(null), []);
+
 	const retry = useCallback(() => {
 		recoveries.current = 0;
 		quality.current = "low";
@@ -375,7 +400,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	}, []);
 
 	return {
-		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, confirm, isDark,
+		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, confirm, isDark, trip, endTrip,
 		objects, shown, message, notice, tagged, gesture, game, screen, revealed, handled,
 	};
 };

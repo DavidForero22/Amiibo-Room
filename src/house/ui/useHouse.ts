@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Amiibo } from "../../context/AmiiboContext";
 import type { Figure } from "../engine/figures/figure";
+import { LAST_KNOWN_SIZE } from "../plan";
 import { figuresToOpen, isOpen, isOutdoors, isSecret } from "../planQueries";
 import { BUILT_ROOMS, type BuiltRoomId } from "../rooms";
 import { collectionFigures, figuresForRoom } from "../state/figures";
@@ -9,8 +10,6 @@ import { Placements, type Home } from "../state/placements";
 import { readVisited, saveVisited } from "../state/visited";
 
 const START: BuiltRoomId = "bedroom";
-/** Size of the catalogue in December 2026, for when the real one is not known yet. */
-const LAST_KNOWN_SIZE = 260;
 /** These never look new. */
 const ALWAYS_OPEN = BUILT_ROOMS.filter((id) => figuresToOpen(id) === 0);
 

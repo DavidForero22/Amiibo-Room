@@ -1,0 +1,174 @@
+/* The door that is seen while going from one room to another */
+
+.house-doorway {
+    /* The door is drawn in units, so that it fits on a phone and on a wide screen */
+    --unit: min(100dvh / 700, 100vw / 400);
+    --left: calc(50% - 105 * var(--unit));
+    --right: calc(50% + 105 * var(--unit));
+    --top: calc(50% - 210 * var(--unit));
+    --bottom: calc(50% + 260 * var(--unit));
+    --timber: #7b4a30;
+
+    position: absolute;
+    inset: 0;
+    /* Over the controls, which belong to the room */
+    z-index: 5;
+    overflow: clip;
+    pointer-events: none;
+    /* As long as DOOR_MS in useHouseEngine.ts */
+    animation: house-doorway-in 180ms ease-out;
+}
+
+@keyframes house-doorway-in {
+    from { opacity: 0; }
+}
+
+.house-doorway-scene {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+.house-doorway-wall {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(#0000 var(--bottom), #1c0f0c 0),
+        radial-gradient(ellipse calc(520 * var(--unit)) calc(520 * var(--unit)) at 50% 55%, #5b2f33, #341b1f 50%, var(--house-ground));
+    /* All but the hole of the door */
+    clip-path: polygon(
+        evenodd,
+        0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+        var(--left) var(--top), var(--right) var(--top), var(--right) var(--bottom), var(--left) var(--bottom), var(--left) var(--top)
+    );
+}
+
+/* The light of the door on the floor */
+.house-doorway-wall::after {
+    content: "";
+    position: absolute;
+    inset: var(--bottom) 0 0;
+    background: radial-gradient(ellipse calc(420 * var(--unit)) calc(130 * var(--unit)) at 50% 0, #6b4028, #0000);
+}
+
+.house-doorway-hole {
+    position: absolute;
+    inset: var(--top) auto auto var(--left);
+    width: calc(210 * var(--unit));
+    height: calc(470 * var(--unit));
+    perspective: calc(900 * var(--unit));
+}
+
+/* Until the room is ready there is nothing behind */
+.house-doorway:not([data-open]) .house-doorway-hole {
+    background: var(--house-ground);
+}
+
+.house-doorway-leaf {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    box-shadow: inset 0 0 0 calc(2 * var(--unit)) rgb(0 0 0 / 0.25);
+}
+
+.house-doorway-leaf i {
+    position: absolute;
+    inset: calc(34 * var(--unit)) calc(30 * var(--unit)) auto;
+    height: calc(186 * var(--unit));
+    border-radius: calc(4 * var(--unit));
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: 0 0 0 calc(3 * var(--unit)) rgb(0 0 0 / 0.25);
+}
+
+.house-doorway-leaf i + i {
+    top: calc(258 * var(--unit));
+    height: calc(178 * var(--unit));
+}
+
+.house-doorway-leaf b {
+    position: absolute;
+    top: calc(229 * var(--unit));
+    right: calc(8 * var(--unit));
+    width: calc(20 * var(--unit));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f0c46a, #d9a441 45%, #a87425);
+}
+
+.house-doorway-frame {
+    position: absolute;
+    inset: var(--top) auto auto calc(50% - 127 * var(--unit));
+    width: calc(254 * var(--unit));
+    height: calc(470 * var(--unit));
+    border: solid var(--timber);
+    border-width: 0 calc(22 * var(--unit));
+}
+
+.house-doorway-lintel {
+    position: absolute;
+    inset: calc(50% - 248 * var(--unit)) auto auto calc(50% - 136 * var(--unit));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(24 * var(--unit));
+    width: calc(272 * var(--unit));
+    height: calc(38 * var(--unit));
+    border-radius: calc(3 * var(--unit));
+    background: #8a5538;
+}
+
+.house-doorway-lintel i {
+    position: relative;
+    width: calc(15 * var(--unit));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #4a3526;
+}
+
+/* Only the opacity changes: the page is busy with the room meanwhile */
+.house-doorway-lintel i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #ffe2b0;
+    box-shadow: 0 0 calc(14 * var(--unit)) calc(3 * var(--unit)) rgb(255 181 102 / 0.75);
+    opacity: 0;
+    transition: opacity 90ms;
+}
+
+.house-doorway-lintel i[data-on]::after {
+    opacity: 1;
+}
+
+.house-doorway-lintel i:nth-child(even)::after {
+    transition-delay: 60ms;
+}
+
+.house-doorway-sign {
+    position: absolute;
+    inset: calc(50% - 306 * var(--unit)) auto auto 50%;
+    min-width: calc(210 * var(--unit));
+    padding: 0 calc(16 * var(--unit));
+    border-radius: calc(3 * var(--unit));
+    background: #241613;
+    color: var(--house-ink);
+    font: 400 calc(30 * var(--unit)) / calc(48 * var(--unit)) var(--house-display);
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+/* The controls wait on the other side of the door */
+.house:has(> .house-doorway) > :not(.house-stage, .house-dark, .house-doorway, .visually-hidden, dialog) {
+    opacity: 0;
+}
+
+.house:has(> .house-doorway[data-open]) > :not(.house-stage, .house-dark, .house-doorway, .visually-hidden, dialog) {
+    animation: house-doorway-controls 240ms 370ms ease-out both;
+}
+
+@keyframes house-doorway-controls {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

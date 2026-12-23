@@ -456,10 +456,8 @@ export class HouseEngine {
 		await this.setFigures(visit.figures, visit.places);
 		if (this.disposed) return;
 		const doorway = from && this.room!.doorways.get(from);
-		if (doorway) {
-			this.staging = true;
-			void this.camera.arriveFrom(doorway.front, doorway.inwards).then(() => (this.staging = false));
-		} else this.staging = false;
+		if (doorway) this.camera.arriveAt(doorway.front.x);
+		this.staging = false;
 		this.itemsMoved = true;
 		this.lastTime = performance.now();
 	}

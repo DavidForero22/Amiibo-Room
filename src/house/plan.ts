@@ -34,6 +34,9 @@ export const PLAN = {
 
 export type RoomId = keyof typeof PLAN;
 
+/** Size of the catalogue in December 2026, for when the real one is not known yet. */
+export const LAST_KNOWN_SIZE = 260;
+
 /** Where the van leaves the parcels. */
 export const DOORSTEP = "outside" satisfies RoomId;
 

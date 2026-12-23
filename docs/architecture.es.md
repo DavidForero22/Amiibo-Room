@@ -28,7 +28,7 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 | `src/modules` | Piezas que comparte la interfaz, como la imagen de una figura |
 | `src/context` | Proveedores de estado global |
 | `src/logic` | Reglas del regalo y acceso a la API |
-| `src/intro` | Animación de entrada que tapa la primera carga |
+| `src/intro` | Pantallas que tapan la carga: la animación de entrada y el plano |
 | `src/i18n` | Configuración de traducciones y textos en inglés y español |
 | `src/seo` | Dirección del sitio y etiquetas de la cabecera HTML |
 | `src/styles` | Archivos CSS |
@@ -66,15 +66,19 @@ Todas las claves se declaran en `src/storageKeys.ts` con el prefijo `amiibo-room
 
 Una exportación es un array JSON de figuras. Al importar, cada elemento debe tener `head`, `tail`, `name`, `image` y `gameSeries`.
 
-## Animación de entrada
+## Pantallas de carga
 
 La primera vez en cada sesión, un camión circula mientras se descarga la aplicación. Cuando la página está lista, pilla un bache, suelta un paquete y la carretera se abre para mostrarla.
 
-- `index.html` decide si se reproduce y pinta el fondo. No sale si las animaciones están reducidas.
-- `src/main.tsx` solo contiene la animación y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
+Al recargar sale el plano de la casa. El nombre se rellena de amarillo según avanza la carga y, al terminar, el dormitorio crece desde su sitio en el plano hasta ocupar la pantalla.
+
+- `index.html` decide cuál toca (`data-intro`: `van` o `plan`) y pinta el fondo. Con las animaciones reducidas sale siempre el plano, que se va con un fundido.
+- `src/main.tsx` solo contiene estas pantallas y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
+- El plano avanza con `advance()`, que se llama en cada paso de la carga. No tiene una duración mínima.
 - La página avisa con `uncover()` de que ya se puede ver: la casa, al terminar de prepararse.
 - Lo que deba esperar a que se vea la página usa `useIntroPlaying`.
-- El dibujo está en `src/intro/art.ts`, el movimiento en `drive.ts` y los tiempos y el final en `scene.ts`.
+- El camión: el dibujo está en `src/intro/art.ts`, el movimiento en `drive.ts` y los tiempos y el final en `scene.ts`.
+- El plano: el dibujo está en `src/intro/blueprint.ts`, que sale de `src/house/plan.ts`, y el avance y el final en `reload.ts`.
 
 ## Comandos
 

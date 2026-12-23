@@ -129,13 +129,9 @@ export class RoomCamera {
 		this.saved = { position: this.camera.position.clone(), target: this.controls.target.clone() };
 	}
 
-	/** Starts in front of a door, as if just come in, and steps back to the usual view. */
-	arriveFrom(door: Vector3, inwards: Vector3) {
-		this.beginStage();
-		this.camera.position.copy(door).addScaledVector(inwards, 5).add(vec(0, 0.6, 0));
-		this.controls.target.copy(door);
-		this.camera.lookAt(door);
-		return this.endStage(1.1, door.x);
+	/** On tall screens, starts by the door one came in by. */
+	arriveAt(x: number) {
+		if (this.slides) this.moveSideways(x - this.controls.target.x);
 	}
 
 	moveTo(position: Vector3, target: Vector3, duration = 1.1, ease: Easing = easeInOut) {

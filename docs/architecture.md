@@ -28,7 +28,7 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 | `src/modules` | Pieces shared by the interface, such as the figure image |
 | `src/context` | Global state providers |
 | `src/logic` | Gift rules and API access |
-| `src/intro` | Opening animation that covers the first load |
+| `src/intro` | Screens that cover the loading: the opening animation and the blueprint |
 | `src/i18n` | Translation setup and English and Spanish text |
 | `src/seo` | Site address and head tags |
 | `src/styles` | CSS files |
@@ -66,15 +66,19 @@ All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce
 
 An export is a JSON array of figures. On import, every entry must have `head`, `tail`, `name`, `image` and `gameSeries`.
 
-## Opening animation
+## Loading screens
 
 The first time in each session, a van drives along while the app downloads. When the page is ready it hits a pothole, drops a parcel and the road opens to show the page.
 
-- `index.html` decides whether it plays and paints the background. It is skipped when animations are reduced.
-- `src/main.tsx` only holds the animation and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
+On a reload there is the blueprint of the house. The name fills with yellow as the loading goes on and, at the end, the bedroom grows from its place in the blueprint until it takes up the screen.
+
+- `index.html` decides which one it is (`data-intro`: `van` or `plan`) and paints the background. With reduced animations it is always the blueprint, which fades out.
+- `src/main.tsx` only holds these screens and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
+- The blueprint moves on with `advance()`, called at each step of the loading. It has no minimum duration.
 - The page calls `uncover()` when it can be seen: the house does it once it is set up.
 - Whatever has to wait until the page is visible uses `useIntroPlaying`.
-- The drawing is in `src/intro/art.ts`, the motion in `drive.ts`, and the timing and ending in `scene.ts`.
+- The van: the drawing is in `src/intro/art.ts`, the motion in `drive.ts`, and the timing and ending in `scene.ts`.
+- The blueprint: the drawing is in `src/intro/blueprint.ts`, made from `src/house/plan.ts`, and the progress and ending in `reload.ts`.
 
 ## Scripts
 

@@ -14,6 +14,7 @@ import { DRAWER } from "../house/state/placements";
 import AboutSign from "../house/ui/AboutSign";
 import AchievementNotice from "../house/ui/AchievementNotice";
 import Achievements from "../house/ui/Achievements";
+import Doorway from "../house/ui/Doorway";
 import Drawer from "../house/ui/Drawer";
 import GameButtons from "../house/ui/GameButtons";
 import GestureButton from "../house/ui/GestureButton";
@@ -184,6 +185,7 @@ const House = () => {
 		>
 			<div className="house-stage" ref={container} inert={screen !== null} />
 			<div className="house-dark" data-on={house.isDark || undefined} />
+			{house.trip && <Doorway key={house.trip.to} trip={house.trip} stage={container} onEnd={house.endTrip} />}
 			{/* Hidden to screen readers: the name is announced, and the G key does the same as the button */}
 			<div className="house-tag" ref={tag} data-on={tagged !== null || undefined} aria-hidden="true">
 				{tagged && (

@@ -11,13 +11,12 @@
     <!--seo:start--><title>Amiibo Room</title><!--seo:end-->
 
     <script>
-      /* The intro plays once per session, unless animations are reduced. Decided here so that nothing is painted before it */
+      /* The van plays once per session, unless animations are reduced; otherwise, the plan of the house. Decided here so that nothing is painted before them */
       (function () {
         var motion = localStorage.getItem("amiibo-room:7b8ce5f9:motion");
         var isReduced = motion ? motion === "reduce" : matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!isReduced && !sessionStorage.getItem("amiibo-room:7b8ce5f9:intro-seen")) {
-          document.documentElement.dataset.intro = "";
-        }
+        var isSeen = sessionStorage.getItem("amiibo-room:7b8ce5f9:intro-seen");
+        document.documentElement.dataset.intro = isReduced || isSeen ? "plan" : "van";
       })();
     </script>
 
