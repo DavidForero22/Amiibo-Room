@@ -19,7 +19,7 @@ import GestureButton from "../house/ui/GestureButton";
 import GiftAction from "../house/ui/GiftAction";
 import Minimap from "../house/ui/Minimap";
 import RoomTools from "../house/ui/RoomTools";
-import Telescope from "../house/ui/Telescope";
+import TelescopeLoader from "../house/ui/TelescopeLoader";
 import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
 import { useCatalog } from "../house/ui/useCatalog";
@@ -40,8 +40,6 @@ import { applyHead } from "../seo/head";
 import "../styles/main.css";
 import "../styles/house.css";
 import "../styles/house-achievements.css";
-import "../styles/house-telescope.css";
-import "../styles/house-notebook.css";
 
 const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
 
@@ -280,7 +278,7 @@ const House = () => {
 				</>
 			)}
 
-			{screen?.id === "telescope" && <Telescope screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
+			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
 			{isListOpen && <Achievements won={won} visited={visited} onClose={() => setIsListOpen(false)} />}
 			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && !isListOpen ? news[0] : undefined} onDone={dismiss} />
 

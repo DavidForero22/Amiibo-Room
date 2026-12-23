@@ -9,8 +9,10 @@ import { BODIES } from "../telescope/bodies";
 import { Eyepiece, type Focus } from "../telescope/Eyepiece";
 import { SIGHTS, type SightId } from "../telescope/sights";
 import type { Aim } from "../telescope/sphere";
+import "../../styles/house-telescope.css";
+import "../../styles/house-notebook.css";
 
-interface Props {
+export interface TelescopeProps {
 	screen: Screen;
 	reducedMotion: boolean;
 	onAchieve: Achieve;
@@ -22,7 +24,7 @@ const ZOOM_STEP = 1.5;
 const formatAim = ({ turn, rise }: Aim) => `${Math.floor(turn / 15)} h, ${Math.round(rise)}°`;
 
 /** Looking through the telescope: a sky to wander around, where what stays in the middle of the lens is discovered. */
-const Telescope: React.FC<Props> = ({ screen, reducedMotion, onAchieve }) => {
+const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve }) => {
 	const { t } = useTranslation();
 	const [found, setFound] = useState(readDiscoveries);
 	const [focus, setFocus] = useState<Focus | null>(null);
@@ -59,6 +61,8 @@ const Telescope: React.FC<Props> = ({ screen, reducedMotion, onAchieve }) => {
 		canvas.current!.focus({ preventScroll: true });
 		return () => opened.dispose();
 	}, [screen, reducedMotion]);
+
+	useEffect(() => eyepiece.current?.setPaused(isNotebookOpen), [isNotebookOpen]);
 
 	useEffect(() => saveDiscoveries(found), [found]);
 

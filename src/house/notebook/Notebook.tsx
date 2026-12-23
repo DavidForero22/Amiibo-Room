@@ -1,5 +1,6 @@
 import "@fontsource/patrick-hand/latin-400.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { Sound } from "../engine/sound";
 import type { Discoveries } from "../state/discoveries";
@@ -30,6 +31,8 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 	const [fresh] = useState(unread);
 	const [firstPage] = useState(() => (fresh.length ? pageOf(fresh.at(-1)!) : 0));
 	const [page, setPage] = useState(firstPage);
+	/** Sheets that have been needed. Writing all of them from the start would be slow. */
+	const [written, setWritten] = useState<readonly number[]>([firstPage]);
 	const [reached, setReached] = useState<readonly SightId[]>([]);
 	const dialog = useRef<HTMLDialogElement>(null);
 	const pad = useRef<HTMLDivElement>(null);
@@ -56,6 +59,7 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 			shadow: shadow.current!,
 			page: firstPage,
 			reducedMotion,
+			onNeed: (pages) => flushSync(() => setWritten((written) => [...new Set([...written, ...pages])])),
 			onTurn: setPage,
 			onRest: (page) => {
 				const sight = SIGHTS[page - 1];
@@ -97,25 +101,29 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 					<div className="notebook-board" />
 					{[0, 1, 2].map((i) => <div key={i} className="notebook-under" style={{ "--depth": i } as React.CSSProperties} />)}
 					<div className="notebook-sheet">
-						<h2>{t("house.telescope.myStars")}</h2>
-						<div className="notebook-index">
-							{SIGHTS.map((sight) => (
-								<button
-									key={sight.id}
-									type="button"
-									aria-label={found.has(sight.id) ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.undiscovered")}
-									onClick={() => turner.current?.open(pageOf(sight.id))}
-								>
-									{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : "?"}
-								</button>
-							))}
-						</div>
+						{written.includes(0) && (
+							<>
+								<h2>{t("house.telescope.myStars")}</h2>
+								<div className="notebook-index">
+									{SIGHTS.map((sight) => (
+										<button
+											key={sight.id}
+											type="button"
+											aria-label={found.has(sight.id) ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.undiscovered")}
+											onClick={() => turner.current?.open(pageOf(sight.id))}
+										>
+											{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : "?"}
+										</button>
+									))}
+								</div>
+							</>
+						)}
 					</div>
-					{SIGHTS.map((sight) => (
+					{SIGHTS.map((sight, i) => (
 						<div key={sight.id} className={`notebook-sheet ${inkOf(sight.id)}`}>
-							{found.has(sight.id)
+							{written.includes(i + 1) && (found.has(sight.id)
 								? <Notes sight={sight} foundOn={found.get(sight.id)!} />
-								: <p className="notebook-missing" aria-label={t("house.telescope.undiscovered")}>?</p>}
+								: <p className="notebook-missing" aria-label={t("house.telescope.undiscovered")}>?</p>)}
 						</div>
 					))}
 					<div ref={shadow} className="notebook-cast" />

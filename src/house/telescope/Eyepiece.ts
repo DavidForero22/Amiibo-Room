@@ -57,6 +57,7 @@ export class Eyepiece {
 	private time = 0;
 	private lastTime = performance.now();
 	private frame = 0;
+	private isPaused = false;
 
 	constructor(options: EyepieceOptions) {
 		const { canvas, found } = options;
@@ -64,7 +65,11 @@ export class Eyepiece {
 		this.found = new Set(found);
 		this.painter = new SkyPainter(canvas);
 		this.input = new SkyInput(canvas, { slide: this.slide, zoom: this.zoom });
-		this.resizing = new ResizeObserver(() => this.painter.resize());
+		this.resizing = new ResizeObserver(() => {
+			this.painter.resize();
+			// It has been left blank
+			if (this.isPaused) this.paint();
+		});
 		this.resizing.observe(canvas);
 		options.onAim(this.aim);
 		this.frame = requestAnimationFrame(this.onFrame);
@@ -74,6 +79,14 @@ export class Eyepiece {
 		cancelAnimationFrame(this.frame);
 		this.resizing.disconnect();
 		this.input.dispose();
+	}
+
+	/** Something covers the sky, which stays still meanwhile. */
+	setPaused(isPaused: boolean) {
+		if (isPaused === this.isPaused) return;
+		this.isPaused = isPaused;
+		if (isPaused) cancelAnimationFrame(this.frame);
+		else this.frame = requestAnimationFrame(this.onFrame);
 	}
 
 	/** Below 1, closer. */
@@ -111,14 +124,17 @@ export class Eyepiece {
 		if (!this.options.reducedMotion) this.time += dt;
 		this.fly(dt);
 		this.look(dt);
+		this.paint();
+	};
 
+	private paint() {
 		const { aim, field, found, focus, progress, time } = this;
 		this.painter.paint({
 			aim, fieldOfView: field, found, time,
 			named: focus?.state === "found" ? { id: focus.id, text: this.options.nameOf(focus.id) } : null,
 			finding: focus?.state === "finding" ? { id: focus.id, progress } : null,
 		});
-	};
+	}
 
 	private fly(dt: number) {
 		const { flight } = this;

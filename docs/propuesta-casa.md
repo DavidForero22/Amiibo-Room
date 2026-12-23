@@ -221,7 +221,7 @@ Decidido el 22 de diciembre, tras comparar nueve formas en [figuras-3d.html](moc
 ## El telescopio
 
 - Al tocarlo, la cámara va hasta el ocular y se abre una pantalla de la página encima del cuarto, que se para mientras tanto (`openScreen` en `LiveRoom`). El cielo es un dibujo 2D: siempre es una noche despejada.
-- Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`.
+- Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`. `TelescopeLoader.tsx` lo descarga la primera vez que se usa: nada más de la casa debe importarlo, o volvería a cargarse siempre.
 - El bloc está en `src/house/notebook/`. `Notebook` es lo escrito y los botones, `PageTurner` pasa las hojas, `Leaf` es la hoja que se dobla en el aire, y `sketch` y `Pencil` hacen los dibujos a lápiz a partir de los mismos datos del cielo.
 - **Solo se ve el nombre de lo que está en el centro de la lente**, y solo si ya se ha descubierto.
 - **Para añadir una constelación**, una entrada en `constellations.ts` con sus estrellas y sus líneas. **Para un astro**, una en `bodies.ts`. En los dos casos, su nombre y su nota van en `src/i18n/locales/sights.es.ts` y `sights.en.ts`, y sus apuntes en `notes.es.ts` y `notes.en.ts`; si faltan, no compila. Lo demás sale solo: se descubre, se guarda y entra en el cuaderno.

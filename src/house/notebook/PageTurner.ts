@@ -9,6 +9,8 @@ interface Options {
 	shadow: HTMLElement;
 	page: number;
 	reducedMotion: boolean;
+	/** These sheets are about to be seen, and have to be written by the time it returns. */
+	onNeed: (pages: readonly number[]) => void;
 	onTurn: (page: number) => void;
 	/** Nothing moves any more. */
 	onRest: (page: number) => void;
@@ -93,6 +95,12 @@ export class PageTurner {
 		if (this.options.reducedMotion || this.flights.some((flight) => flight.isForward !== isForward)) this.finish();
 
 		const from = this.page;
+		const distance = Math.abs(page - from);
+		const count = this.options.reducedMotion ? 0 : Math.min(distance, RIFFLE.sheets);
+		// Going, the first to leave is on top. Coming back, the last to arrive is
+		const passing = Array.from({ length: count }, (_, i) =>
+			isForward ? from + Math.floor((i * distance) / count) : from - Math.ceil(((i + 1) * distance) / count));
+		this.options.onNeed([page, ...passing]);
 		this.setPage(page);
 		if (this.options.reducedMotion) {
 			this.show(page);
@@ -100,16 +108,11 @@ export class PageTurner {
 			return;
 		}
 
-		const distance = Math.abs(page - from);
-		const count = Math.min(distance, RIFFLE.sheets);
 		const seconds = count > 1 ? RIFFLE.seconds : TURN;
-		for (let i = 0; i < count; i++) {
-			// Going, the first to leave is on top. Coming back, the last to arrive is
-			const flight = isForward
-				? this.lift(from + Math.floor((i * distance) / count), true, (count - i) * 0.5)
-				: this.lift(from - Math.ceil(((i + 1) * distance) / count), false, 0.3 + i * 0.5);
-			this.send(flight, isForward ? 1 : 0, { seconds, delay: count > 1 ? i * RIFFLE.beat : 0 });
-		}
+		passing.forEach((sheet, i) => {
+			const flight = this.lift(sheet, isForward, isForward ? (count - i) * 0.5 : 0.3 + i * 0.5);
+			this.send(flight, isForward ? 1 : 0, { seconds, delay: i * RIFFLE.beat });
+		});
 		if (isForward) this.show(page);
 	}
 
@@ -233,6 +236,7 @@ export class PageTurner {
 				return this.turn(isForward ? 1 : -1);
 			}
 			this.finish();
+			this.options.onNeed([this.page, this.page + (isForward ? 1 : -1)]);
 			pad.setPointerCapture(event.pointerId);
 			hold.flight = this.lift(isForward ? this.page : this.page - 1, isForward);
 			if (isForward) this.show(this.page + 1);
