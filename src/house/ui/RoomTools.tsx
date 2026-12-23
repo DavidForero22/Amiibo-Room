@@ -8,7 +8,8 @@ interface Props {
 	/** Outdoors there is nobody to tidy. */
 	hasFigures: boolean;
 	onAchievements: () => void;
-	onOptions: () => void;
+	/** With the button, for the window to come out of it. */
+	onOptions: (opener: HTMLElement) => void;
 }
 
 /** What can be done to the whole room at once, the achievements and the options. */
@@ -41,7 +42,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 				<IoTrophyOutline aria-hidden="true" />
 				<span>{t("house.achievements.title")}</span>
 			</button>
-			<button type="button" aria-haspopup="dialog" onClick={onOptions}>
+			<button type="button" aria-haspopup="dialog" onClick={({ currentTarget }) => onOptions(currentTarget)}>
 				<IoSettingsOutline aria-hidden="true" />
 				<span>{t("house.options.title")}</span>
 			</button>

@@ -34,7 +34,7 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 | Sacudir | Sacude el cuarto |
 | Sonido | Lo activa o lo silencia |
 | Logros | Abre la lista |
-| Opciones | Idioma, animaciones, el tiempo de tu zona y tus datos |
+| Opciones | Idioma, animaciones, calidad gráfica, el tiempo de tu zona y tus datos |
 
 La campana junto a la cuenta atrás activa los avisos de regalos. Llegan mientras el sitio está abierto. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
@@ -44,7 +44,7 @@ El cartel luminoso de la calle cuenta quién ha hecho la web, de dónde salen lo
 
 ## Si va lenta
 
-La casa necesita la aceleración por hardware, que algunas personas tienen apagada en el navegador. Si es así, un aviso explica cómo activarla. Se puede volver a abrir desde **Opciones**.
+La casa necesita la aceleración por hardware, que algunas personas tienen apagada en el navegador. Si es así, un aviso explica cómo activarla. Se puede volver a abrir desde **Opciones**, donde también puedes elegir una calidad gráfica más baja.
 
 ## Tus datos
 

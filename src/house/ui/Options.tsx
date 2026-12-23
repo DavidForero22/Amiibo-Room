@@ -1,25 +1,29 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
 import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { graphics } from "../engine/graphics";
+import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
 import type { SkyControls } from "./useSky";
 import type { WrittenMoves } from "./useWrittenMoves";
 import WeatherOptions, { WeatherQuestion } from "./WeatherOptions";
 import "../../styles/house-options.css";
 
 interface Props {
+	/** The button that opened it: it comes out of there, and goes back in. */
+	opener: HTMLElement | null;
 	onClose: () => void;
 	/** Asks for help with the graphics card. */
 	onGraphics: () => void;
 	writtenMoves: WrittenMoves;
+	quality: QualityControls;
 	weather: SkyControls;
 }
 
-/** Language, animations, the weather and the saved collection. */
-const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }) => {
+/** Language, animations, the quality of the 3D, the weather and the saved collection. */
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, quality, weather }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -27,10 +31,22 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }
 	/** What would take the place of the collection: nothing at all, to delete it. */
 	const [incoming, setIncoming] = useState<Amiibo[] | null>(null);
 	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
+	const [isLeaving, setIsLeaving] = useState(false);
+	const leave = () => setIsLeaving(true);
 
 	useEffect(() => {
 		if (!dialog.current?.open) dialog.current?.showModal();
 	}, []);
+
+	useLayoutEffect(() => {
+		const { current } = dialog;
+		if (!current || !opener) return;
+		const button = opener.getBoundingClientRect();
+		// Its size in the page: the animation has already begun to change the other one
+		const left = (window.innerWidth - current.offsetWidth) / 2;
+		const top = (window.innerHeight - current.offsetHeight) / 2;
+		current.style.transformOrigin = `${button.left + button.width / 2 - left}px ${button.top + button.height / 2 - top}px`;
+	}, [opener]);
 
 	const replace = (list: Amiibo[]) => {
 		replaceCollection(list);
@@ -43,8 +59,16 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }
 			ref={dialog}
 			className="house-dialog house-options"
 			aria-labelledby={titleId}
+			data-leaving={isLeaving || undefined}
+			onCancel={(event) => {
+				event.preventDefault();
+				leave();
+			}}
 			onClose={onClose}
-			onClick={({ target, currentTarget }) => target === currentTarget && currentTarget.close()}
+			onClick={({ target, currentTarget }) => target === currentTarget && leave()}
+			onAnimationEnd={({ target, currentTarget, pseudoElement }) =>
+				isLeaving && target === currentTarget && !pseudoElement && currentTarget.close()
+			}
 		>
 			{incoming ? (
 				<Confirm titleId={titleId} incoming={incoming.length} onCancel={() => setIncoming(null)} onConfirm={() => replace(incoming)} />
@@ -61,7 +85,7 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }
 				<div>
 					<header>
 						<h2 id={titleId}>{t("house.options.title")}</h2>
-						<button type="button" aria-label={t("house.options.close")} onClick={() => dialog.current?.close()}>
+						<button type="button" aria-label={t("house.options.close")} onClick={leave}>
 							<IoClose aria-hidden="true" />
 						</button>
 					</header>
@@ -76,6 +100,7 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }
 						</section>
 					)}
 					<Preferences writtenMoves={writtenMoves} />
+					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
 				</div>
@@ -112,6 +137,24 @@ const Preferences: React.FC<Pick<Props, "writtenMoves">> = ({ writtenMoves }) =>
 				<input type="checkbox" checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
 				{t("house.options.writtenMoves")}
 			</label>
+		</section>
+	);
+};
+
+const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
+	const { t } = useTranslation();
+	return (
+		<section>
+			<fieldset aria-describedby="house-quality-help">
+				<legend>{t("house.options.quality.title")}</legend>
+				{QUALITY_CHOICES.map((level) => (
+					<label key={level}>
+						<input type="radio" name="quality" checked={choice === level} onChange={() => choose(level)} />
+						{t(`house.options.quality.${level}`)}
+					</label>
+				))}
+			</fieldset>
+			<p id="house-quality-help">{t(choice === "auto" ? "house.options.quality.autoHelp" : "house.options.quality.fixedHelp")}</p>
 		</section>
 	);
 };

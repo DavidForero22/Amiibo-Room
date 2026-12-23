@@ -18,6 +18,7 @@ import { doorsOf } from "../planQueries";
 import { loadRoom, type BuiltRoomId } from "../rooms";
 import { roomBehind } from "../state/passages";
 import type { Home, Placements } from "../state/placements";
+import type { QualityChoice } from "./useQuality";
 
 export type HouseStatus = "loading" | "ready" | "failed";
 
@@ -51,6 +52,7 @@ interface HouseOptions {
 	/** Someone wants this figure in the drawer. */
 	onKeep: (figure: Figure) => void;
 	reducedMotion: boolean;
+	quality: QualityChoice;
 	/** Also say in writing what can already be seen. */
 	writesMoves: boolean;
 	container: RefObject<HTMLElement | null>;
@@ -62,13 +64,15 @@ interface HouseOptions {
 	onAchieve: Achieve;
 }
 
+const levelOf = (choice: QualityChoice) => (choice === "auto" ? undefined : choice);
+
 const translate = (key: TextKey, params?: TextParams): string => String(i18n.t(key, params ?? {}));
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Runs the 3D house: opens it, goes from room to room and tells React what happens in it. */
 export const useHouseEngine = (options: HouseOptions) => {
-	const { room, figures, passages, collected, sky, placements, reducedMotion, container, tag, gestureButton } = options;
+	const { room, figures, passages, collected, sky, placements, reducedMotion, quality: choice, container, tag, gestureButton } = options;
 	const latest = useRef(options);
 	useEffect(() => {
 		latest.current = options;
@@ -79,7 +83,9 @@ export const useHouseEngine = (options: HouseOptions) => {
 	const [status, setStatus] = useState<HouseStatus>("loading");
 	const [attempt, setAttempt] = useState(0);
 	const recoveries = useRef(0);
+	/** After trouble, lower than chosen until the person chooses again. */
 	const quality = useRef<QualityLevel | undefined>(undefined);
+	const drawnFor = useRef(choice);
 
 	const [objects, setObjects] = useState<readonly Tappable[]>([]);
 	const [shown, setShown] = useState(0);
@@ -230,7 +236,8 @@ export const useHouseEngine = (options: HouseOptions) => {
 			const { room } = latest.current;
 			const loaded = await loadRoom(room);
 			if (left) return;
-			const { figures, passages, collected, sky, placements, reducedMotion } = latest.current;
+			const { figures, passages, collected, sky, placements, reducedMotion, quality: choice } = latest.current;
+			drawnFor.current = choice;
 			onScreen.current = room;
 			const opened = await HouseEngine.open(
 				{
@@ -239,7 +246,8 @@ export const useHouseEngine = (options: HouseOptions) => {
 					label: translate("house.ui.canvas"),
 					text: translate,
 					reducedMotion,
-					quality: quality.current,
+					quality: quality.current ?? levelOf(choice),
+					adaptsQuality: choice === "auto",
 					onRoomBuilt: watchRoom,
 					events: {
 						onObjects: setObjects,
@@ -339,6 +347,13 @@ export const useHouseEngine = (options: HouseOptions) => {
 	useEffect(() => {
 		engine?.setReducedMotion(reducedMotion);
 	}, [engine, reducedMotion]);
+
+	useEffect(() => {
+		if (!engine || choice === drawnFor.current) return;
+		drawnFor.current = choice;
+		quality.current = undefined;
+		engine.chooseQuality(levelOf(choice));
+	}, [engine, choice]);
 
 	useEffect(() => {
 		if (!revealed) return;

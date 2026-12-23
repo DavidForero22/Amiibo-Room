@@ -1,5 +1,52 @@
 /* The options of the house: language, animations, weather and collection. */
 
+/* It comes out of its button, a bit too far, and goes back in */
+.house-options[open] {
+    animation: house-options-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.house-options[open]::backdrop {
+    animation: house-options-shade 300ms ease-out;
+}
+
+.house-options[data-leaving] {
+    animation: house-options-out 240ms cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+.house-options[data-leaving]::backdrop {
+    animation: house-options-unshade 240ms ease-in forwards;
+}
+
+@keyframes house-options-in {
+    from {
+        opacity: 0;
+        transform: scale(0.08);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(1.03);
+    }
+}
+
+@keyframes house-options-out {
+    to {
+        opacity: 0;
+        transform: scale(0.08);
+    }
+}
+
+@keyframes house-options-unshade {
+    to {
+        background: rgb(13 10 12 / 0);
+    }
+}
+
+@keyframes house-options-shade {
+    from {
+        background: rgb(13 10 12 / 0);
+    }
+}
+
 .house-options header {
     display: flex;
     align-items: center;

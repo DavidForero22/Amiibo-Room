@@ -21,6 +21,7 @@ import GiftAction from "../house/ui/GiftAction";
 import GraphicsHelp from "../house/ui/GraphicsHelp";
 import Minimap from "../house/ui/Minimap";
 import Options from "../house/ui/Options";
+import RoomStatus from "../house/ui/RoomStatus";
 import RoomTools from "../house/ui/RoomTools";
 import TelescopeLoader from "../house/ui/TelescopeLoader";
 import { useAchievements } from "../house/ui/useAchievements";
@@ -32,6 +33,7 @@ import { useHouseAchievements } from "../house/ui/useHouseAchievements";
 import { useHouseEngine } from "../house/ui/useHouseEngine";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
+import { useQuality } from "../house/ui/useQuality";
 import { useSky } from "../house/ui/useSky";
 import { useWrittenMoves } from "../house/ui/useWrittenMoves";
 import { uncover } from "../intro";
@@ -52,6 +54,7 @@ const House = () => {
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
 	const [dialog, setDialog] = useState<"achievements" | "options" | "graphics" | null>(null);
+	const [optionsOpener, setOptionsOpener] = useState<HTMLElement | null>(null);
 	/** Said once per visit, and always there in the options. */
 	const [isSlownessTold, setIsSlownessTold] = useState(
 		() => graphics() !== "software" || sessionStorage.getItem(STORAGE_KEYS.houseGraphicsSeen) !== null
@@ -70,11 +73,12 @@ const House = () => {
 	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
 	const writtenMoves = useWrittenMoves();
+	const quality = useQuality();
 	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
 	const [isQuick, setIsQuick] = useState(false);
 	const house = useHouseEngine({
 		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: moveByDoor,
-		reducedMotion: reduceMotion, writesMoves: writtenMoves.isOn, container, tag, gestureButton,
+		reducedMotion: reduceMotion, quality: quality.choice, writesMoves: writtenMoves.isOn, container, tag, gestureButton,
 		onOpenParcel: () => void openParcel(),
 		onCarry: (figure) => carry(figure),
 		onDrop: (carry) => dropOnPage(carry),
@@ -90,6 +94,9 @@ const House = () => {
 		house: { ...home, move }, engine, panels, drawer, announce: house.announce, confirm: house.confirm, achieve,
 	});
 	if (isQuick && !isDrawerOpen) setIsQuick(false);
+	const isPanelOpen = isMapOpen || isDrawerOpen;
+	/** The main action makes way for the map and the drawer, but a game or a gesture needs its button. */
+	const isActAway = isPanelOpen && !game && !gesture;
 	const title = definition?.title ?? "house.bedroom.title";
 	const isCovered = useIntroPlaying();
 	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
@@ -113,6 +120,11 @@ const House = () => {
 	useEffect(() => {
 		engine?.setKeepsOnTap(isQuick);
 	}, [engine, isQuick]);
+
+	const openOptions = (opener: HTMLElement) => {
+		setOptionsOpener(opener);
+		setDialog("options");
+	};
 
 	const closeGraphics = () => {
 		sessionStorage.setItem(STORAGE_KEYS.houseGraphicsSeen, "1");
@@ -193,6 +205,16 @@ const House = () => {
 			<header className="house-title">
 				<h1>{t(title)}</h1>
 				{status === "ready" && <p>{count}</p>}
+				{status === "ready" && !isOnShow && (
+					<RoomStatus
+						notice={notice}
+						isArriving={isArriving}
+						isComplete={!isPanelOpen && !isThere && (gift.isComplete || !gift.isLocked)}
+						isFirstWaiting={!isPanelOpen && collected === 0 && isThere && room !== DOORSTEP}
+						isEmpty={!isPanelOpen && collected > 0 && house.shown === 0 && !isOutdoors(room)}
+						needsTip={!isPanelOpen && house.shown > 0 && !house.handled}
+					/>
+				)}
 			</header>
 
 			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}
@@ -208,7 +230,7 @@ const House = () => {
 							{t("house.graphics.how")}
 						</button>
 					)}
-					<button type="button" className="house-cover-options" onClick={() => setDialog("options")}>
+					<button type="button" className="house-cover-options" onClick={({ currentTarget }) => openOptions(currentTarget)}>
 						{t("house.options.title")}
 					</button>
 				</div>
@@ -242,7 +264,7 @@ const House = () => {
 						engine={engine}
 						hasFigures={!isOutdoors(room)}
 						onAchievements={() => setDialog("achievements")}
-						onOptions={() => setDialog("options")}
+						onOptions={openOptions}
 					/>
 					{hasDrawer && (
 						<Drawer
@@ -264,35 +286,21 @@ const House = () => {
 							onDrop={(carry) => dropOnPage(carry) || place(carry.figure, room, carry)}
 						/>
 					)}
-					<div className="house-act">
+					<div className="house-act" data-away={isActAway || undefined}>
 						{screen ? null : game ? (
 							<GameButtons game={game} />
 						) : gesture ? (
 							<GestureButton engine={engine} gesture={gesture} ref={gestureButton} />
-						) : isMapOpen || isDrawerOpen ? (
-							notice && <p className="house-hint">{notice}</p>
 						) : (
-							!isPresenting && (
-								<>
-									{collected === 0 && isThere && room !== DOORSTEP && <p className="house-hint">{t("house.ui.empty")}</p>}
-									{notice && <p className="house-hint">{notice}</p>}
-									{collected > 0 && house.shown === 0 && !isOutdoors(room) && !notice && (
-										<p className="house-hint">{t("house.ui.emptyRoom")}</p>
-									)}
-									{house.shown > 0 && !house.handled && !revealed && !notice && (
-										<p className="house-hint">
-											{t("house.ui.tip")} <span className="house-tall">{t("house.ui.tipSlide")}</span>
-										</p>
-									)}
-									<GiftAction
-										gift={gift}
-										isThere={isThere}
-										isArriving={isArriving}
-										isAtDoor={room === DOORSTEP}
-										onGo={() => void house.goToDoor()}
-										onOpen={() => void openParcel()}
-									/>
-								</>
+							!isPresenting &&
+							!isArriving && (
+								<GiftAction
+									gift={gift}
+									isThere={isThere}
+									isAtDoor={room === DOORSTEP}
+									onGo={() => void house.goToDoor()}
+									onOpen={() => void openParcel()}
+								/>
 							)
 						)}
 					</div>
@@ -317,7 +325,9 @@ const House = () => {
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
 			{dialog === "options" && (
 				<Options
+					opener={optionsOpener}
 					writtenMoves={writtenMoves}
+					quality={quality}
 					weather={weather}
 					onClose={() => setDialog(null)}
 					onGraphics={() => setDialog("graphics")}

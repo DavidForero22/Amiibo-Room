@@ -12,6 +12,10 @@
     --house-display: "DotGothic16", var(--font-body);
     /* Height taken by the drawer at the bottom */
     --house-foot: 0px;
+    /* The same with the drawer closed, for what stays in its place when it opens */
+    --house-rest: 0px;
+    /* And with it open */
+    --house-tray: 144px;
 
     position: fixed;
     inset: 0;
@@ -22,12 +26,16 @@
     font-family: var(--font-body);
 }
 
+.house[data-drawer] {
+    --house-rest: 48px;
+}
+
 .house[data-drawer="closed"] {
     --house-foot: 48px;
 }
 
 .house[data-drawer="open"] {
-    --house-foot: 144px;
+    --house-foot: var(--house-tray);
 }
 
 .house button {
@@ -223,27 +231,49 @@
 
 /* ---- Tools ---- */
 
+/* A strip on the right side, between the map and the open drawer: it never has to move */
 .house-tools {
     position: absolute;
-    right: 20px;
-    bottom: calc(var(--house-foot) + max(16px, env(safe-area-inset-bottom)));
+    top: calc(56px + env(safe-area-inset-top));
+    right: 0;
+    bottom: calc(var(--house-tray) + 8px);
     display: flex;
-    gap: 6px;
+    flex-direction: column;
+    justify-content: center;
+    pointer-events: none;
 }
 
 .house-tools button {
     display: grid;
+    flex: 0 1 66px;
     place-content: center;
     justify-items: center;
     gap: 4px;
-    min-width: 68px;
-    min-height: 60px;
-    padding: 8px;
-    border-radius: 12px;
+    min-width: 76px;
+    min-height: 44px;
+    padding: 4px calc(8px + env(safe-area-inset-right)) 4px 8px;
     background: var(--house-panel);
     font-size: 0.85rem;
     font-weight: 600;
-    transition: transform var(--dur-fast) var(--ease-out);
+    pointer-events: auto;
+}
+
+.house-tools button:first-child {
+    border-top-left-radius: 14px;
+}
+
+.house-tools button:last-child {
+    border-bottom-left-radius: 14px;
+}
+
+.house .house-tools button:focus-visible {
+    outline-offset: -4px;
+}
+
+@media (hover: hover) {
+    .house-tools button:hover {
+        background: #32241f;
+    }
 }
 
 .house-tools svg {
@@ -251,7 +281,7 @@
     height: 22px;
 }
 
-.house-tools button:active,
+.house-tools button:active svg,
 .house-go:active {
     transform: scale(0.96);
 }
@@ -439,14 +469,14 @@
 .house-map-toggle {
     position: absolute;
     z-index: 3;
-    top: max(20px, env(safe-area-inset-top));
-    right: 20px;
+    top: 0;
+    right: 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: 12px;
+    min-height: calc(50px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) calc(16px + env(safe-area-inset-right)) 0 16px;
+    border-radius: 0 0 0 14px;
     background: var(--house-panel);
     font-weight: 600;
 }
@@ -454,6 +484,10 @@
 .house-map-toggle svg {
     width: 22px;
     height: 22px;
+}
+
+.house .house-map-toggle:focus-visible {
+    outline-offset: -4px;
 }
 
 .house .house-map-toggle[data-over] {
@@ -550,11 +584,18 @@
     visibility: hidden;
 }
 
-/* Messages go next to its button, not over the rooms. Said twice to win over short screens */
-.house.house[data-map] .house-act {
-    top: max(20px, env(safe-area-inset-top));
-    bottom: auto;
-    max-width: calc(100vw - 150px);
+/* Messages stay, over the rooms */
+.house[data-map] .house-title .house-hint {
+    position: fixed;
+    z-index: 3;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    width: max-content;
+    max-width: min(460px, calc(100vw - 150px));
+    margin: 0;
+    transform: translateX(-50%);
+    visibility: visible;
+    animation: none;
 }
 
 /* ---- Drawer ---- */
@@ -848,7 +889,7 @@
     position: absolute;
     z-index: 3;
     left: 50%;
-    bottom: calc(var(--house-foot) + max(16px, env(safe-area-inset-bottom)));
+    bottom: calc(var(--house-rest) + max(16px, env(safe-area-inset-bottom)));
     transform: translateX(-50%);
     display: grid;
     justify-items: center;
@@ -856,6 +897,17 @@
     width: max-content;
     max-width: min(92vw, 460px);
     text-align: center;
+    pointer-events: none;
+    transition: opacity 420ms, visibility 420ms;
+}
+
+/* The map or the drawer is open: it fades where it is */
+.house-act[data-away] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.house-act[data-away] * {
     pointer-events: none;
 }
 
@@ -867,6 +919,22 @@
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;
+}
+
+/* Under the name of the room */
+.house-title .house-hint {
+    width: fit-content;
+    max-width: 380px;
+    margin-top: 12px;
+    text-wrap: pretty;
+    animation: house-hint 320ms var(--ease-out);
+}
+
+@keyframes house-hint {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
 }
 
 .house-tall {
@@ -1002,7 +1070,7 @@
 .house-reveal {
     position: absolute;
     left: 24px;
-    bottom: calc(var(--house-foot) + 100px);
+    bottom: calc(var(--house-rest) + 100px);
     display: grid;
     gap: 8px;
     max-width: calc(100vw - 48px);
@@ -1079,12 +1147,15 @@
 
 .house-dev {
     position: absolute;
-    left: 24px;
-    bottom: calc(var(--house-foot) + 16px);
+    top: 330px;
+    left: 0;
     max-width: 300px;
+    max-height: calc(100dvh - 330px);
     padding: 0 14px;
+    overflow: auto;
     border: 1px solid var(--house-line);
-    border-radius: 10px;
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
     background: var(--house-panel);
     font-size: 0.9rem;
 }
@@ -1131,11 +1202,6 @@
         left: 16px;
     }
 
-    .house-map-toggle {
-        top: max(14px, env(safe-area-inset-top));
-        right: 12px;
-    }
-
     .house-map-toggle span:not(.house-map-mark),
     .house-map-toggle kbd {
         display: none;
@@ -1157,17 +1223,10 @@
         display: none;
     }
 
-    .house-tools {
-        top: calc(max(14px, env(safe-area-inset-top)) + 54px);
-        right: 12px;
-        bottom: auto;
-        flex-direction: column;
-    }
-
     .house-tools button {
-        min-width: 52px;
-        min-height: 48px;
-        padding: 6px;
+        flex-basis: 52px;
+        min-width: 54px;
+        padding-block: 0;
     }
 
     .house-tools span {
@@ -1186,18 +1245,10 @@
     }
 }
 
-@media (max-width: 820px) {
-    .house-dev {
-        top: 290px;
-        bottom: auto;
-        left: 16px;
-    }
-}
-
 /* Phones: two rows in the drawer, and taller rooms in the map */
 @media (max-width: 600px) {
-    .house[data-drawer="open"] {
-        --house-foot: 256px;
+    .house {
+        --house-tray: 256px;
     }
 
     .house-map {
@@ -1294,12 +1345,12 @@
     }
 
     .house-act {
-        bottom: calc(var(--house-foot) + 8px);
+        bottom: calc(var(--house-rest) + 8px);
         max-width: 60vw;
     }
 
     .house-reveal {
-        bottom: calc(var(--house-foot) + 12px);
+        bottom: calc(var(--house-rest) + 12px);
         gap: 4px;
         padding: 10px 16px;
     }
@@ -1332,6 +1383,16 @@
 
     .house-map-cell[data-state="closed"] svg {
         display: none;
+    }
+
+    /* The drawer leaves the side free */
+    .house-tools {
+        bottom: 0;
+    }
+
+    .house-dev {
+        top: 200px;
+        max-height: calc(100dvh - 200px);
     }
 
     /* Clear of the buttons at the side, if the slots do not get too small */

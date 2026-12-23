@@ -96,7 +96,10 @@ export interface EngineOptions {
 	text: (key: TextKey) => string;
 	label: string;
 	reducedMotion: boolean;
+	/** Without it, the one that suits the device. */
 	quality?: QualityLevel;
+	/** Lower the quality if the device cannot keep up. */
+	adaptsQuality: boolean;
 	/** Called with each room once it is built, to watch what happens in it. */
 	onRoomBuilt?: (room: LiveRoom) => void;
 	/** The element that follows the named figure. */
@@ -124,6 +127,7 @@ export class HouseEngine {
 	private readonly sound = new Sound();
 	private readonly library = new FigureLibrary();
 	private readonly speed = new SpeedWatch();
+	private adaptsQuality: boolean;
 	private readonly resizing: ResizeObserver;
 	private readonly events: EngineEvents;
 	private readonly options: EngineOptions;
@@ -174,6 +178,7 @@ export class HouseEngine {
 		this.options = options;
 		this.events = options.events;
 		this.tweens.reducedMotion = options.reducedMotion;
+		this.adaptsQuality = options.adaptsQuality;
 		this.view = new View(options.container, options.quality ?? initialQuality());
 		const { canvas } = this.view;
 		canvas.tabIndex = 0;
@@ -225,6 +230,12 @@ export class HouseEngine {
 	setMuted(on: boolean) {
 		this.sound.wake();
 		this.sound.muted = on;
+	}
+
+	/** Draws as the person wants, or as the device can if there is no level. */
+	chooseQuality(level?: QualityLevel) {
+		this.adaptsQuality = !level;
+		this.setQuality(level ?? initialQuality());
 	}
 
 	setQuality(level: QualityLevel) {
@@ -582,7 +593,7 @@ export class HouseEngine {
 		const { room } = this;
 		if (!room || this.isCovered) return;
 
-		if (this.speed.isStruggling(interval) && this.quality !== "low") this.setQuality(lowerQuality(this.quality));
+		if (this.adaptsQuality && this.speed.isStruggling(interval) && this.quality !== "low") this.setQuality(lowerQuality(this.quality));
 
 		// With everything still, phones draw half of the frames
 		const idle = !this.itemsMoved && !this.viewMoved && !this.tweens.active && !this.gesture && !this.game;

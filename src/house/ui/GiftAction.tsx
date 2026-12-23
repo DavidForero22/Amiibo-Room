@@ -8,8 +8,6 @@ interface Props {
 	gift: Gift;
 	/** There is a parcel at the door. */
 	isThere: boolean;
-	/** The van is on its way. */
-	isArriving: boolean;
 	/** The person is in front of the door. */
 	isAtDoor: boolean;
 	onGo: () => void;
@@ -17,12 +15,10 @@ interface Props {
 }
 
 /** The main action: get the parcel, open it or, until there is one, how long is left. */
-const GiftAction: React.FC<Props> = ({ gift, isThere, isArriving, isAtDoor, onGo, onOpen }) => {
+const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) => {
 	const { t } = useTranslation();
 	const { status, request } = useNotifications();
 	const { error, isComplete, isDrawing, isLocked, remainingTime } = gift;
-
-	if (isArriving) return <p className="house-hint">{t("house.say.vanComing")}</p>;
 
 	if (isThere && !isAtDoor) {
 		return (
@@ -47,7 +43,7 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isArriving, isAtDoor, onGo
 		);
 	}
 
-	if (isComplete || !isLocked) return <p className="house-hint">{t("house.gift.complete")}</p>;
+	if (isComplete || !isLocked) return null;
 
 	return (
 		<div className="house-wait">

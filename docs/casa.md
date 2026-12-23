@@ -60,6 +60,8 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 - Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
 - Las figuras vuelan en 3D hasta detrás del frente del cajón y salen de ahí (`putAway` y `expectFrom` en `HouseEngine`). Sus fotos caen en la casilla o suben desde ella, y las demás hacen sitio (`ui/drawerMotion.ts`). Con las animaciones reducidas nada de esto se mueve.
 - Lo que ya se ve («… ya está en el tejado») solo se dice a los lectores de pantalla (`confirm`). En Opciones se puede pedir también por escrito. Lo que hay que saber, como que no cabe nadie más, sale siempre (`announce`).
+- Los botones están pegados a los bordes y no se mueven al abrir el cajón: la tira de la derecha acaba donde llega el cajón abierto (`--house-tray`). La acción principal se desvanece mientras el plano o el cajón están abiertos.
+- Los mensajes de estado salen bajo el nombre del cuarto (`ui/RoomStatus.tsx`). Abajo solo quedan los que explican un botón.
 - El motor no sabe nada del cajón: avisa de lo que se lleva y se suelta (`onCarry`, `onDrop`), y la página decide. Lo que acepta figuras lleva `data-drop` en el HTML.
 
 ## Entregas
@@ -129,6 +131,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 | `housePlacements` | Cuarto (o `drawer`, el cajón), posición y giro de cada figura, por `amiiboId` |
 | `houseVisited` | Puertas que ya abriste, para no repetir la animación |
 | `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
+| `houseQuality` | La calidad gráfica elegida |
 | `houseWrittenMoves` | Si se avisa por escrito al mover figuras |
 | `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
@@ -163,7 +166,7 @@ Está terminada cuando:
 
 - Solo hay una habitación activa, y cada una se descarga al acercarse a ella.
 - La sombra se recalcula solo si algo se mueve, así que todo objeto suelto debe acabar parándose.
-- `engine/quality.ts` elige entre calidad alta, media y baja. Las habitaciones no saben en cuál están.
+- `engine/quality.ts` elige entre calidad alta, media y baja. Las habitaciones no saben en cuál están. En Opciones se puede fijar una (`ui/useQuality.ts`): entonces ya no baja sola, salvo si el navegador pierde el 3D.
 - `engine/graphics.ts` nota si el navegador dibuja sin la tarjeta gráfica. Entonces la casa empieza en calidad baja y un aviso (`ui/GraphicsHelp.tsx`) explica cómo activarla, una vez por visita. También está en «Opciones».
 - La cocina y el garaje están en el límite de órdenes de dibujo: lo que se añada debe compensarse.
 - **Falta probarla en un teléfono real.**

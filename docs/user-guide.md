@@ -34,7 +34,7 @@ There are thirteen places. They open as your collection grows, and a closed door
 | Shake | Shakes the room |
 | Sound | Turns it on or off |
 | Achievements | Opens the list |
-| Options | Language, animations, your local weather and your data |
+| Options | Language, animations, graphics quality, your local weather and your data |
 
 The bell next to the countdown turns on gift notifications. They arrive while the site is open. To turn them off, reset the site permissions in your browser.
 
@@ -44,7 +44,7 @@ The lit sign out in the street says who made the site, where the data comes from
 
 ## If it runs slowly
 
-The house needs hardware acceleration, which some people have turned off in their browser. When that happens, a notice explains how to turn it on. You can open it again from **Options**.
+The house needs hardware acceleration, which some people have turned off in their browser. When that happens, a notice explains how to turn it on. You can open it again from **Options**, where you can also choose a lower graphics quality.
 
 ## Your data
 
