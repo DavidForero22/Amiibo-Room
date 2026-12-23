@@ -56,7 +56,7 @@ const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 						const { rarity } = ACHIEVEMENTS[id];
 						if (!date) return (
 							<li key={id} data-locked>
-								<AchievementIcon place={place} />
+								<AchievementIcon id={id} />
 								<p>
 									<strong><span aria-hidden="true">???</span><span className="visually-hidden">{t("house.achievements.locked")}</span></strong>
 									<small>{nameOf(place)}</small>
@@ -65,7 +65,7 @@ const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 						);
 						return (
 							<li key={id}>
-								<AchievementIcon place={place} rarity={rarity} />
+								<AchievementIcon id={id} isWon />
 								<p>
 									<strong>{t(`house.achievements.list.${id}.name`)}</strong>
 									<span>{t(`house.achievements.list.${id}.how`)}</span>

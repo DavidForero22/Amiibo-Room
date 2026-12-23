@@ -1,38 +1,9 @@
 /* Achievements of the house: the list and the notice. A plain look, until they have their own. */
 
-.house-medal {
-    --medal: #6d6158;
-
-    display: grid;
+.house-stamp {
     flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 3px solid var(--medal);
-    border-radius: 50%;
-    background: var(--house-ground);
-    color: var(--medal);
-}
-
-.house-medal[data-rarity="bronze"] {
-    --medal: #d9935b;
-}
-
-.house-medal[data-rarity="silver"] {
-    --medal: #cfd6e0;
-}
-
-.house-medal[data-rarity="gold"] {
-    --medal: #ffc94d;
-}
-
-.house-medal[data-rarity="platinum"] {
-    --medal: #a6f0ea;
-}
-
-.house-medal svg {
-    width: 24px;
-    height: 24px;
+    width: 78px;
+    height: 99px;
 }
 
 /* ---- List ---- */

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ACHIEVEMENTS, placeOf, type AchievementId } from "../achievements/catalogue";
+import type { AchievementId } from "../achievements/catalogue";
 import AchievementIcon from "./AchievementIcon";
 
 const SHOWN_MS = 5000;
@@ -25,7 +25,7 @@ const AchievementNotice: React.FC<Props> = ({ id, onDone }) => {
 		<div className="house-won" role="status">
 			{id && (
 				<div key={id}>
-					<AchievementIcon place={placeOf(id)} rarity={ACHIEVEMENTS[id].rarity} />
+					<AchievementIcon id={id} isWon />
 					<p>
 						<span>{t("house.achievements.won")}</span>
 						<strong>{t(`house.achievements.list.${id}.name`)}</strong>

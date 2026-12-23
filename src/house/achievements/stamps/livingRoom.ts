@@ -1,0 +1,31 @@
+import type { CATALOGUE } from "../catalogue";
+import {
+	at, cushion, disc, figure, flame, notes, note, paper, rays, record, rect, shape, sparkle, steam, stroke, tiles, times, type Hat,
+	type Ink,
+} from "./ink";
+
+const HATS: Hat[] = ["ears", "crown", "none", "sprout", "horns", "cap", "bun", "hood"];
+
+const mantel = (stone: Ink, line: Ink) =>
+	rect(6, 46, 88, 9, line, 1) + rect(12, 55, 76, 57, stone) + times(4, (row) => stroke(`M12 ${67 + row * 13}H88`, line, 1.6)) + shape("M26 112V84A24 22 0 0 1 74 84V112Z", line);
+
+export const livingRoom = {
+	waltz:
+		paper("b") + rays(50, 56, "p", 18) + record(50, 56, 47, "k", "a") + disc(50, 56, 32, "a") + shape("M20 68H80A32 32 0 0 1 20 68Z", "b") +
+		figure(37, 80, 1.12, { body: "k", hat: "none", turn: -6, base: null }) + figure(63, 80, 1.12, { body: "p", hat: "bun", trim: "k", turn: 6, base: null }) + stroke("M41 61H59", "b", 4.4),
+	musicLover:
+		paper("k") + record(30, 34, 26, "a", "p") + record(70, 50, 26, "b", "k") + record(36, 78, 28, "p", "a") + notes(80, 92, 1.1, "b") + note(74, 14, 0.9, "p"),
+	humanRecord:
+		paper("a") + rays(50, 40, "b", 12) + rect(6, 72, 88, 32, "k", 4) + rect(12, 104, 10, 6, "k") + rect(78, 104, 10, 6, "k") + at(44, 71, `<g transform="scale(1 .32)">${record(0, 0, 36, "p", "a")}</g>`) + figure(44, 72, 1.25, { body: "p", hat: "horns", trim: "k", hasArmsUp: true }) + stroke("M88 58V72M88 58L70 68", "k", 4) + disc(88, 56, 4.5, "p") + disc(24, 90, 5, "b") + rect(40, 87, 44, 5, "a", 2),
+	danceFloor:
+		paper("k") + rays(50, 22, "a", 12) + stroke("M50 0V10", "p", 2.4) + disc(50, 23, 14, "p") + stroke("M37 18H63M36.5 25H63.5M41 32H59M50 9V37M43 11Q38 23 43 35M57 11Q62 23 57 35", "k", 1.4) + tiles(90, 2, 11, "a") +
+		times(8, (i) => figure(15 + (i % 4) * 23 + (i > 3 ? 0 : 1), i > 3 ? 106 : 80, 0.8, { body: i % 2 ? "b" : "p", face: i % 2 ? "p" : "b", hat: HATS[i], trim: i % 2 ? "b" : "p", hasArmsUp: i % 3 === 0, base: null })),
+	springs:
+		paper("b") + rays(50, 112, "p", 14) + rect(12, 78, 76, 28, "a", 6) + rect(4, 72, 16, 36, "k", 7) + rect(80, 72, 16, 36, "k", 7) + times(3, (i) => stroke(`M${26 + i * 24} 80l-6 -4l12 -4l-12 -4l12 -4l-12 -4l6 -3`, "k", 2.6)) +
+		figure(24, 50, 0.92, { body: "a", hat: "ears", trim: "a", turn: -16, hasArmsUp: true }) + figure(50, 42, 0.92, { body: "k", hat: "none", hasArmsUp: true, base: "a" }) + figure(77, 50, 0.92, { body: "a", hat: "crown", trim: "a", turn: 16, hasArmsUp: true }),
+	hearthWarmth:
+		paper("a") + mantel("p", "k") + flame(50, 112, 0.78, "b", "p") + figure(23, 47, 0.94, { body: "b", hat: "cap", trim: "k" }) + figure(50, 47, 0.94, { body: "p", hat: "sprout", trim: "b" }) + figure(77, 47, 0.94, { body: "b", hat: "horns", trim: "k" }),
+	tooClose:
+		paper("k") + rays(50, 80, "a", 14) + flame(72, 56, 1.25, "a", "b") + flame(50, 52, 0.8, "b", "p") + cushion(48, 76, 74, 46, "p", "k") + shape("M62 54Q72 50 86 53Q81 64 81 74Q76 66 72 72Q68 62 62 54Z", "k") +
+		stroke("M22 64Q28 66 30 72M20 92Q28 90 30 84M74 96Q68 92 66 86", "b", 2.6) + steam(24, 46, 34, "p", 3.6) + sparkle(90, 16, 6, "b") + sparkle(44, 12, 5, "b"),
+} satisfies Record<keyof (typeof CATALOGUE)["livingRoom"], string>;

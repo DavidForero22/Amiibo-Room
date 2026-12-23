@@ -2,9 +2,9 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
+**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección; el diseño del menú y del aviso es provisional.
 
-**Plan para los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html), sin integrar todavía.
+**Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
 ## Cómo funciona
 
@@ -21,9 +21,17 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 | Los que pueden salir en cualquier cuarto | `src/house/achievements/everywhere.ts` |
 | Los de un cuarto | El propio objeto o `achievements.ts` en la carpeta del cuarto |
 | Los de la casa (días, mudanzas, puertas) | `src/house/ui/useHouseAchievements.ts` |
-| Icono, aviso y menú (provisionales) | `AchievementIcon.tsx`, `AchievementNotice.tsx` y `Achievements.tsx` en `src/house/ui/`, con `src/styles/house-achievements.css` |
+| Sellos | Los dibujos, por cuartos, en `src/house/achievements/stamps/`; el sello, en `stamp.ts` y las piezas comunes en `ink.ts` |
+| Aviso y menú (provisionales) | `AchievementNotice.tsx` y `Achievements.tsx` en `src/house/ui/`, con `src/styles/house-achievements.css` |
 
-Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas y llama a `room.achieve("id")` donde ocurra.
+Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, dibuja su sello y llama a `room.achieve("id")` donde ocurra.
+
+### Los sellos
+
+- **Conseguido:** el sello enseña su dibujo. El color del marco y las estrellas dicen la rareza: una estrella para bronce, dos para plata, tres para oro y cuatro para platino.
+- **Bloqueado:** el sello está sin imprimir, con un candado. Solo se ve su número.
+- **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
+- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes.
 
 ### Cómo se han interpretado
 

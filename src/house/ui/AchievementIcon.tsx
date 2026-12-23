@@ -1,42 +1,22 @@
-import type { IconType } from "react-icons";
-import {
-	IoBedOutline, IoBookOutline, IoCameraOutline, IoCarOutline, IoCubeOutline, IoFlameOutline, IoGameControllerOutline,
-	IoHomeOutline, IoLeafOutline, IoLockClosedOutline, IoMailOutline, IoMoonOutline, IoRestaurantOutline, IoShirtOutline, IoWaterOutline,
-} from "react-icons/io5";
-import type { Place, Rarity } from "../achievements/catalogue";
-
-/** Stand-ins, one per place, until each achievement has its own drawing. */
-const ICONS: Record<Place, IconType> = {
-	house: IoHomeOutline,
-	outside: IoMailOutline,
-	bedroom: IoBedOutline,
-	kitchen: IoRestaurantOutline,
-	bathroom: IoWaterOutline,
-	laundry: IoShirtOutline,
-	livingRoom: IoFlameOutline,
-	arcade: IoGameControllerOutline,
-	garage: IoCarOutline,
-	greenhouse: IoLeafOutline,
-	library: IoBookOutline,
-	darkroom: IoCameraOutline,
-	attic: IoCubeOutline,
-	roof: IoMoonOutline,
-};
+import { memo } from "react";
+import type { AchievementId } from "../achievements/catalogue";
+import { drawLockedStamp, drawStamp, STAMP } from "../achievements/stamps/stamp";
 
 interface Props {
-	place: Place;
-	/** Without it, it is still to be won. */
-	rarity?: Rarity;
+	id: AchievementId;
+	/** Without it, the stamp is still to be printed and gives nothing away. */
+	isWon?: boolean;
 }
 
-/** The medal of an achievement. The only place to change to give them their final look. */
-const AchievementIcon: React.FC<Props> = ({ place, rarity }) => {
-	const Icon = rarity ? ICONS[place] : IoLockClosedOutline;
-	return (
-		<span className="house-medal" data-rarity={rarity} aria-hidden="true">
-			<Icon />
-		</span>
-	);
-};
+/** The stamp of an achievement. */
+const AchievementIcon: React.FC<Props> = ({ id, isWon = false }) => (
+	<svg
+		className="house-stamp"
+		viewBox={`0 0 ${STAMP.width} ${STAMP.height}`}
+		aria-hidden="true"
+		// Always our own drawings: nothing the user writes gets here
+		dangerouslySetInnerHTML={{ __html: isWon ? drawStamp(id) : drawLockedStamp(id) }}
+	/>
+);
 
-export default AchievementIcon;
+export default memo(AchievementIcon);
