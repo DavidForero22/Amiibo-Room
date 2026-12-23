@@ -14,7 +14,7 @@ const subscribe = (listener: () => void) => {
 
 /**
  * UI-side wrapper around the browser Notification permission. A tiny shared
- * store keeps the header toggle and the unlock page prompt in sync.
+ * store keeps every place that asks for it in sync.
  */
 export const useNotifications = () => {
     const status = useSyncExternalStore(subscribe, readStatus);

@@ -1,0 +1,187 @@
+# Cómo está hecha la casa
+
+Cómo se reparte el código de `src/house/`, para poder cambiar una habitación sin tocar las demás. Lo que hay en cada cuarto está en [habitaciones.md](habitaciones.md); los logros, en [logros.md](logros.md); lo demás de la web, en [architecture.es.md](architecture.es.md).
+
+## Tres reglas
+
+1. **El plano manda.** `plan.ts` dice qué habitaciones hay, dónde están, cuándo se abren y qué puertas las unen. Las puertas y el plano de la pantalla salen de él.
+2. **Una habitación es una carpeta.** Dentro está todo lo suyo. Ninguna importa código de otra.
+3. **El motor no conoce las habitaciones.** Sabe de física, cámara y figuras, pero no de neveras ni bañeras.
+
+## Carpetas
+
+| Ruta en `src/house/` | Contenido |
+|---|---|
+| `plan.ts` y `planQueries.ts` | El plano, y las preguntas que se le hacen |
+| `rooms/<cuarto>/` | `index.ts` (medidas, cámara y qué hay en cada sitio), `ambience.ts` y un archivo por objeto |
+| `objects/` | Piezas que usan varios cuartos: puertas, lámparas, ventanas, clima |
+| `engine/` | Dibujo, física, cámara, figuras, sonido y calidad |
+| `state/` | Dónde vive cada figura, cuartos visitados, clima, logros y descubrimientos |
+| `achievements/` | Catálogo de logros |
+| `telescope/` y `notebook/` | El cielo del telescopio y su bloc de apuntes |
+| `ui/` | Componentes de React sobre la escena |
+| `dev/` | Panel «Pruebas», solo en desarrollo |
+
+Las dependencias van en una sola dirección: `ui → state → plan` y `rooms → objects → engine`. La página que lo une todo es `src/pages/House.tsx`.
+
+## Objetos
+
+El `index.ts` de un cuarto es una lista de lo que hay y dónde: mover un mueble es cambiar una línea, y quitarlo, borrarla. Cada objeto se escribe con `defineObject` y solo responde a los avisos que necesita, como tocarlo, arrastrarlo o recibir una figura.
+
+- Lo que un objeto crea a través de `room` (temporizadores, luces, sonidos, cuerpos físicos) se libera solo al salir del cuarto.
+- Si afecta a otro cuarto, se lo pide a la casa. Nunca lo toca directamente.
+- El motor une en un solo dibujo las piezas fijas con el mismo acabado, aunque sean de distinto color. **Conviene repetir acabados** (`roughness: 0.55` para la madera).
+
+## Figuras
+
+Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo. Todo está en `engine/figures/`. La foto se usa entera, con su peana, y se recorta en segundo plano: el resultado se guarda en el navegador.
+
+## Puertas, minimapa y cajón
+
+**Puertas**
+- Tocar una puerta lateral te lleva al cuarto de ese lado, y entras por el lado contrario. Arriba y abajo se resuelven con escaleras o trampillas.
+- Una puerta cerrada tiene seis bombillas que muestran el avance hacia ella. Solo las tiene la **siguiente** por abrir: con 205 figuras no cabría una bombilla por cada una.
+- El cuarto oscuro no enseña puerta. Se descubre con el libro de la biblioteca.
+- Arrastrar una figura hasta una puerta abierta la muda.
+
+**Minimapa**
+- Es la casa entera en sección, a pantalla completa, con una foto de cada cuarto abierto y las figuras que viven en él. Se despliega con su botón, con `M` o con `Alt`: mantenida, se ve mientras la pulsas; con un toque, se queda abierto.
+- Marca dónde estás y dónde te espera una puerta nueva. Tocar un cuarto abierto te lleva a él.
+- De los cuartos cerrados solo se ve el nombre. **Solo el siguiente por abrir dice con cuántas figuras se abre.**
+- Las fotos están en `ui/rooms/<cuarto>.webp`, de 480 píxeles de ancho y sin figuras. Si falta una, el cuarto sale sin foto.
+- Los nombres largos llevan un guion opcional (`\u00AD`) en su texto `short`, para partirse bien en móviles.
+- Es HTML con botones normales, no parte del 3D, así que funciona con teclado y lector de pantalla.
+
+**Cajón**
+- Sirve para llevar figuras de un cuarto a otro. **No tiene límite**: enseña ocho por página, en una fila o en dos si la pantalla es estrecha. Lo último guardado sale primero.
+- Se abre solo al levantar una figura, y con su tirador o con `C`. Sigue abierto al cambiar de cuarto.
+- Para guardar: arrastrar la figura al cajón, tocarla y pulsar «Guardar», o `G` con el teclado.
+- Para sacar: tocarla y sale aquí, arrastrarla a su sitio, o «Sacar todas aquí». Un cuarto admite 30 figuras; las que no caben se quedan en el cajón.
+- Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
+- El motor no sabe nada del cajón: avisa de lo que se lleva y se suelta (`onCarry`, `onDrop`), y la página decide. Lo que acepta figuras lleva `data-drop` en el HTML.
+
+## Entregas
+
+Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puerta de casa.
+
+| Cuándo acaba la espera | Qué se ve |
+|---|---|
+| Con la página delante | La vista sale a la calle, llega el camión, una pierna saca el paquete de una patada, rebota en el felpudo y el camión se va |
+| Con la página cerrada o en segundo plano | El paquete ya está en la puerta |
+
+- **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del plano. El botón principal pasa a ser «Ir a por el paquete».
+- **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La figura sale, se presenta y entra en casa: va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
+- **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
+- Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete.
+
+Cómo se reparte el código:
+
+- `src/logic/useGift.ts`: la espera de dos horas, la elección y el guardado.
+- `ui/useDelivery.ts`: decide si viene el camión o si el paquete ya está.
+- `rooms/outside/delivery.ts`: la animación. No sabe nada de esperas ni de guardado.
+
+La figura se elige al empezar a abrir y queda apuntada en `pendingGift`: salir o recargar no repite el sorteo. Se guarda en cuanto el paquete se abre, **antes** de la animación, así que cerrar la pestaña a mitad no la pierde.
+
+### Luces según la colección
+
+Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `index.ts` de cada cuarto.
+
+| Luz | Figuras |
+|---|---|
+| Estantería del dormitorio | 1 |
+| Neón del mando | 3 |
+| Baldas izquierdas de la cocina | 8 |
+| Balda derecha de la cocina | 11 |
+
+## El telescopio
+
+- Al tocarlo, la cámara va hasta el ocular y se abre una pantalla de la página encima del cuarto, que se para mientras tanto (`openScreen` en `LiveRoom`). El cielo es un dibujo 2D: siempre es una noche despejada.
+- Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`. `TelescopeLoader.tsx` lo descarga la primera vez que se usa: nada más de la casa debe importarlo, o volvería a cargarse siempre.
+- El bloc está en `src/house/notebook/`. `Notebook` es lo escrito y los botones, `PageTurner` pasa las hojas, `Leaf` es la hoja que se dobla en el aire, y `sketch` y `Pencil` hacen los dibujos a lápiz a partir de los mismos datos del cielo.
+- **Solo se ve el nombre de lo que está en el centro de la lente**, y solo si ya se ha descubierto.
+- **Para añadir una constelación**, una entrada en `constellations.ts` con sus estrellas y sus líneas. **Para un astro**, una en `bodies.ts`. En los dos casos, su nombre y su nota van en `src/i18n/locales/sights.es.ts` y `sights.en.ts`, y sus apuntes en `notes.es.ts` y `notes.en.ts`; si faltan, no compila. Lo demás sale solo: se descubre, se guarda y entra en el cuaderno.
+- Las constelaciones están en su sitio aproximado, menos El Mando, que es inventada. Los planetas están en sitios fijos, no en los de esa noche.
+
+## El cielo
+
+- La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.
+- **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos.
+- **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. De día los fuegos llevan colores menos brillantes.
+- **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
+- **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.
+- **La ubicación nunca se pide al entrar.** En la calle hay un botón; al pulsarlo, un cuadro explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
+- La ubicación se redondea a un decimal (unos 10 km), se envía a Open-Meteo y se olvida al cerrar la página.
+- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace junto a los datos: sale en la calle y en los cuartos marcados con `showsSky` en `plan.ts`.
+- Los relámpagos son lentos y tenues, y con las animaciones reducidas no salen: solo se oye el trueno.
+- Solo hay una luz con sombras cada vez: el sol o la farola (`castShadowsFrom`). La calle gasta 50 órdenes, y 59 con nieve.
+- Para probar cualquier cielo, el panel «Pruebas» tiene sol, clima y fuerza.
+
+## Datos guardados
+
+Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
+
+| Clave | Contenido |
+|---|---|
+| `housePlacements` | Cuarto (o `drawer`, el cajón), posición y giro de cada figura, por `amiiboId` |
+| `houseVisited` | Puertas que ya abriste, para no repetir la animación |
+| `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
+| `houseDiscoveries` | Lo descubierto con el telescopio |
+| `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
+| `houseAchievements` | Logros conseguidos y progreso |
+| `houseRecord` | Récord del minijuego |
+
+- Qué cuartos están abiertos **no se guarda**: se calcula con el número de figuras.
+- Las figuras sin sitio guardado aparecen en el dormitorio y, si está lleno, en el siguiente cuarto que se visite. Si no queda sitio en ninguno, no se ven hasta que se abra otro.
+- Al importar o borrar la colección, la página se recarga: puede que el cuarto en el que se estaba ya no esté abierto.
+
+## Añadir una habitación
+
+1. Crear `rooms/<cuarto>/` con `index.ts`, `ambience.ts` y un archivo por objeto.
+2. Reutilizar lo de `objects/`. Si un objeto sirve en dos cuartos, pasarlo a esa carpeta.
+3. Añadir el cuarto a `plan.ts` y a `rooms/index.ts`, y sus puertas en los dos lados.
+4. Escribir los textos en `es.ts` y `en.ts`.
+5. Añadir su foto para el plano en `ui/rooms/<cuarto>.webp`.
+6. Encender su ventana en la fachada, si da a la calle.
+7. Apuntar el cambio en `versions.json`, en una línea.
+
+Las puertas van en la pared del fondo y necesitan un hueco libre de 2,1. La del lavadero es una trampilla (`rooms/kitchen/trapdoor.ts`).
+
+Está terminada cuando:
+
+- Tiene un objeto estrella y al menos tres más que responden al tocarlos, también con teclado.
+- Caben 24 figuras y se pueden colocar, lanzar e intercambiar.
+- No pasa de 120 órdenes de dibujo, 80 000 triángulos, 9 luces (una con sombra) y 40 objetos con física. El panel «Pruebas» avisa.
+- Las figuras se ven con sus colores: ninguna luz las quema.
+- Se ha visto en ordenador, en móvil vertical y horizontal, y con animaciones reducidas.
+
+## Rendimiento
+
+- Solo hay una habitación activa, y cada una se descarga al acercarse a ella.
+- La sombra se recalcula solo si algo se mueve, así que todo objeto suelto debe acabar parándose.
+- `engine/quality.ts` elige entre calidad alta, media y baja. Las habitaciones no saben en cuál están.
+- La cocina y el garaje están en el límite de órdenes de dibujo: lo que se añada debe compensarse.
+- **Falta probarla en un teléfono real.**
+
+En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y todo lo que se arrastra, gira o agita tiene también un botón.
+
+## Qué tocar para cada cambio
+
+| Quiero… | Edito |
+|---|---|
+| Cambiar cuándo se abre un cuarto | `plan.ts` |
+| Mover o quitar un mueble | `rooms/<cuarto>/index.ts` |
+| Cambiar cómo reacciona un objeto | `rooms/<cuarto>/<objeto>.ts` |
+| Cambiar todas las ventanas | `objects/window.ts` |
+| Cambiar los colores de cada hora o clima | `objects/weather/mood.ts` |
+| Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
+| Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco, `followDaylight` en sus luces y `showsSky` en `plan.ts` |
+| Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
+| Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx` y `styles/house.css` |
+| Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
+| Cambiar cómo se lanzan las figuras | `engine/figures/` |
+| Ajustar el rendimiento en móviles | `engine/quality.ts` |
+| Cambiar las opciones o los créditos | `ui/Options.tsx` y `styles/house-options.css` |
+| Cambiar el camión, el paquete o la animación | `rooms/outside/` |
+| Añadir un cuarto | Una línea en `plan.ts`, su puerta, su carpeta, una línea en `rooms/index.ts` y sus textos en español e inglés |
+
+TypeScript avisa si un cuarto del plano no tiene carpeta o textos.

@@ -13,44 +13,40 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 | React 19 | User interface |
 | TypeScript | Static typing |
 | Vite | Development server and build |
-| React Router | Routing |
 | i18next and react-i18next | Translations |
 | Vanilla CSS | Styling |
 | React Icons | Icons |
-| React Confetti | Confetti on unlock |
+| Three.js | 3D scene |
+| Rapier | Physics |
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
-| `src/pages` | One component per route: Collection, Unlock and Not Found |
-| `src/modules` | UI components, such as the room, cards, dialogs and header |
-| `src/layouts` | Shared page layout |
+| `src/pages` | The house and the Not Found page |
+| `src/house` | The 3D house: engine, rooms, saved state and controls. See [casa.md](casa.md) (in Spanish) |
+| `src/modules` | Pieces shared by the interface, such as the figure image |
 | `src/context` | Global state providers |
-| `src/logic` | Business hooks and API access |
+| `src/logic` | Gift rules and API access |
 | `src/intro` | Opening animation that covers the first load |
 | `src/i18n` | Translation setup and English and Spanish text |
-| `src/seo` | Page addresses and head tags |
+| `src/seo` | Site address and head tags |
 | `src/styles` | CSS files |
 | `scripts` | Build-time prerendering |
 | `public` | Static files served as they are |
 
 ## Providers
 
-`src/App.tsx` composes the providers, from the outermost to the innermost:
+There is no router: `src/App.tsx` shows the house at `/` and the Not Found page anywhere else. It composes two providers:
 
 | Provider | Responsibility |
 |---|---|
-| `ThemeProvider` | Light and dark mode |
 | `MotionProvider` | Reduced-motion preference |
 | `AmiiboProvider` | Owned figures, persistence, import and export |
-| `FilterProvider` | Search, sorting and active filters |
-| `ToastProvider` | Messages shown inside the page |
 
-## Custom hooks
+## Gift rules
 
-- `useUnlockLogic`: handles the two-hour countdown, picks a random figure you do not own yet, and preloads its image before revealing it.
-- `useFilteredCollection`: filters and sorts the collection, memoized with `useMemo`.
+`src/logic/useGift.ts` handles the two-hour wait, which figure the parcel holds and when it becomes yours. How it is shown is up to the house. The figure is chosen on opening and stays the same until it is claimed, so reloading is not a way to draw again.
 
 ## Data
 
@@ -64,7 +60,7 @@ The full catalog is cached in the browser for 24 hours (`src/logic/utils.ts`). T
 
 ### Browser storage
 
-All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce5f9:`. They hold the collection, the cached catalog, the last unlock time, the notification flag, the theme, the motion preference and the language. `index.html` repeats the theme, motion and seen-intro keys to use them before the app loads, so they must be changed together. The intro one is in `sessionStorage`.
+All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce5f9:`. They hold the collection, the cached catalog, the gift wait, the motion preference, the language and everything about the house. `index.html` repeats the motion and seen-intro keys to use them before the app loads, so they must be changed together. The intro one is in `sessionStorage`.
 
 ### Export format
 
@@ -76,7 +72,7 @@ The first time in each session, a van drives along while the app downloads. When
 
 - `index.html` decides whether it plays and paints the background. It is skipped when animations are reduced.
 - `src/main.tsx` only holds the animation and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
-- Each page calls `uncover()` when it can be seen: `BaseLayout` on mounting, and the 3D house once it is set up.
+- The page calls `uncover()` when it can be seen: the house does it once it is set up.
 - Whatever has to wait until the page is visible uses `useIntroPlaying`.
 - The drawing is in `src/intro/art.ts`, the motion in `drive.ts`, and the timing and ending in `scene.ts`.
 
@@ -91,6 +87,6 @@ The first time in each session, a van drives along while the app downloads. When
 
 ## Build and deployment
 
-`scripts/prerender.ts` generates static HTML for the home, unlock and 404 pages at build time, so search engines and link previews get real content.
+`scripts/prerender.ts` generates static HTML for the house and the 404 page at build time, so search engines and link previews get real content.
 
-The site is deployed on Vercel, with clean URLs configured in `vercel.json`. If the domain changes, update `src/seo/pages.ts`, `public/robots.txt` and `public/sitemap.xml`. Collections stored in the browser do not carry over to a new domain.
+The site is deployed on Vercel, and `vercel.json` redirects the old `/house` and `/unlock` addresses to `/`. If the domain changes, update `src/seo/pages.ts`, `public/robots.txt` and `public/sitemap.xml`. Collections stored in the browser do not carry over to a new domain.

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import "@fontsource/dotgothic16/latin.css";
 import { useAmiibo } from "../context/AmiiboContext";
 import { useMotion } from "../context/MotionContext";
@@ -18,6 +17,7 @@ import GameButtons from "../house/ui/GameButtons";
 import GestureButton from "../house/ui/GestureButton";
 import GiftAction from "../house/ui/GiftAction";
 import Minimap from "../house/ui/Minimap";
+import Options from "../house/ui/Options";
 import RoomTools from "../house/ui/RoomTools";
 import TelescopeLoader from "../house/ui/TelescopeLoader";
 import { useAchievements } from "../house/ui/useAchievements";
@@ -36,8 +36,7 @@ import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
-import { applyHead } from "../seo/head";
-import "../styles/main.css";
+import { useHead } from "../seo/useHead";
 import "../styles/house.css";
 import "../styles/house-achievements.css";
 
@@ -45,11 +44,11 @@ const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel"
 
 /** The 3D house, one room at a time. New figures come in a parcel, at the front door. */
 const House = () => {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const { userAmiibos } = useAmiibo();
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
-	const [isListOpen, setIsListOpen] = useState(false);
+	const [dialog, setDialog] = useState<"achievements" | "options" | null>(null);
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
 	const tag = useRef<HTMLDivElement>(null);
@@ -82,20 +81,15 @@ const House = () => {
 	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
 	const { isThere, isArriving, sample } = delivery;
 
+	useHead("home");
+
 	useEffect(() => {
 		if (status !== "loading") uncover();
 	}, [status]);
 
 	useEffect(() => {
-		applyHead({
-			page: "home",
-			title: `${t("common.appName")}: ${t(title)}`,
-			description: t("seo.home.description"),
-			locale: i18n.resolvedLanguage === "es" ? "es_ES" : "en_US",
-			noindex: true,
-		});
 		engine?.setLabel(t("house.ui.canvas"));
-	}, [t, i18n.resolvedLanguage, engine, title]);
+	}, [t, engine]);
 
 	useEffect(() => {
 		engine?.setGiftReady(isThere);
@@ -175,7 +169,6 @@ const House = () => {
 			<header className="house-title">
 				<h1>{t(title)}</h1>
 				{status === "ready" && <p>{count}</p>}
-				<Link to="/">{t("house.ui.back")}</Link>
 				{status === "ready" && isOutdoors(room) && <WeatherControl controls={weather} />}
 				{status === "ready" && showsSky(room) && weather.status === "on" && <WeatherCredit />}
 			</header>
@@ -188,7 +181,9 @@ const House = () => {
 					<button type="button" className="house-go" onClick={house.retry}>
 						<span>{t("house.ui.failed.retry")}</span>
 					</button>
-					<Link to="/">{t("house.ui.back")}</Link>
+					<button type="button" className="house-cover-options" onClick={() => setDialog("options")}>
+						{t("house.options.title")}
+					</button>
 				</div>
 			)}
 
@@ -216,7 +211,12 @@ const House = () => {
 						canTake={canTake}
 						onGo={(to) => void house.travel(to)}
 					/>
-					<RoomTools engine={engine} hasFigures={!isOutdoors(room)} onAchievements={() => setIsListOpen(true)} />
+					<RoomTools
+						engine={engine}
+						hasFigures={!isOutdoors(room)}
+						onAchievements={() => setDialog("achievements")}
+						onOptions={() => setDialog("options")}
+					/>
 					{hasDrawer && (
 						<Drawer
 							figures={inDrawer}
@@ -279,8 +279,9 @@ const House = () => {
 			)}
 
 			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
-			{isListOpen && <Achievements won={won} visited={visited} onClose={() => setIsListOpen(false)} />}
-			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && !isListOpen ? news[0] : undefined} onDone={dismiss} />
+			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
+			{dialog === "options" && <Options onClose={() => setDialog(null)} />}
+			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && dialog !== "achievements" ? news[0] : undefined} onDone={dismiss} />
 
 			{/* Over the room it is the figure itself that is seen */}
 			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">

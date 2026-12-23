@@ -6,23 +6,24 @@ It is not affiliated with or endorsed by Nintendo. Amiibo and Nintendo are
 trademarks of Nintendo; the figure images belong to their respective owners.
 
 This file lists the third-party software, fonts, icons and data the site uses,
-with their licenses. Last reviewed: 2026-10-11.
+with their licenses. Last reviewed: 2026-12-23.
 
 
 1. LIBRARIES (shipped in the production bundle)
 -----------------------------------------------
-Each is distributed under the license shown; the MIT permission notice and the BSD
-notice of tween-functions are reproduced at the end of this file.
+Each is distributed under the license shown. The MIT permission notice is reproduced
+at the end of this file; the Apache License 2.0 is at
+https://www.apache.org/licenses/LICENSE-2.0.
 
 - @babel/runtime 7.29.7
     License:   MIT
     Copyright: Copyright (c) 2014-present Sebastian McKenzie and other contributors
     Source:    https://babel.dev/docs/en/next/babel-runtime
 
-- cookie 1.1.1
-    License:   MIT
-    Copyright: Copyright (c) 2012-2014 Roman Shtylman <shtylman@gmail.com> | Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
-    Source:    jshttp/cookie
+- @dimforge/rapier3d-compat 0.19.3
+    License:   Apache-2.0
+    Copyright: Dimforge EURL and the Rapier contributors
+    Source:    https://rapier.rs
 
 - html-parse-stringify 4.0.1
     License:   MIT
@@ -39,15 +40,15 @@ notice of tween-functions are reproduced at the end of this file.
     Copyright: Copyright (c) 2025 i18next
     Source:    https://github.com/i18next/i18next-browser-languageDetector
 
+- n8ao 1.10.1
+    License:   CC0-1.0 (its package says ISC)
+    Copyright: N8Programs
+    Source:    https://github.com/N8python/n8ao
+
 - react 19.2.3
     License:   MIT
     Copyright: Copyright (c) Meta Platforms, Inc. and affiliates.
     Source:    https://react.dev/
-
-- react-confetti 6.4.0
-    License:   MIT
-    Copyright: Copyright (c) 2016 Aaron Lampros
-    Source:    https://github.com/alampros/react-confetti#readme
 
 - react-dom 19.2.3
     License:   MIT
@@ -64,30 +65,15 @@ notice of tween-functions are reproduced at the end of this file.
     Copyright: Copyright 2018 kamijin_fanta <kamijin@live.jp>
     Source:    https://github.com/react-icons/react-icons#readme
 
-- react-router 7.11.0
-    License:   MIT
-    Copyright: Copyright (c) React Training LLC 2015-2019 | Copyright (c) Remix Software Inc. 2020-2021 | Copyright (c) Shopify Inc. 2022-2023
-    Source:    https://github.com/remix-run/react-router
-
-- react-router-dom 7.11.0
-    License:   MIT
-    Copyright: Copyright (c) React Training LLC 2015-2019 | Copyright (c) Remix Software Inc. 2020-2021 | Copyright (c) Shopify Inc. 2022-2023
-    Source:    https://github.com/remix-run/react-router
-
 - scheduler 0.27.0
     License:   MIT
     Copyright: Copyright (c) Meta Platforms, Inc. and affiliates.
     Source:    https://react.dev/
 
-- set-cookie-parser 2.7.2
+- three 0.180.0
     License:   MIT
-    Copyright: Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
-    Source:    https://github.com/nfriedly/set-cookie-parser
-
-- tween-functions 1.2.0
-    License:   BSD
-    Copyright: Copyright © 2001 Robert Penner
-    Source:    https://github.com/chenglou/tween-functions
+    Copyright: Copyright © 2010-2025 three.js authors
+    Source:    https://threejs.org/
 
 - use-sync-external-store 1.7.0
     License:   MIT
@@ -105,18 +91,22 @@ Free to use, including commercially; not sold on their own.
     Copyright: Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody) Anybody-Italic[wdth,wght].ttf: Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody) | copyright statement(s).
     Source:    https://fontsource.org/fonts/anybody
 
-- @fontsource-variable/atkinson-hyperlegible-mono 5.3.0
-    License:   OFL-1.1
-    Copyright: Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono) AtkinsonHyperlegibleMono-Italic[wght].ttf: Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono) | copyright statement(s).
-    Source:    https://fontsource.org/fonts/atkinson-hyperlegible-mono
-
 - @fontsource-variable/atkinson-hyperlegible-next 5.3.0
     License:   OFL-1.1
     Copyright: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next) AtkinsonHyperlegibleNext-Italic[wght].ttf: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next) | copyright statement(s).
     Source:    https://fontsource.org/fonts/atkinson-hyperlegible-next
 
-Families: Anybody; Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono
-(Braille Institute of America, Inc.).
+- @fontsource/dotgothic16 5.3.2
+    License:   OFL-1.1
+    Copyright: Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16/)
+    Source:    https://fontsource.org/fonts/dotgothic16
+
+- @fontsource/patrick-hand 5.3.1
+    License:   OFL-1.1
+    Copyright: Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
+    Source:    https://fontsource.org/fonts/patrick-hand
+
+Atkinson Hyperlegible Next is by the Braille Institute of America, Inc.
 
 
 3. ICONS
@@ -136,10 +126,13 @@ The artwork is the property of Nintendo and its respective owners; it is linked
 from its host, not copied into this project. The app is non-commercial and has
 no monetization.
 
+Weather: Open-Meteo (https://open-meteo.com/), CC BY 4.0. Only asked for
+with the visitor's permission.
+
 
 5. OWN ASSETS
 -------------
-The brand mark, favicon, room and gift illustrations are original works of this
+The brand mark, favicon, 3D rooms and drawings are original works of this
 project, covered by its MIT License.
 
 
@@ -162,35 +155,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-7. BSD LICENSE (tween-functions, a dependency of react-confetti)
----------------------------------------------------------------
-TERMS OF USE - EASING EQUATIONS
-
-Open source under the BSD License.
-
-Copyright © 2001 Robert Penner
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification,
-are permitted provided that the following conditions are met:
-
-Redistributions of source code must retain the above copyright notice, this list of
-conditions and the following disclaimer.
-Redistributions in binary form must reproduce the above copyright notice, this list
-of conditions and the following disclaimer in the documentation and/or other materials
-provided with the distribution.
-
-Neither the name of the author nor the names of contributors may be used to endorse
-or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
-EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
- COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
- EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
- GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
-AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
- NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
-OF THE POSSIBILITY OF SUCH DAMAGE.

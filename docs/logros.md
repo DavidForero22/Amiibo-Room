@@ -1,6 +1,6 @@
 # Logros de la casa
 
-Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md) y los iconos, en [mockups/logros.html](mockups/logros.html).
+Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
 **99 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
 

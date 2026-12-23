@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoGridOutline, IoPulseOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
+import { IoGridOutline, IoPulseOutline, IoSettingsOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
 import type { HouseEngine } from "../engine/HouseEngine";
 
 interface Props {
@@ -8,10 +8,11 @@ interface Props {
 	/** Outdoors there is nobody to tidy. */
 	hasFigures: boolean;
 	onAchievements: () => void;
+	onOptions: () => void;
 }
 
-/** What can be done to the whole room at once, and the achievements. */
-const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements }) => {
+/** What can be done to the whole room at once, the achievements and the options. */
+const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOptions }) => {
 	const { t } = useTranslation();
 	const [isMuted, setIsMuted] = useState(false);
 
@@ -39,6 +40,10 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements }) => {
 			<button type="button" aria-haspopup="dialog" onClick={onAchievements}>
 				<IoTrophyOutline aria-hidden="true" />
 				<span>{t("house.achievements.title")}</span>
+			</button>
+			<button type="button" aria-haspopup="dialog" onClick={onOptions}>
+				<IoSettingsOutline aria-hidden="true" />
+				<span>{t("house.options.title")}</span>
 			</button>
 		</div>
 	);

@@ -1,27 +1,25 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { uncover } from "../intro";
+import { useHead } from "../seo/useHead";
+import "@fontsource/dotgothic16/latin.css";
+import "../styles/house.css";
 
-/**
- * Shown for any URL that is not a route. The static host answers these with a
- * real 404 (see 404.html); this keeps in-app navigation to a bad path useful too.
- */
-const NotFound: React.FC = () => {
-    const { t } = useTranslation();
+/** Shown for any address that is not the house. The host answers these with a real 404 (see scripts/prerender.ts). */
+const NotFound = () => {
+	const { t } = useTranslation();
+	useHead("notFound");
+	useEffect(uncover, []);
 
-    return (
-        <section className="collection-intro not-found" aria-labelledby="notfound-title">
-            <h1 id="notfound-title" className="collection-title">
-                {t("seo.notFound.heading")}
-            </h1>
-            <p className="collection-lede">{t("seo.notFound.description")}</p>
-            <p>
-                <Link to="/" viewTransition className="btn btn-primary">
-                    {t("seo.notFound.back")}
-                </Link>
-            </p>
-        </section>
-    );
+	return (
+		<main className="house">
+			<div className="house-cover">
+				<h1>{t("seo.notFound.heading")}</h1>
+				<p>{t("seo.notFound.description")}</p>
+				<a href="/">{t("seo.notFound.back")}</a>
+			</div>
+		</main>
+	);
 };
 
 export default NotFound;

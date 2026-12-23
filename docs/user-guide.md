@@ -6,60 +6,59 @@
 
 Amiibo Room runs in the browser at <https://amiiboroom.vercel.app>. There is no account to create.
 
-## Pages
+![The bedroom of the house, with figures on its shelves](../public/home_social_thumb.webp)
 
-| Page | Address | What you do there |
-|---|---|---|
-| Collection | `/` | See your room and every figure you own |
-| Unlock | `/unlock` | Open the gift and get a new figure |
+## Getting figures
 
-## Unlocking figures
+1. Every two hours a van leaves a parcel at the front door. Press **Get the parcel**, or go outside through the bedroom window.
+2. Open it: drag the tape, or hold down the button.
+3. The new figure moves into the house. It is always one you do not own yet.
 
-1. Go to **Unlock** and open the box.
-2. A figure you do not own yet is revealed. Press the heart to mark it as a favorite.
-3. Press **Accept** to go to your collection. Closing the dialog keeps you on the Unlock page; the figure is yours either way.
+You can leave the site; the time keeps counting. If the figure catalog cannot be reached, you see an error with a retry button and the wait does not start. Once you own every figure, there are no more parcels.
 
-![Opening the gift and revealing a figure](../src/assets/docs/unlock-showcase.gif)
+## The house
 
-Each gift starts a two-hour wait, shown on the Unlock page and on the wall clock in the room. You can leave the site; the time keeps counting. If the figure catalog cannot be reached, you see an error with a retry button and the wait does not start.
+There are thirteen places. They open as your collection grows, and a closed door tells you how many figures are missing.
 
-Once you own every figure, there are no more gifts to open.
+- **Figures:** drag one to place it, let go while moving to throw it, or drop it on another to swap them. Tap it to see its name.
+- **Things in the room:** almost everything reacts when tapped.
+- **House plan:** its button, `M` or `Alt` shows the whole house, to move around it.
+- **Drawer:** its handle or `C` opens it. It takes figures from one room to another and has no limit.
+- **Achievements:** they are secret. You only see the place where each one is won.
 
-## Your collection
+## Buttons
 
-![Browsing the collection](../src/assets/docs/collection-showcase.gif)
+| Button | What it does |
+|---|---|
+| Tidy up | Places the figures by game series |
+| Shake | Shakes the room |
+| Sound | Turns it on or off |
+| Achievements | Opens the list |
+| Options | Language, animations, your data and credits |
 
-### The room
+The bell next to the countdown turns on gift notifications. They arrive while the site is open. To turn them off, reset the site permissions in your browser.
 
-The shelves display your favorites, in the order you unlocked them. They hold 15 figures. Your first figure is marked as a favorite automatically.
-
-### The list
-
-- **Search** by name. It matches the beginning of the name: "Mar" finds "Mario".
-- **Filters** narrow the list to a game series or to favorites only.
-- **Sort** by newest, oldest, name (A to Z or Z to A), game series or favorites first.
-- **Details:** select a figure to turn its card over and see the unlock date, Amiibo series and release dates by region.
-- **Favorites:** press the heart on any card.
-
-## Settings
-
-| Setting | Where | Notes |
-|---|---|---|
-| Gift notifications | Header | Your browser asks for permission. Notices arrive while the site is open. To turn them off, reset the site permissions in your browser. |
-| Light or dark mode | Header | Remembered between visits |
-| Language | Header | English or Spanish. The first visit follows your browser language. |
-| Reduce animations | More options menu | Starts from your operating system setting |
+Out in the street you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
 
 ## Your data
 
-Your collection is saved only in your browser. Clearing the site data, or using another browser or device, starts an empty collection.
+Your collection is saved only in your browser. Clearing the site data, or using another browser or device, starts an empty collection. In **Options** you can:
 
-The **More options** menu lets you:
-
-- **Export collection:** downloads a `.json` file. Use it as a backup or to move to another browser.
-- **Import collection:** loads an exported file. If you already have figures, you are asked before they are replaced.
-- **Delete collection:** removes your figures after a confirmation. It cannot be undone, and it does not reset the current wait.
+- **Export:** downloads a `.json` file with your figures. Use it as a backup or to move to another browser. It does not include achievements or where each figure is.
+- **Import:** loads an exported file. If you already have figures, you are asked before they are replaced.
+- **Delete:** removes your figures after a confirmation. It cannot be undone, and it does not reset the current wait or the achievements.
 
 ## Accessibility
 
-The site can be used with the keyboard, including the gift and the dialogs. It provides a skip link, announces status changes to screen readers, and lets you reduce animations.
+The house can be used with the keyboard:
+
+| Key | What it does |
+|---|---|
+| Arrows | Choose a figure, or move the one you hold |
+| `Enter` | Picks it up or lets it go |
+| `Page Up` and `Page Down` | Change shelf, or take it to a door |
+| `T` | Throws it |
+| `G` | Puts it in the drawer |
+| `Esc` | Cancels |
+
+Things and doors are also buttons, changes are announced to screen readers, and animations can be reduced in **Options**.

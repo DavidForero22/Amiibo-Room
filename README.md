@@ -2,19 +2,21 @@
 
 🌐 English | [Español](README.es.md)
 
-Unlock, collect and manage your favorite Amiibo figures in a gacha-style discovery game. You cannot browse every figure at once: you unlock them one at a time, and your favorites go on display in your room.
+A 3D house to fill with Amiibo figures. You cannot browse every figure at once: a van brings a parcel every two hours, with one you do not own yet. New rooms open as your collection grows.
+
+![The bedroom of the house, with figures on its shelves](public/home_social_thumb.webp)
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    ready([Gift ready]) -->|Open the box| load{Can a figure be delivered?}
+    ready([Parcel at the door]) -->|Open it| load{Can a figure be delivered?}
     load -->|No: catalog unavailable| ready
-    load -->|Yes| reveal[A new figure is revealed]
+    load -->|Yes| reveal[A new figure moves into the house]
     reveal --> wait[Two-hour wait starts]
-    wait --> browse[Browse your collection and mark favorites]
-    browse -->|Timer ends| ready
-    load -->|Nothing left to unlock| done([Collection complete])
+    wait --> play[Place your figures and explore the rooms]
+    play -->|Timer ends| ready
+    load -->|Nothing left to collect| done([Collection complete])
 ```
 
 See the [user guide](docs/user-guide.md) for every feature.
@@ -24,13 +26,13 @@ See the [user guide](docs/user-guide.md) for every feature.
 You need [Node.js](https://nodejs.org/) 20.19 or later, or 22.12 or later.
 
 ```bash
-git clone https://github.com/DavidForero22/Amiibo-Finder.git
-cd Amiibo-Finder
+git clone https://github.com/DavidForero22/Amiibo-Room.git
+cd Amiibo-Room
 npm install
 npm run dev
 ```
 
-Built with React, TypeScript and Vite. Figure data comes from the community [AmiiboAPI](https://amiiboapi.org/).
+Built with React, TypeScript, Three.js, Rapier and Vite. Figure data comes from the community [AmiiboAPI](https://amiiboapi.org/).
 
 ## License and disclaimer
 
@@ -42,5 +44,7 @@ Released under the [MIT License](LICENSE). This is a fan-made project, not affil
 |---|---|
 | [User guide](docs/user-guide.md) | How to play, features and your data |
 | [Architecture](docs/architecture.md) | Code structure, data flow, scripts and deployment |
+| [The house](docs/casa.md) | How the 3D house is built (in Spanish) |
+| [Rooms](docs/habitaciones.md) and [achievements](docs/logros.md) | What there is in each room (in Spanish, with spoilers) |
 | [License](LICENSE) | MIT License |
 | [Third-party notices](public/THIRD_PARTY_NOTICES.txt) | Licenses and credits |

@@ -7,8 +7,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#e3e7ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1519" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0d0a0c" />
     <!--seo:start--><title>Amiibo Room</title><!--seo:end-->
 
     <script>
@@ -23,37 +22,17 @@
     </script>
 
     <style>
-      /* Critical paint: ground colors available before the app CSS loads */
-      body { margin: 0; background: #e3e7ec; color: #14191f; }
-      body.dark-mode { background: #0f1519; color: #eef2f4; color-scheme: dark; }
+      /* Critical paint: the colours of the house before its CSS loads */
+      body { margin: 0; background: #0d0a0c; color: #f3e3c8; color-scheme: dark; }
 
       /* The intro's colour hides the page until src/intro takes over */
       html[data-intro] { --intro: #1b2a86; overflow: hidden; }
       html[data-intro] body::before { content: ""; position: fixed; inset: 0; z-index: 3000; background: var(--intro); }
-
-      /* Suppress transitions until the first paint has settled */
-      .preload * { transition: none !important; }
     </style>
   </head>
 
-  <body class="preload">
-    <script>
-      (function () {
-        if (localStorage.getItem("amiibo-room:7b8ce5f9:theme") === "dark") {
-          document.body.classList.add("dark-mode");
-        }
-      })();
-    </script>
-
+  <body>
     <!--root:start--><div id="root"></div><!--root:end-->
     <script type="module" src="/src/main.tsx"></script>
-
-    <script>
-      window.addEventListener("load", function () {
-        setTimeout(function () {
-          document.body.classList.remove("preload");
-        }, 100);
-      });
-    </script>
   </body>
 </html>

@@ -1,5 +1,4 @@
-/* The 3D house: a full-screen scene with a few controls on top.
-   Always dark, whatever the theme of the site: it is always night in here. */
+/* The 3D house: a full-screen scene with a few controls on top. */
 
 .house {
     --house-ground: #0d0a0c;
@@ -14,7 +13,6 @@
     /* Height taken by the drawer at the bottom */
     --house-foot: 0px;
 
-    color-scheme: dark;
     position: fixed;
     inset: 0;
     /* Not "hidden": the focus could still scroll it */
@@ -40,7 +38,7 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-.house :is(button, a, select, summary):focus-visible {
+.house :is(button, a, input, select, summary):focus-visible {
     outline: 3px solid var(--house-focus);
     outline-offset: 3px;
 }
@@ -978,7 +976,7 @@
     text-align: center;
 }
 
-.house-cover h2 {
+.house-cover :is(h1, h2) {
     margin: 0;
     font-family: var(--house-display);
     font-weight: 400;
@@ -991,11 +989,13 @@
     margin: 0;
 }
 
-.house-cover a {
+.house-cover :is(a, .house-cover-options) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    background: none;
     color: var(--house-ink);
+    text-decoration: underline;
 }
 
 /* Nothing but the show while a gift is being opened */

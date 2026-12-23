@@ -1,6 +1,5 @@
 import '@fontsource-variable/anybody/wdth.css'
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
-import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css'
 import './styles/main.css'
 import { playIntro, uncover } from './intro'
 

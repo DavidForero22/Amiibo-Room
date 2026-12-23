@@ -2,19 +2,21 @@
 
 🌐 [English](README.md) | Español
 
-Desbloquea, colecciona y gestiona tus figuras Amiibo favoritas en un juego de descubrimiento al estilo gacha. No se pueden ver todas las figuras de golpe: se desbloquean de una en una, y tus favoritas se exhiben en tu habitación.
+Una casa en 3D para llenar de figuras Amiibo. No se pueden ver todas las figuras de golpe: cada dos horas un camión trae un paquete con una que todavía no tienes. Según crece tu colección, se abren habitaciones nuevas.
+
+![El dormitorio de la casa, con figuras en sus estanterías](public/home_social_thumb.webp)
 
 ## Cómo funciona
 
 ```mermaid
 flowchart TD
-    ready([Regalo listo]) -->|Abrir la caja| load{¿Se puede entregar una figura?}
+    ready([Paquete en la puerta]) -->|Abrirlo| load{¿Se puede entregar una figura?}
     load -->|No: catálogo no disponible| ready
-    load -->|Sí| reveal[Se revela una figura nueva]
+    load -->|Sí| reveal[Una figura nueva se muda a la casa]
     reveal --> wait[Empieza la espera de dos horas]
-    wait --> browse[Recorrer la colección y marcar favoritas]
-    browse -->|Termina la cuenta atrás| ready
-    load -->|No queda nada por desbloquear| done([Colección completa])
+    wait --> play[Colocar las figuras y explorar los cuartos]
+    play -->|Termina la cuenta atrás| ready
+    load -->|No queda nada por conseguir| done([Colección completa])
 ```
 
 En la [guía de usuario](docs/user-guide.es.md) se explican todas las funciones.
@@ -24,13 +26,13 @@ En la [guía de usuario](docs/user-guide.es.md) se explican todas las funciones.
 Se necesita [Node.js](https://nodejs.org/) 20.19 o posterior, o 22.12 o posterior.
 
 ```bash
-git clone https://github.com/DavidForero22/Amiibo-Finder.git
-cd Amiibo-Finder
+git clone https://github.com/DavidForero22/Amiibo-Room.git
+cd Amiibo-Room
 npm install
 npm run dev
 ```
 
-Hecho con React, TypeScript y Vite. Los datos de las figuras proceden del proyecto comunitario [AmiiboAPI](https://amiiboapi.org/).
+Hecho con React, TypeScript, Three.js, Rapier y Vite. Los datos de las figuras proceden del proyecto comunitario [AmiiboAPI](https://amiiboapi.org/).
 
 ## Licencia y aviso legal
 
@@ -42,5 +44,7 @@ Publicado bajo la [licencia MIT](LICENSE). Es un proyecto hecho por fans, sin af
 |---|---|
 | [Guía de usuario](docs/user-guide.es.md) | Cómo jugar, funciones y tus datos |
 | [Arquitectura](docs/architecture.es.md) | Estructura del código, flujo de datos, comandos y despliegue |
+| [La casa](docs/casa.md) | Cómo está hecha la casa 3D |
+| [Habitaciones](docs/habitaciones.md) y [logros](docs/logros.md) | Qué hay en cada cuarto (destripan los secretos) |
 | [Licencia](LICENSE) | Licencia MIT |
 | [Avisos de terceros](public/THIRD_PARTY_NOTICES.txt) | Licencias y créditos |

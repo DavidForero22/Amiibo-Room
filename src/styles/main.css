@@ -1,117 +1,17 @@
-/* =========================================
-   1. TOKENS
-   Day: a cool concrete studio with daylight through the window.
-   Night: the same room lit by one warm floor lamp.
-   ========================================= */
+/* What the whole site shares: fonts, motion and a plain base. The house has its own files. */
 
 :root {
-    color-scheme: light;
-
-    /* Page */
-    --ground: #e3e7ec;
-    --surface: #f5f7f9;
-    --surface-raised: #ffffff;
-    --ink: #14191f;
-    --ink-soft: #3b4652;
-    --line: #bcc4cd;
-    --line-strong: #6f7b88; /* control borders: ≥3:1 on ground and surface (WCAG 1.4.11) */
-
-    /* Room materials */
-    --wall: #1f5a48;
-    --wall-shade: #17473a;
-    --wall-trim: #d9bd8e;
-    --wall-cap: #e8d6b3;
-    --floor: #c78a50;
-    --floor-grain: #ad733f;
-    --floor-edge: #7e5129;
-    --walnut: #6b4028;
-    --walnut-deep: #4a2a19;
-    --brass: #d4a03a;
-    --brass-light: #f0c768;
-    --brass-deep: #9c7121;
-    --paper: #faf7ef;
-    --sky-top: #7fb5e6;
-    --sky-bottom: #cfe4f5;
-    --lamp-glow: 0;
-
-    /* Action */
-    --cobalt: #2344d6;
-    --cobalt-hover: #1b36b0;
-    --cobalt-soft: #dfe5ff;
-    --on-cobalt: #ffffff;
-    --danger: #b3261e;
-    --danger-soft: #fbe3e1;
-    --success: #1f6b4f;
-
-    /* Type */
-    --font-display: "Anybody Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-    --font-body: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, "Cascadia Mono", monospace;
-
-    /* Shape & depth */
-    --radius-s: 6px;
-    --radius-m: 10px;
-    --radius-l: 16px;
-    --shadow-1: 0 1px 2px rgb(20 25 31 / 0.10), 0 2px 6px rgb(20 25 31 / 0.08);
-    --shadow-2: 0 6px 14px rgb(20 25 31 / 0.12), 0 18px 40px rgb(20 25 31 / 0.14);
-
-    /* Motion */
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    /* Landing curve: steep exponential deceleration. The overshoot of the
-       "settle" lives in the landing keyframes themselves, not in the curve. */
-    --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-    --dur-fast: 160ms;
-    --dur-mid: 320ms;
-
-    /* Layout */
-    --page-max: 1360px;
-    --gutter: clamp(16px, 4vw, 40px);
-}
-
-body.dark-mode {
     color-scheme: dark;
 
-    --ground: #0f1519;
-    --surface: #172026;
-    --surface-raised: #1e2931;
-    --ink: #eef2f4;
-    --ink-soft: #a9b6bf;
-    --line: #2f3d47;
-    --line-strong: #78899a;
+    --ground: #0d0a0c;
+    --ink: #f3e3c8;
 
-    --wall: #143a2f;
-    --wall-shade: #0e2b23;
-    --wall-trim: #8f7651;
-    --wall-cap: #a8906a;
-    --floor: #7b5133;
-    --floor-grain: #684429;
-    --floor-edge: #4a2f1b;
-    --walnut: #4d2e1d;
-    --walnut-deep: #321d11;
-    --brass: #d9a845;
-    --brass-light: #f3cf7e;
-    --brass-deep: #9c7426;
-    --paper: #e8dfcb;
-    --sky-top: #0c1430;
-    --sky-bottom: #1f2d57;
-    --lamp-glow: 1;
+    --font-display: "Anybody Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+    --font-body: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    --cobalt: #8397ff;
-    --cobalt-hover: #a3b2ff;
-    --cobalt-soft: #1d2650;
-    --on-cobalt: #0b1030;
-    --danger: #ff8a80;
-    --danger-soft: #3a1714;
-    --success: #7fd6ae;
-
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
-    --shadow-2: 0 6px 14px rgb(0 0 0 / 0.35), 0 18px 40px rgb(0 0 0 / 0.45);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 160ms;
 }
-
-
-/* =========================================
-   2. BASE
-   ========================================= */
 
 *,
 *::before,
@@ -121,9 +21,6 @@ body.dark-mode {
 
 html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 112px; /* clears the sticky header (two rows on phones) */
-    scroll-padding-bottom: 96px; /* clears the toast at the foot of the screen */
-    scrollbar-color: var(--line-strong) var(--ground);
 }
 
 body {
@@ -134,18 +31,16 @@ body {
     font-size: 1rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out);
 }
 
 h1,
 h2,
-h3,
-h4 {
+h3 {
+    margin: 0;
     font-family: var(--font-display);
     line-height: 1.05;
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 0;
 }
 
 p {
@@ -166,12 +61,8 @@ select {
     color: inherit;
 }
 
-button {
-    cursor: pointer;
-}
-
 a {
-    color: var(--cobalt);
+    color: inherit;
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
 }
@@ -180,15 +71,8 @@ a:hover {
     text-decoration-thickness: 2px;
 }
 
-::selection {
-    background: var(--brass-light);
-    color: #14191f;
-}
-
 :focus-visible {
-    outline: 3px solid var(--cobalt);
-    outline-offset: 3px;
-    border-radius: var(--radius-s);
+    border-radius: 6px;
 }
 
 .visually-hidden {
@@ -203,282 +87,8 @@ a:hover {
     border: 0;
 }
 
-.skip-link {
-    position: absolute;
-    left: var(--gutter);
-    top: -100px;
-    z-index: 1000;
-    padding: 10px 16px;
-    background: var(--cobalt);
-    color: var(--on-cobalt);
-    border-radius: var(--radius-m);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.skip-link:focus {
-    top: 12px;
-}
-
-::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-}
-
-::-webkit-scrollbar-track {
-    background: var(--ground);
-}
-
-::-webkit-scrollbar-thumb {
-    background: var(--line-strong);
-    border: 3px solid var(--ground);
-    border-radius: 999px;
-}
-
-
-/* =========================================
-   3. LAYOUT
-   ========================================= */
-
-.app-container {
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-}
-
-main:focus {
-    outline: none;
-}
-
-main {
-    flex: 1;
-    width: 100%;
-    max-width: var(--page-max);
-    margin: 0 auto;
-    padding: clamp(20px, 4vw, 40px) var(--gutter) clamp(48px, 8vw, 96px);
-}
-
-
-/* =========================================
-   4. SHARED CONTROLS
-   ========================================= */
-
-.btn {
-    --btn-bg: var(--surface-raised);
-    --btn-ink: var(--ink);
-    --btn-line: var(--line-strong);
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-    min-height: 44px;
-    padding: 0.6em 1.15em;
-    border: 1.5px solid var(--btn-line);
-    border-radius: var(--radius-m);
-    background: var(--btn-bg);
-    color: var(--btn-ink);
-    font-weight: 700;
-    line-height: 1.1;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-        background-color var(--dur-fast) var(--ease-out),
-        border-color var(--dur-fast) var(--ease-out),
-        transform var(--dur-fast) var(--ease-out),
-        box-shadow var(--dur-fast) var(--ease-out);
-}
-
-.btn:hover {
-    border-color: var(--ink);
-}
-
-.btn:active {
-    transform: translateY(1px);
-}
-
-.btn svg {
-    width: 1.15em;
-    height: 1.15em;
-    flex: none;
-}
-
-.btn-primary {
-    --btn-bg: var(--cobalt);
-    --btn-ink: var(--on-cobalt);
-    --btn-line: var(--cobalt);
-    box-shadow: 0 2px 4px rgb(20 25 31 / 0.18), 0 8px 20px rgb(35 68 214 / 0.28);
-}
-
-.btn-primary:hover {
-    --btn-bg: var(--cobalt-hover);
-    --btn-line: var(--cobalt-hover);
-}
-
-.btn-danger {
-    --btn-bg: var(--danger);
-    --btn-ink: #ffffff;
-    --btn-line: var(--danger);
-}
-
-body.dark-mode .btn-danger {
-    --btn-ink: #2a0906;
-}
-
-.btn-quiet {
-    --btn-bg: transparent;
-    --btn-line: transparent;
-}
-
-.btn-quiet:hover {
-    --btn-bg: var(--surface);
-    --btn-line: var(--line);
-}
-
-.btn-lg {
-    min-height: 52px;
-    padding: 0.75em 1.5em;
-    font-size: 1.0625rem;
-}
-
-.icon-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1.5px solid transparent;
-    border-radius: var(--radius-m);
-    background: transparent;
-    color: var(--ink);
-    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-
-.icon-btn svg {
-    width: 22px;
-    height: 22px;
-}
-
-.icon-btn:hover,
-.icon-btn[aria-expanded="true"] {
-    background: var(--surface);
-    border-color: var(--line);
-}
-
-/* Plaque: a flat walnut plate edged in brass, like the countdown and the shelves */
-.plaque {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.4em;
-    padding: 0.35em 0.75em;
-    border: 1.5px solid var(--brass);
-    border-radius: var(--radius-s);
-    background: var(--walnut-deep);
-    color: var(--brass-light);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Paper tag: a luggage-tag silhouette (chamfered left end) in paper stock with
-   a brass-ringed punched hole. Paper stays paper in both themes, so the tag
-   carries its own ink scope for any controls inside it. */
-.paper-tag {
-    --ink: #1d1a14;
-    --ink-soft: #4d4538;
-    --surface: #ebe3d1;
-    --line: #cdc2ab;
-    --line-strong: #9d927c;
-    /* The paper is light in both themes, so action colors use the day values
-       (the night cobalt would be 2:1 against it) */
-    --cobalt: #2344d6;
-    --cobalt-hover: #1b36b0;
-    --on-cobalt: #ffffff;
-
-    position: relative;
-    isolation: isolate;
-    padding: 14px 16px 14px 48px;
-    color: var(--ink);
-    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.16)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.14));
-}
-
-/* The tag body */
-.paper-tag::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 0 var(--radius-m) var(--radius-m) 0;
-    background: var(--paper);
-    clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
-}
-
-/* The punched hole, anchored in the chamfered end */
-.paper-tag::before {
-    content: "";
-    position: absolute;
-    left: 13px;
-    top: 50%;
-    width: 13px;
-    height: 13px;
-    margin-top: -6.5px;
-    border-radius: 50%;
-    background: var(--ground);
-    box-shadow: inset 0 0 0 2.5px var(--brass), 0 0 0 1px rgb(0 0 0 / 0.08);
-}
-
-
-/* =========================================
-   5. DIALOGS (native <dialog>)
-   ========================================= */
-
-.dialog {
-    border: none;
-    padding: 0;
-    max-width: min(560px, calc(100vw - 32px));
-    width: 100%;
-    border-radius: var(--radius-l);
-    background: var(--surface-raised);
-    color: var(--ink);
-    box-shadow: var(--shadow-2);
-    overflow: visible;
-}
-
-.dialog::backdrop {
-    background: rgb(10 14 18 / 0.62);
-    backdrop-filter: blur(3px);
-}
-
-.dialog[open] {
-    animation: dialog-in var(--dur-mid) var(--ease-out);
-}
-
-.dialog[open]::backdrop {
-    animation: fade-in var(--dur-mid) var(--ease-out);
-}
-
-.dialog-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-}
-
-@keyframes dialog-in {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.98);
-    }
-}
-
-@keyframes fade-in {
-    from {
-        opacity: 0;
-    }
-}
-
-/* Calm every animation: the OS setting, unless the user chose "full" in the
-   app, or the in-app "Reduce animations" switch (<html data-motion>) */
+/* Calm every animation: the setting of the system, unless "full" was chosen here,
+   or "Reduce animations" in the options (<html data-motion>) */
 @media (prefers-reduced-motion: reduce) {
     :root:not([data-motion="full"]) *,
     :root:not([data-motion="full"]) *::before,

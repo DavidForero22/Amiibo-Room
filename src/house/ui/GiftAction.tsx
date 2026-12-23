@@ -37,30 +37,30 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isArriving, isAtDoor, onGo
 			<>
 				{error && (
 					<p className="house-hint" role="alert">
-						{t(`unlock.error.${error}.body`)}
+						{t(`house.gift.error.${error}`)}
 					</p>
 				)}
 				<button type="button" className="house-go" aria-disabled={isDrawing} onClick={onOpen}>
-					<span>{t(error ? "unlock.actions.retry" : "house.ui.openParcel")}</span>
+					<span>{t(error ? "house.gift.retry" : "house.ui.openParcel")}</span>
 				</button>
 			</>
 		);
 	}
 
-	if (isComplete || !isLocked) return <p className="house-hint">{t("unlock.complete.title")}</p>;
+	if (isComplete || !isLocked) return <p className="house-hint">{t("house.gift.complete")}</p>;
 
 	return (
 		<div className="house-wait">
 			<p>
-				{t("unlock.countdownLabel")} <span aria-hidden="true">{formatTime(remainingTime)}</span>
+				{t("house.gift.countdown")} <span aria-hidden="true">{formatTime(remainingTime)}</span>
 				<span className="visually-hidden">
-					{t("unlock.countdownSr", { count: Math.ceil(remainingTime / 60_000) })}
+					{t("house.gift.countdownSr", { count: Math.ceil(remainingTime / 60_000) })}
 				</span>
 			</p>
 			{status === "default" && (
-				<button type="button" onClick={() => void request()} title={t("header.notifications.turnOn")}>
+				<button type="button" onClick={() => void request()} title={t("house.gift.notify")}>
 					<IoNotificationsOutline aria-hidden="true" />
-					<span className="visually-hidden">{t("header.notifications.turnOn")}</span>
+					<span className="visually-hidden">{t("house.gift.notify")}</span>
 				</button>
 			)}
 		</div>

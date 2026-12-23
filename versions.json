@@ -6,6 +6,7 @@
 		"date": null,
 		"commit": null,
 		"changes": [
+			"La casa en 3D sustituye por completo a la web anterior: colección, desbloqueo, filtros y modo claro",
 			"Primera habitación en 3D: el cuarto a medianoche, con luces, objetos y físicas",
 			"Segunda habitación: la cocina de madrugada, con nevera, tostadora, microondas y tetera",
 			"Tercera habitación: el baño, con una bañera que se llena y un espejo que se empaña",
@@ -23,6 +24,7 @@
 			"La calle, las ventanas y el tejado siguen la hora del día y, si das permiso, el tiempo real de tu zona",
 			"Animación de entrada: un camión pilla un bache y deja un paquete mientras se carga la web",
 			"98 logros secretos repartidos por la casa",
+			"Opciones dentro de la casa: idioma, animaciones, copia de la colección y créditos",
 			"Las luces se encienden según crece la colección",
 			"Las figuras son soportes de acrílico que se colocan, se intercambian y se lanzan"
 		]

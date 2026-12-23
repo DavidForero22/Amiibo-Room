@@ -3,7 +3,7 @@
  * served from the same origin (e.g. other projects on localhost:5173), so each
  * key carries the app name plus a random id that belongs to this project only.
  *
- * index.html reads the theme, motion and introSeen keys before the bundle loads
+ * index.html reads the motion and introSeen keys before the bundle loads
  * and repeats them as literals: change both together.
  */
 const NAMESPACE = "amiibo-room:7b8ce5f9";
@@ -14,7 +14,6 @@ export const STORAGE_KEYS = {
 	lastUnlockTime: `${NAMESPACE}:last-unlock-time`,
 	pendingGift: `${NAMESPACE}:pending-gift`,
 	notificationSent: `${NAMESPACE}:notification-sent`,
-	theme: `${NAMESPACE}:theme`,
 	motion: `${NAMESPACE}:motion`,
 	language: `${NAMESPACE}:language`,
 	housePlacements: `${NAMESPACE}:house-placements`,

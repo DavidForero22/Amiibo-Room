@@ -98,52 +98,6 @@ export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
 };
 
 /**
- * Preloads an image into the browser cache so the modal renders without flicker.
- * Always resolves, even if the image fails to load.
- */
-export const preloadImage = (src: string) => {
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.src = src;
-        img.onload = resolve;
-        img.onerror = resolve;
-    });
-};
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/;
-
-/**
- * Formats a stored `unlockedAt` value for display in the given locale.
- * Collections saved before the ISO migration hold pre-formatted strings, which are returned unchanged.
- */
-export const formatUnlockedAt = (value: string, locale?: string): string => {
-    if (!ISO_DATE.test(value)) return value;
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
-};
-
-const RELEASE_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Formats an API release date ("YYYY-MM-DD") for display in the given locale.
- * @returns null when the region has no release, so the UI can render its own "not released" label.
- */
-export const formatReleaseDate = (
-    value: string | null | undefined,
-    locale?: string
-): string | null => {
-    if (!value || !RELEASE_DATE.test(value)) return null;
-    const date = new Date(`${value}T00:00:00Z`);
-    // Rejects impossible dates like 2015-02-30, which Date would roll over into March.
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
-        return null;
-    }
-    // UTC on both ends keeps date-only values from shifting a day in western timezones.
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(date);
-};
-
-/**
  * Formats a duration in milliseconds as "HH:MM:SS".
  */
 export const formatTime = (ms: number) => {
@@ -163,7 +117,7 @@ export const formatTime = (ms: number) => {
 export const triggerBrowserNotification = () => {
     if ("Notification" in window && Notification.permission === "granted") {
         new Notification(i18n.t("common.appName"), {
-            body: i18n.t("notification.body"),
+            body: i18n.t("house.gift.notification"),
             lang: i18n.resolvedLanguage,
         });
     }

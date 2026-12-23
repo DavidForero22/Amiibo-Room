@@ -20,7 +20,7 @@ interface Props {
 	onAchievement: () => void;
 }
 
-/** Limits for a room at rest, from docs/propuesta-casa.md. */
+/** Limits for a room at rest, from docs/casa.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */

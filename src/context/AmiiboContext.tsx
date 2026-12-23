@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
-import { amiiboId, isAmiiboList } from "../logic/utils";
+import { isAmiiboList } from "../logic/utils";
 import { STORAGE_KEYS } from "../storageKeys";
 
 /**
@@ -37,20 +37,13 @@ export type ImportResult =
 interface AmiiboContextType {
 	userAmiibos: Amiibo[];
 	unlockAmiibo: (amiibo: Amiibo) => void;
-	toggleFavorite: (amiibo: Amiibo) => void;
-	clearStorage: () => void;
 
 	// Data Management Methods (Import/Export)
 	exportCollection: () => boolean;
 	/** Reads and validates an export without touching the saved collection. */
 	parseImportFile: (file: File) => Promise<ImportResult>;
-	/** Replaces the saved collection (callers confirm first when it is not empty). */
+	/** Replaces the saved collection, or deletes it with an empty list (callers confirm first). */
 	replaceCollection: (list: Amiibo[]) => void;
-
-	// Confetti State
-	isConfettiActive: boolean;
-	triggerConfetti: () => void;
-	stopConfetti: () => void;
 }
 
 const AmiiboContext = createContext<AmiiboContextType | undefined>(undefined);
@@ -63,7 +56,6 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	children,
 }) => {
 	const [userAmiibos, setUserAmiibos] = useState<Amiibo[]>([]);
-	const [isConfettiActive, setIsConfettiActive] = useState(false);
 
 	// Load from Local Storage on mount, and again when another tab changes it:
 	// saving from an outdated list would erase what that tab added
@@ -88,33 +80,11 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 
 	/**
 	 * Adds a new Amiibo to the collection.
-	 * The very first figure starts as a favorite so the shelves aren't empty.
+	 * The very first figure is the favorite one.
 	 */
 	const unlockAmiibo = (amiibo: Amiibo) => {
 		const newList = [...userAmiibos, { ...amiibo, isFavorite: userAmiibos.length === 0 }];
 		saveToStorage(newList);
-	};
-
-	/**
-	 * Toggles the favorite status of a specific Amiibo.
-	 */
-	const toggleFavorite = (target: Amiibo) => {
-		const targetId = amiiboId(target);
-		const updatedList = userAmiibos.map((amiibo) => {
-			if (amiiboId(amiibo) === targetId) {
-				return { ...amiibo, isFavorite: !amiibo.isFavorite };
-			}
-			return amiibo;
-		});
-		saveToStorage(updatedList);
-	};
-
-	/**
-	 * Wipes all data from memory and storage.
-	 */
-	const clearStorage = () => {
-		localStorage.removeItem(STORAGE_KEYS.collection);
-		setUserAmiibos([]);
 	};
 
 	/**
@@ -176,22 +146,14 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 
 	const replaceCollection = (list: Amiibo[]) => saveToStorage(list);
 
-	const triggerConfetti = () => setIsConfettiActive(true);
-	const stopConfetti = () => setIsConfettiActive(false);
-
 	return (
 		<AmiiboContext.Provider
 			value={{
 				userAmiibos,
 				unlockAmiibo,
-				toggleFavorite,
-				clearStorage,
 				exportCollection,
 				parseImportFile,
 				replaceCollection,
-				isConfettiActive,
-				triggerConfetti,
-				stopConfetti,
 			}}
 		>
 			{children}

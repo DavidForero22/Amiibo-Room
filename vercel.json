@@ -1,3 +1,6 @@
 {
-  "cleanUrls": true
+  "redirects": [
+    { "source": "/house", "destination": "/", "permanent": true },
+    { "source": "/unlock", "destination": "/", "permanent": true }
+  ]
 }
