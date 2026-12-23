@@ -10,6 +10,7 @@ import type { GestureRequest } from "../engine/input/Gesture";
 import type { Tappable } from "../engine/LiveRoom";
 import type { Passage, Side } from "../engine/passage";
 import { lowerQuality, type QualityLevel } from "../engine/quality";
+import type { Screen } from "../engine/screen";
 import type { Sky } from "../engine/sky";
 import type { TextKey, TextParams } from "../engine/text";
 import { DOORSTEP } from "../plan";
@@ -85,6 +86,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	const [tagged, setTagged] = useState<Figure | null>(null);
 	const [gesture, setGesture] = useState<GestureRequest | null>(null);
 	const [game, setGame] = useState<GameControls | null>(null);
+	const [screen, setScreen] = useState<Screen | null>(null);
 	const [revealed, setRevealed] = useState<Figure | null>(null);
 	const [handled, setHandled] = useState(false);
 	const [isDark, setIsDark] = useState(false);
@@ -210,6 +212,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			// A gift that was being opened will not end
 			setGesture(null);
 			setGame(null);
+			setScreen(null);
 			setIsPresenting(false);
 			setStatus("loading");
 			setAttempt((n) => n + 1);
@@ -255,6 +258,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 						onGestureProgress: (progress) =>
 							gestureButton.current?.style.setProperty("--progress", String(progress)),
 						onGame: setGame,
+						onScreen: setScreen,
 						onReveal: setRevealed,
 						onHandled: () => setHandled(true),
 						onAchieve: (id, step) => latest.current.onAchieve(id, step),
@@ -349,7 +353,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 
 	return {
 		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, isDark,
-		objects, shown, message, notice, tagged, gesture, game, revealed, handled,
+		objects, shown, message, notice, tagged, gesture, game, screen, revealed, handled,
 	};
 };
 

@@ -196,6 +196,13 @@ export class Sound {
 		this.hiss({ frequency: 2200, to: 4200, focus: 0.7, volume: 0.2, duration: 0.08 });
 	}
 
+	/** A sheet of paper turning over: it rises, and falls with a slap. */
+	rustle(isForward: boolean, seconds: number) {
+		const [low, high] = isForward ? [1500, 3800] : [3200, 1700];
+		this.hiss({ frequency: low, to: high, focus: 0.7, volume: 0.1, duration: seconds * 0.6, attack: seconds * 0.15 });
+		this.hiss({ frequency: high, focus: 0.7, volume: 0.13, duration: seconds * 0.3, attack: seconds * 0.12, delay: seconds * 0.6 });
+	}
+
 	boom() {
 		this.tone({ frequency: 120, to: 32, volume: 0.7, duration: 0.9 });
 		this.hiss({ frequency: 700, to: 90, focus: 0.4, volume: 0.35, duration: 0.6, filter: "lowpass" });

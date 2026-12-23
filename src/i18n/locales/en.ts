@@ -1,4 +1,6 @@
 import achievements from "./achievements.en";
+import notes from "./notes.en";
+import sights from "./sights.en";
 
 /**
  * English catalog: the source of truth for keys. `es` must match its shape.
@@ -408,7 +410,6 @@ const en = {
 			to: "to the roof",
 			short: "Roof",
 			door: "Roof door",
-			nextSight: "Look at something else",
 			objects: {
 				telescope: "Telescope",
 				fireworks: "Fireworks",
@@ -502,6 +503,27 @@ const en = {
 			missing_other: "{{count}} still to discover",
 			rarity: { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum" },
 			list: achievements,
+		},
+		telescope: {
+			notebook: "Notebook",
+			close: "Close",
+			openSky: "Open sky",
+			something: "There is something here…",
+			holdStill: "Hold still",
+			closer: "Get closer",
+			zoomIn: "Zoom in",
+			zoomOut: "Zoom out",
+			myStars: "My stars",
+			undiscovered: "Not discovered yet",
+			previous: "Previous",
+			index: "Index",
+			next: "Next",
+			seeInSky: "See in the sky",
+			page: "Sheet {{page}} of {{pages}}",
+			writtenOn: "Written on {{date}}",
+			canvas: "Sky through the telescope. The arrows move it, plus and minus zoom, and Escape leaves. Keep something in the middle to discover it.",
+			sights,
+			notes,
 		},
 		drawer: {
 			title: "Drawer",

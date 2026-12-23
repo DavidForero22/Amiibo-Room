@@ -1,4 +1,6 @@
 import achievements from "./achievements.es";
+import notes from "./notes.es";
+import sights from "./sights.es";
 import type { Catalog } from "./en";
 
 /** Spanish catalog. Informal "tú", as the app speaks to a single collector. */
@@ -406,7 +408,6 @@ const es: Catalog = {
 			to: "al tejado",
 			short: "Tejado",
 			door: "Puerta del tejado",
-			nextSight: "Mirar otra cosa",
 			objects: {
 				telescope: "Telescopio",
 				fireworks: "Fuegos artificiales",
@@ -500,6 +501,27 @@ const es: Catalog = {
 			missing_other: "Quedan {{count}} por descubrir",
 			rarity: { bronze: "Bronce", silver: "Plata", gold: "Oro", platinum: "Platino" },
 			list: achievements,
+		},
+		telescope: {
+			notebook: "Cuaderno",
+			close: "Cerrar",
+			openSky: "Cielo abierto",
+			something: "Hay algo aquí…",
+			holdStill: "No te muevas",
+			closer: "Acércate más",
+			zoomIn: "Acercar",
+			zoomOut: "Alejar",
+			myStars: "Mis estrellas",
+			undiscovered: "Sin descubrir",
+			previous: "Anterior",
+			index: "Índice",
+			next: "Siguiente",
+			seeInSky: "Ver en el cielo",
+			page: "Hoja {{page}} de {{pages}}",
+			writtenOn: "Apuntado el {{date}}",
+			canvas: "Cielo por el telescopio. Las flechas lo mueven, más y menos acercan y alejan, y Escape sale. Deja algo en el centro para descubrirlo.",
+			sights,
+			notes,
 		},
 		drawer: {
 			title: "Cajón",

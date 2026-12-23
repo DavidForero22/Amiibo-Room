@@ -1,0 +1,167 @@
+/** What is written in the notebook, for house.telescope.notes. `label` is the red word next to the drawing, if there is any. */
+const notes = {
+	orion: {
+		label: "Rigel",
+		when: "Invierno",
+		fact: "Las tres del centro son su cinturón. La naranja es Betelgeuse.",
+		more: "Bajo el cinturón hay una nebulosa donde nacen estrellas.",
+	},
+	bigDipper: {
+		label: "Alioth",
+		when: "Primavera",
+		fact: "Las dos del borde del carro apuntan a la estrella Polar.",
+		more: "El carro es solo un trozo. La osa entera es mucho más grande.",
+	},
+	littleDipper: {
+		label: "Polar",
+		when: "Todo el año",
+		fact: "La Polar casi no se mueve en toda la noche. Las demás giran a su alrededor.",
+		more: "La Polar marca el norte. Sirve si te pierdes.",
+	},
+	cassiopeia: {
+		label: "Schedar",
+		when: "Otoño",
+		fact: "Parece una W. O una M, si la pillas boca abajo.",
+		more: "Está al otro lado de la Polar que el Carro.",
+	},
+	cygnus: {
+		label: "Deneb",
+		when: "Verano",
+		fact: "Vuela a lo largo de la Vía Láctea. Deneb es su cola.",
+		more: "Con Vega y Altair forma el Triángulo de Verano.",
+	},
+	lyra: {
+		label: "Vega",
+		when: "Verano",
+		fact: "Vega fue la primera estrella fotografiada, después del Sol. Fue en 1850.",
+		more: "Dentro de unos 12.000 años, Vega será la estrella polar.",
+	},
+	aquila: {
+		label: "Altair",
+		when: "Verano",
+		fact: "Altair gira tan deprisa que está achatada.",
+		more: "Su luz tarda 17 años en llegar.",
+	},
+	scorpius: {
+		label: "Antares",
+		when: "Verano",
+		fact: "Antares quiere decir «rival de Marte», por lo roja que es.",
+		more: "No se ve a la vez que Orión: uno sale cuando el otro se va.",
+	},
+	leo: {
+		label: "Régulo",
+		when: "Primavera",
+		fact: "La melena parece un signo de interrogación del revés.",
+		more: "En noviembre salen de aquí las Leónidas, una lluvia de estrellas.",
+	},
+	gemini: {
+		label: "Pólux",
+		when: "Invierno",
+		fact: "Cástor parece una sola estrella, pero son seis.",
+		more: "En diciembre salen de aquí las Gemínidas. ¡Hay que verlas!",
+	},
+	taurus: {
+		label: "Aldebarán",
+		when: "Invierno",
+		fact: "Aldebarán es el ojo del toro.",
+		more: "Al lado están las Pléyades. A simple vista cuento seis.",
+	},
+	canisMajor: {
+		label: "Sirio",
+		when: "Invierno",
+		fact: "Sirio es la estrella más brillante de la noche. Su luz tarda 8,6 años en llegar.",
+		more: "Es el perro de Orión. Va siempre detrás.",
+	},
+	southernCross: {
+		label: "Ácrux",
+		when: "Mejor desde el hemisferio sur",
+		fact: "El palo largo apunta hacia el polo sur del cielo.",
+		more: "Sale en la bandera de Australia.",
+	},
+	pegasus: {
+		label: "Enif",
+		when: "Otoño",
+		fact: "Su cuerpo es un gran cuadrado, pero una de las esquinas es de Andrómeda.",
+		more: "Desde la esquina de Andrómeda se llega a otra galaxia.",
+	},
+	bootes: {
+		label: "Arturo",
+		when: "Primavera",
+		fact: "Sigue la curva del mango del Carro y llegas a Arturo.",
+		more: "Arturo se ve naranja.",
+	},
+	virgo: {
+		label: "Espiga",
+		when: "Primavera",
+		fact: "Es la segunda constelación más grande de todo el cielo.",
+		more: "Por aquí hay un cúmulo con más de mil galaxias.",
+	},
+	sagittarius: {
+		label: "Kaus Australis",
+		when: "Verano",
+		fact: "Es una tetera. Por el pico sale el centro de la galaxia.",
+		more: "Es donde la Vía Láctea brilla más.",
+	},
+	centaurus: {
+		label: "Alfa Centauri",
+		when: "Mejor desde el hemisferio sur",
+		fact: "Aquí vive Próxima, la estrella más cercana después del Sol.",
+		more: "Alfa Centauri no es una estrella: son tres.",
+	},
+	gamepad: {
+		label: "",
+		when: "Cuando quiere",
+		fact: "No sale en ningún atlas. ¿Quién la habrá puesto ahí?",
+		more: "Las dos estrellas de dentro parecen los botones.",
+	},
+	moon: {
+		label: "",
+		when: "Vuelta a la Tierra: 27 días",
+		fact: "Siempre nos enseña la misma cara.",
+		more: "Se aleja de nosotros casi 4 cm al año.",
+	},
+	mercury: {
+		label: "",
+		when: "Su año: 88 días",
+		fact: "430 grados de día y 180 bajo cero de noche.",
+		more: "Es solo un poco más grande que la Luna.",
+	},
+	venus: {
+		label: "",
+		when: "Su año: 225 días",
+		fact: "Su día dura más que su año.",
+		more: "Es el más caliente: unos 465 grados.",
+	},
+	mars: {
+		label: "",
+		when: "Su año: 687 días",
+		fact: "Tiene el volcán más alto que se conoce en un planeta, el monte Olimpo.",
+		more: "Allí las puestas de sol son azules.",
+	},
+	jupiter: {
+		label: "¡la mancha!",
+		when: "Su año: casi 12 de los nuestros",
+		fact: "En la mancha roja cabe la Tierra entera.",
+		more: "Su día dura menos de 10 horas.",
+	},
+	saturn: {
+		label: "",
+		when: "Su año: 29 de los nuestros",
+		fact: "Pesa tan poco para su tamaño que flotaría en el agua.",
+		more: "Los anillos son trozos de hielo y de roca.",
+	},
+	uranus: {
+		label: "",
+		when: "Su año: 84 de los nuestros",
+		fact: "Gira tumbado: cada polo pasa 42 años con sol y 42 a oscuras.",
+		more: "También tiene anillos, pero casi no se ven.",
+	},
+	neptune: {
+		label: "",
+		when: "Su año: 165 de los nuestros",
+		fact: "Lo encontraron haciendo cuentas, antes de verlo. En 1846.",
+		more: "Tiene los vientos más rápidos de todos los planetas.",
+	},
+};
+
+export default notes;

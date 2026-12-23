@@ -15,6 +15,7 @@ import { randomBetween, vec } from "./math";
 import type { Side } from "./passage";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
+import type { Screen, ScreenId } from "./screen";
 import type { Sky } from "./sky";
 import type { Achieve } from "../achievements/catalogue";
 import { Sound } from "./sound";
@@ -79,6 +80,8 @@ export interface EngineEvents {
 	onGestureProgress: (progress: number) => void;
 	/** A game starts, or null when it ends. */
 	onGame: (game: GameControls | null) => void;
+	/** A screen of the page has to cover the room, or null when it is over. */
+	onScreen: (screen: Screen | null) => void;
 	onReveal: (figure: Figure) => void;
 	/** The person has moved a figure. */
 	onHandled: () => void;
@@ -127,9 +130,11 @@ export class HouseEngine {
 	private pointer?: PointerInput;
 	private gesture: Gesture | null = null;
 	private game: GameControls | null = null;
+	/** A screen covers the room, which stops meanwhile. */
+	private isCovered = false;
 	private highlighted: Item | null = null;
 	private tagged: { item: Item; left: number } | null = null;
-	/** The scene is running by itself: a gift, a game, or going through a door. */
+	/** The scene is running by itself: a gift, a game, a screen, or going through a door. */
 	private staging = false;
 	private filling: Promise<void> = Promise.resolve();
 	/** Until it ends, the room does not take in changes of the collection. */
@@ -451,6 +456,7 @@ export class HouseEngine {
 			text: this.options.text,
 			askGesture: (request) => this.askGesture(request),
 			playGame: (controls, play) => this.playGame(controls, play),
+			openScreen: (id, approach) => this.openScreen(id, approach),
 			addFigure: (figure, position, facing) => this.addFigure(figure, position, facing),
 			discard: (item) => this.removeFigure(item),
 			reveal: (figure) => this.events.onReveal(figure),
@@ -498,6 +504,7 @@ export class HouseEngine {
 		this.inputs.forEach((input) => input.dispose());
 		this.inputs = [];
 		this.game = null;
+		this.isCovered = false;
 		this.highlighted = null;
 		this.tagged = null;
 		this.room?.dispose();
@@ -515,7 +522,7 @@ export class HouseEngine {
 		this.lastTime = now;
 		this.sinceDrawn += interval;
 		const { room } = this;
-		if (!room) return;
+		if (!room || this.isCovered) return;
 
 		if (this.speed.isStruggling(interval) && this.quality !== "low") this.setQuality(lowerQuality(this.quality));
 
@@ -576,6 +583,25 @@ export class HouseEngine {
 		this.events.onGame(null);
 		await this.camera.endStage(0.9);
 		this.staging = false;
+	}
+
+	private async openScreen(id: ScreenId, approach: () => Promise<void>) {
+		if (this.staging) return;
+		this.hand?.cancel();
+		this.showTag(null);
+		this.staging = true;
+		this.camera.beginStage();
+		await approach();
+		await new Promise<void>((close) => {
+			this.isCovered = true;
+			this.events.onScreen({ id, sound: this.sound, close });
+		});
+		this.isCovered = false;
+		this.events.onScreen(null);
+		await this.camera.endStage(0.9);
+		this.staging = false;
+		// What had it is gone with the screen
+		this.focus();
 	}
 
 	private askGesture(request: GestureRequest) {

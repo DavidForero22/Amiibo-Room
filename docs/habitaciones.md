@@ -262,7 +262,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Telescopio | Se mira por él: la luna, Saturno y una constelación, también de día o con nubes |
+| Telescopio | Se mira por él y se recorre el cielo libremente, también de día o con nubes. Hay 19 constelaciones, siete planetas y la luna por descubrir: se dejan en el centro de la lente un momento, y a los planetas hay que acercarse. Lo encontrado queda en un bloc de anillas, con una hoja de apuntes a mano por hallazgo y su fecha; lo que falta es una hoja con una interrogación. Las hojas se pasan tirando de ellas, con los botones o con las flechas |
 | Fuegos artificiales | Lanza cohetes. También saltan solos al subir con la colección completa |
 | Antena | Tiembla y capta una emisora lejana |
 | Chimenea | Tose humo |

@@ -2,7 +2,7 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md) y los iconos, en [mockups/logros.html](mockups/logros.html).
 
-**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
+**99 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
 
 ## Cómo funciona
 
@@ -196,8 +196,9 @@ El cuarto es secreto: la pista debe ser «???» hasta que se entre por primera v
 | Logro | Cómo se consigue | Rareza |
 |---|---|---|
 | En la cima | Llega al tejado. | Oro |
-| Astrónomo | Mira los tres astros por el telescopio. | Plata |
+| Astrónomo | Descubre tres astros con el telescopio, entre la luna y los planetas. | Plata |
 | Constelación perdida | Encuentra la constelación con forma de mando. | Plata |
+| El cielo entero | Descubre todo lo que se ve por el telescopio. | Oro |
 | Gran final | Lanza fuegos artificiales diez veces. | Plata |
 | Señal lejana | Capta la emisora de la antena con la guirnalda encendida. | Bronce |
 | Fiesta en la azotea | Reúne diez figuras en el tejado y enciende la guirnalda. | Oro |

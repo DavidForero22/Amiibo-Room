@@ -1,0 +1,117 @@
+/* Looking through the telescope of the roof: a screen of its own over the house. */
+
+.telescope {
+    --telescope-ink: #ffd9a0;
+    --telescope-panel: rgb(11 15 34 / 0.9);
+
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    background: #07070d;
+    color: var(--telescope-ink);
+    user-select: none;
+    animation: telescope 600ms var(--ease-out);
+}
+
+/* The eye gets to the lens */
+@keyframes telescope {
+    from {
+        clip-path: circle(0);
+    }
+
+    to {
+        clip-path: circle(75%);
+    }
+}
+
+.telescope > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+}
+
+.telescope > canvas:active {
+    cursor: grabbing;
+}
+
+/* Over the canvas, or it would be hidden */
+.telescope:has(> canvas:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 4px solid var(--house-focus);
+    pointer-events: none;
+}
+
+.telescope button {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 1.5px solid;
+    border-radius: 10px;
+    background: var(--telescope-panel);
+    color: inherit;
+}
+
+.telescope-here,
+.telescope-open,
+.telescope-leave,
+.telescope-zoom {
+    position: absolute;
+}
+
+.telescope-here {
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    max-width: calc(100% - 190px);
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--telescope-panel);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.telescope-here small {
+    display: block;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.telescope-here small[hidden] {
+    display: none;
+}
+
+.telescope-open {
+    top: max(14px, env(safe-area-inset-top));
+    right: 14px;
+}
+
+.telescope-leave {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 14px;
+}
+
+.telescope-zoom {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: grid;
+    gap: 8px;
+}
+
+.telescope-zoom button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 1.25rem;
+}
+
+/* Below the name of what is being looked at */
+@media (max-width: 700px) {
+    .telescope ~ .house-won {
+        top: calc(max(14px, env(safe-area-inset-top)) + 76px);
+    }
+}

@@ -12,8 +12,6 @@ export interface Weather {
 	mood: Mood;
 	/** Lightning, from 0 to 1. */
 	flash: number;
-	/** Another sky to show in place of the real one, for as long as it is here. */
-	instead?: Sky;
 }
 
 /**
@@ -31,9 +29,8 @@ export const weather = defineObject<{ isIndoors?: boolean }, Weather>((room, _at
 	return {
 		api,
 		onFrame: (dt) => {
-			const sky = api.instead ?? room.sky;
-			if (shown !== sky) {
-				shown = sky;
+			if (shown !== room.sky) {
+				shown = room.sky;
 				goal = moodOf(shown);
 			}
 			blendMood(mood, goal, BLEND_SPEED, dt);

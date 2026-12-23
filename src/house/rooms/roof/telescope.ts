@@ -1,17 +1,11 @@
 import { defineObject } from "../../engine/defineObject";
 import { vec } from "../../engine/math";
-import type { Sky } from "../../engine/sky";
 import { groupAt } from "../../objects/leaves";
-import { weather } from "../../objects/weather/weather";
-import { buildSights } from "./sights";
+import { buildMoon } from "./moon";
 
-/** What it shows, whatever the weather: it sees through clouds and daylight. */
-const CLEAR_NIGHT: Sky = { sunHeight: -30, sunSide: 0, weather: "clear", strength: 0 };
-
-/** Telescope on a tripod. Tap it to look through it, and go from one thing in the sky to the next. */
+/** Telescope on a tripod. Tap it to look through it, at a sky of its own that sees through clouds and daylight: src/house/telescope. */
 export const telescope = defineObject<{ tube: number; brass: number; legs: number }>((room, { x, y, z }, { tube, brass, legs }) => {
 	const { materials, sound, camera } = room;
-	const outside = room.get(weather);
 	const timber = materials.matte(legs, { roughness: 0.55 });
 	const metal = materials.matte(brass, { roughness: 0.55 });
 	const top = y + 1.75;
@@ -37,52 +31,18 @@ export const telescope = defineObject<{ tube: number; brass: number; legs: numbe
 		room.decor(materials.cylinder(0.075, 0.095, 0.16, 16), metal, [0, 0, 0.9], lying),
 	];
 
-	const sights = buildSights(room);
-	const CONSTELLATION = sights.length - 1;
-	const eye = vec(x, top + 0.6, z + 1.6);
-	const aim = (index: number) => {
-		mount.lookAt(mount.position.clone().multiplyScalar(2).sub(sights[index].at));
-	};
-	aim(0);
+	// Its front is -Z
+	mount.lookAt(mount.position.clone().multiplyScalar(2).sub(buildMoon(room)));
+	mount.updateMatrixWorld();
+	const eyepiece = mount.localToWorld(vec(0, 0, 0.98));
+	const eye = mount.localToWorld(vec(0, 0.12, 1.9));
 
-	let index = 0;
-	let isMoving = false;
-	let leave = () => {};
-	const look = async (at: number) => {
-		isMoving = true;
-		index = at;
-		aim(index);
-		sound.whoosh(10);
-		const { at: goal, distance } = sights[index];
-		const from = eye.clone().sub(goal).setLength(distance).add(goal);
-		await camera.moveTo(from, goal, 1.5);
-		sound.note([523, 659, 784][index % 3], 0.12);
-		room.achieve("astronomer", String(index));
-		if (index === CONSTELLATION) room.achieve("lostConstellation");
-		isMoving = false;
-	};
 	return {
 		label: "house.roof.objects.telescope",
 		touch: pieces,
 		onTap: () => {
-			const watch = async () => {
-				const isOver = new Promise<void>((resolve) => (leave = resolve));
-				await camera.moveTo(eye, vec(x, top + 0.3, z), 0.7);
-				outside.instead = CLEAR_NIGHT;
-				await look(0);
-				await isOver;
-				outside.instead = undefined;
-				aim(0);
-			};
-			void room.playGame({
-				label: "house.roof.nextSight",
-				press: () => {
-					if (!isMoving) void look((index + 1) % sights.length);
-				},
-				leave: () => {
-					if (!isMoving) leave();
-				},
-			}, watch);
+			sound.whoosh(10);
+			void room.openScreen("telescope", () => camera.moveTo(eye, eyepiece, 0.9));
 		},
 	};
 });

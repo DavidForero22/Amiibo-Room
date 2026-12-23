@@ -19,6 +19,7 @@ import GestureButton from "../house/ui/GestureButton";
 import GiftAction from "../house/ui/GiftAction";
 import Minimap from "../house/ui/Minimap";
 import RoomTools from "../house/ui/RoomTools";
+import Telescope from "../house/ui/Telescope";
 import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
 import { useCatalog } from "../house/ui/useCatalog";
@@ -39,6 +40,8 @@ import { applyHead } from "../seo/head";
 import "../styles/main.css";
 import "../styles/house.css";
 import "../styles/house-achievements.css";
+import "../styles/house-telescope.css";
+import "../styles/house-notebook.css";
 
 const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
 
@@ -70,8 +73,8 @@ const House = () => {
 		onKeep: (figure) => place(figure, DRAWER),
 		onAchieve: achieve,
 	});
-	const { engine, definition, status, gesture, game, revealed, notice, tagged, isPresenting } = house;
-	const isOnShow = isPresenting || game !== null;
+	const { engine, definition, status, gesture, game, screen, revealed, notice, tagged, isPresenting } = house;
+	const isOnShow = isPresenting || game !== null || screen !== null;
 	const panels = usePanels(status === "ready" && !isOnShow);
 	const { isMapOpen, isDrawerOpen, toggle } = panels;
 	const { carried, over, picture, carry, targetAt } = useCarrying(panels);
@@ -151,7 +154,7 @@ const House = () => {
 			data-map={isMapOpen || undefined}
 			data-drawer={hasDrawer ? (isDrawerOpen ? "open" : "closed") : undefined}
 		>
-			<div className="house-stage" ref={container} />
+			<div className="house-stage" ref={container} inert={screen !== null} />
 			<div className="house-dark" data-on={house.isDark || undefined} />
 			{/* Hidden to screen readers: the name is announced, and the G key does the same as the button */}
 			<div className="house-tag" ref={tag} data-on={tagged !== null || undefined} aria-hidden="true">
@@ -230,7 +233,7 @@ const House = () => {
 						/>
 					)}
 					<div className="house-act">
-						{game ? (
+						{screen ? null : game ? (
 							<GameButtons game={game} />
 						) : gesture ? (
 							<GestureButton engine={engine} gesture={gesture} ref={gestureButton} />
@@ -277,8 +280,9 @@ const House = () => {
 				</>
 			)}
 
+			{screen?.id === "telescope" && <Telescope screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
 			{isListOpen && <Achievements won={won} visited={visited} onClose={() => setIsListOpen(false)} />}
-			<AchievementNotice id={status === "ready" && !isCovered && !isOnShow && !isListOpen ? news[0] : undefined} onDone={dismiss} />
+			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && !isListOpen ? news[0] : undefined} onDone={dismiss} />
 
 			{/* Over the room it is the figure itself that is seen */}
 			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">

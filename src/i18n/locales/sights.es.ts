@@ -1,0 +1,32 @@
+/** What can be found through the telescope, for house.telescope.sights. */
+const sights = {
+	orion: { name: "Orión", note: "El cazador" },
+	bigDipper: { name: "Osa Mayor", note: "El carro" },
+	littleDipper: { name: "Osa Menor", note: "Guarda la estrella polar" },
+	cassiopeia: { name: "Casiopea", note: "La reina en su trono" },
+	cygnus: { name: "Cisne", note: "Vuela por la Vía Láctea" },
+	lyra: { name: "Lira", note: "La música de Orfeo" },
+	aquila: { name: "Águila", note: "Lleva el rayo" },
+	scorpius: { name: "Escorpio", note: "El que picó a Orión" },
+	leo: { name: "Leo", note: "El león de Nemea" },
+	gemini: { name: "Géminis", note: "Dos hermanos" },
+	taurus: { name: "Tauro", note: "El toro" },
+	canisMajor: { name: "Can Mayor", note: "Con la estrella más brillante" },
+	southernCross: { name: "Cruz del Sur", note: "Señala el sur" },
+	pegasus: { name: "Pegaso", note: "El caballo alado" },
+	bootes: { name: "Boyero", note: "El pastor" },
+	virgo: { name: "Virgo", note: "La de la espiga" },
+	sagittarius: { name: "Sagitario", note: "Parece una tetera" },
+	centaurus: { name: "Centauro", note: "Mitad caballo" },
+	gamepad: { name: "El Mando", note: "La constelación perdida" },
+	moon: { name: "Luna", note: "La más cercana" },
+	mercury: { name: "Mercurio", note: "El más rápido" },
+	venus: { name: "Venus", note: "El lucero del alba" },
+	mars: { name: "Marte", note: "El planeta rojo" },
+	jupiter: { name: "Júpiter", note: "Con su gran mancha roja" },
+	saturn: { name: "Saturno", note: "El de los anillos" },
+	uranus: { name: "Urano", note: "Gira tumbado" },
+	neptune: { name: "Neptuno", note: "El más lejano" },
+};
+
+export default sights;

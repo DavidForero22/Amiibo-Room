@@ -1,3 +1,4 @@
+import type { ScreenId } from "./screen";
 import { ColliderDesc, Ray, RigidBodyDesc, World, type Collider } from "@dimforge/rapier3d-compat";
 import {
 	Color,
@@ -52,6 +53,8 @@ export interface RoomServices {
 	askGesture: (request: GestureRequest) => Promise<boolean>;
 	/** Hands the camera and the only button to a game until `play` resolves. */
 	playGame: (controls: GameControls, play: () => Promise<void>) => Promise<void>;
+	/** Goes up to something with `approach` and leaves it to a screen of the page, until the person closes it. */
+	openScreen: (id: ScreenId, approach: () => Promise<void>) => Promise<void>;
 	/** Creates a figure in the room. It starts guided by whoever asked for it. */
 	addFigure: (figure: Figure, position: Vector3, facing?: number) => Promise<Item>;
 	/** Takes away a figure that in the end did not arrive. */
@@ -156,6 +159,7 @@ export class LiveRoom implements RoomServices {
 	readonly text: RoomServices["text"];
 	readonly askGesture: RoomServices["askGesture"];
 	readonly playGame: RoomServices["playGame"];
+	readonly openScreen: RoomServices["openScreen"];
 	readonly addFigure: RoomServices["addFigure"];
 	readonly discard: RoomServices["discard"];
 	readonly reveal: RoomServices["reveal"];
@@ -187,6 +191,7 @@ export class LiveRoom implements RoomServices {
 		this.text = services.text;
 		this.askGesture = services.askGesture;
 		this.playGame = services.playGame;
+		this.openScreen = services.openScreen;
 		this.addFigure = services.addFigure;
 		this.discard = services.discard;
 		this.reveal = services.reveal;

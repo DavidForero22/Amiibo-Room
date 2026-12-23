@@ -1,0 +1,32 @@
+/** What can be found through the telescope, for house.telescope.sights. */
+const sights = {
+	orion: { name: "Orion", note: "The hunter" },
+	bigDipper: { name: "Big Dipper", note: "Part of the Great Bear" },
+	littleDipper: { name: "Little Dipper", note: "Keeps the North Star" },
+	cassiopeia: { name: "Cassiopeia", note: "The queen on her throne" },
+	cygnus: { name: "Swan", note: "Flies along the Milky Way" },
+	lyra: { name: "Lyre", note: "The music of Orpheus" },
+	aquila: { name: "Eagle", note: "Carries the thunderbolt" },
+	scorpius: { name: "Scorpion", note: "The one that stung Orion" },
+	leo: { name: "Leo", note: "The Nemean lion" },
+	gemini: { name: "Gemini", note: "Two brothers" },
+	taurus: { name: "Taurus", note: "The bull" },
+	canisMajor: { name: "Great Dog", note: "Has the brightest star" },
+	southernCross: { name: "Southern Cross", note: "Points to the south" },
+	pegasus: { name: "Pegasus", note: "The winged horse" },
+	bootes: { name: "Herdsman", note: "He watches over the bears" },
+	virgo: { name: "Virgo", note: "She holds an ear of wheat" },
+	sagittarius: { name: "Sagittarius", note: "It looks like a teapot" },
+	centaurus: { name: "Centaur", note: "Half horse" },
+	gamepad: { name: "The Gamepad", note: "The lost constellation" },
+	moon: { name: "Moon", note: "The closest one" },
+	mercury: { name: "Mercury", note: "The fastest one" },
+	venus: { name: "Venus", note: "The morning star" },
+	mars: { name: "Mars", note: "The red planet" },
+	jupiter: { name: "Jupiter", note: "With its great red spot" },
+	saturn: { name: "Saturn", note: "The one with the rings" },
+	uranus: { name: "Uranus", note: "It spins lying down" },
+	neptune: { name: "Neptune", note: "The farthest one" },
+};
+
+export default sights;

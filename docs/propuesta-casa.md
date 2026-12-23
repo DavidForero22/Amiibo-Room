@@ -218,11 +218,20 @@ Decidido el 22 de diciembre, tras comparar nueve formas en [figuras-3d.html](moc
 - Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
 - El motor no sabe nada del cajón: avisa de lo que se lleva y se suelta (`onCarry`, `onDrop`), y la página decide. Lo que acepta figuras lleva `data-drop` en el HTML.
 
+## El telescopio
+
+- Al tocarlo, la cámara va hasta el ocular y se abre una pantalla de la página encima del cuarto, que se para mientras tanto (`openScreen` en `LiveRoom`). El cielo es un dibujo 2D: siempre es una noche despejada.
+- Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`.
+- El bloc está en `src/house/notebook/`. `Notebook` es lo escrito y los botones, `PageTurner` pasa las hojas, `Leaf` es la hoja que se dobla en el aire, y `sketch` y `Pencil` hacen los dibujos a lápiz a partir de los mismos datos del cielo.
+- **Solo se ve el nombre de lo que está en el centro de la lente**, y solo si ya se ha descubierto.
+- **Para añadir una constelación**, una entrada en `constellations.ts` con sus estrellas y sus líneas. **Para un astro**, una en `bodies.ts`. En los dos casos, su nombre y su nota van en `src/i18n/locales/sights.es.ts` y `sights.en.ts`, y sus apuntes en `notes.es.ts` y `notes.en.ts`; si faltan, no compila. Lo demás sale solo: se descubre, se guarda y entra en el cuaderno.
+- Las constelaciones están en su sitio aproximado, menos El Mando, que es inventada. Los planetas están en sitios fijos, no en los de esa noche.
+
 ## El cielo
 
 - La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.
 - **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos.
-- **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. El telescopio enseña siempre una noche despejada, aunque sea de día o llueva (`instead` en `weather`), y de día los fuegos llevan colores menos brillantes.
+- **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. De día los fuegos llevan colores menos brillantes.
 - **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
 - **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.
 - **La ubicación nunca se pide al entrar.** En la calle hay un botón; al pulsarlo, un cuadro explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
@@ -241,6 +250,7 @@ La colección actual **no cambia de formato**, así que nadie pierde sus figuras
 | `housePlacements` | Cuarto (o `drawer`, el cajón), posición y giro de cada figura, por `amiiboId` |
 | `houseVisited` | Puertas que ya abriste, para no repetir la animación |
 | `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
+| `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
 
 - Qué cuartos están abiertos **no se guarda**: se calcula con el número de figuras. Así nunca se desincroniza al importar o vaciar la colección.

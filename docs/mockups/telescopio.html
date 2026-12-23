@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas para el telescopio</title>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Atkinson+Hyperlegible+Next:wght@400;700&family=DotGothic16&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1033;--up:#181d52;--ink:#f3f4ff;--soft:#b9bfe8;--line:#5a64b0;--show:"Anybody","Atkinson Hyperlegible Next",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding:clamp(20px,3vw,44px) max(4vw,16px)}
+h1,h2,h3{font-family:var(--show);font-weight:800;font-stretch:112%;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:19px}
+p{margin:8px 0 0;max-width:68ch}.soft{color:var(--soft)}a{color:#ffd9a0}
+button{font:700 15px/1.2 var(--text);color:inherit;background:var(--up);border:1.5px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+#tabs button[aria-pressed=true]{background:#fff;color:#0d1033;border-color:#fff}
+#stage{--a:#ffd9a0;--p:#0b0f22e6;--f:var(--text);--r:10px;position:relative;height:min(74vh,720px);min-height:480px;border-radius:14px;overflow:hidden;font-family:var(--f);color:var(--a);user-select:none;-webkit-user-select:none}
+#stage.atlas{--a:#2c2a4a;--p:#f4ead8f2;--f:"IM Fell English",Georgia,serif;--r:2px}
+#stage.linea{--a:#fff;--p:#1b2a86f2;--f:var(--show);--r:999px}
+#stage.radar{--a:#ffb046;--p:#120c0ef2;--f:"DotGothic16",monospace;--r:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage.linea canvas{cursor:crosshair}#stage.radar canvas{image-rendering:pixelated}
+#stage button{font-family:var(--f);background:var(--p);border:1.5px solid currentColor;border-radius:var(--r);color:var(--a);font-weight:400}
+#stage.linea .zoom button{font-size:32px}#stage.linea button{font-weight:700;font-stretch:110%}
+.top button{flex:none}.top{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none}.top *{pointer-events:auto}
+#here{font-size:20px;line-height:1.2;background:var(--p);padding:8px 14px;border-radius:min(var(--r),14px);max-width:60%;pointer-events:none}#here small{display:block;font-size:14px;opacity:.85;font-family:var(--text)}
+#stage.atlas #here small{font-family:var(--f);font-size:15px;font-style:italic}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:8px}.zoom button{font-size:22px;padding:0}
+#book{position:absolute;inset:0 0 0 auto;width:min(380px,100%);background:var(--p);border-left:1.5px solid;padding:16px;overflow:auto;user-select:text}
+#book header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}#book header b{font-size:22px}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#stage #list button{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:14px;border-radius:min(var(--r),10px);overflow-wrap:anywhere}#list button[disabled]{opacity:.55;cursor:default}#list svg{width:60px;height:52px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+#say{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 44px;margin-top:22px}
+.next{background:#1b2a86}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:22px}.four svg{width:100%;max-width:170px;height:96px;display:block;margin-bottom:10px}
+ul{padding-left:20px;max-width:76ch}li{margin:6px 0}
+@media(max-width:760px){#tabs{display:flex;overflow-x:auto;padding:4px}#tabs button{flex:none}#say{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}#stage{height:min(78vh,680px)}#here{font-size:17px}}
+</style></head>
+<body>
+<div class="in">
+<h1>Cuatro cielos para el telescopio</h1>
+<p>Arrastra para moverte y acércate con la rueda, los dedos o los botones. Todos comparten el mismo cielo: lo que descubras en uno sigue en los demás.</p>
+<div id="tabs"></div>
+<div id="stage"><canvas id="sky" tabindex="0" aria-label="Cielo. Muévete con las flechas y acércate con más y menos."></canvas>
+<div class="top"><div id="here" role="status"></div><button id="open">Cuaderno</button></div>
+<div class="zoom"><button id="in" aria-label="Acercar">+</button><button id="out" aria-label="Alejar">−</button></div>
+<aside id="book" hidden><header><b>Cuaderno</b><button id="close">Cerrar</button></header><div id="list"></div></aside></div>
+<div class="row"><button id="all">Descubrirlo todo</button><button id="none">Empezar de cero</button><button id="secret">Ir al secreto de ejemplo</button></div>
+<div id="say"><div><h2 id="t"></h2><p id="d"></p></div><div><h3>Cómo se descubre</h3><p id="h"></p></div></div>
+<div class="row"><button id="copy">Copiar esta elección</button><span id="done" role="status" class="soft"></span></div>
+</div>
+<div class="next"><div class="in">
+<h2>Sitios donde esconder tus secretos</h2>
+<div class="four" id="four"></div>
+<h3 style="margin-top:34px">Qué es real y qué no</h3>
+<ul>
+<li>Las estrellas de las constelaciones están en su posición aproximada. Las del fondo son relleno.</li>
+<li>Los planetas están en sitios de ejemplo. En el juego podrían estar donde están esa noche.</li>
+<li>El Mando es la constelación perdida que ya tiene tu telescopio.</li>
+</ul>
+<h3 style="margin-top:28px">De dónde salen las ideas</h3>
+<ul>
+<li><a href="https://www.stellarium.org">Stellarium</a>: arrastrar el cielo y acercarse con la rueda.</li>
+<li><a href="https://yetilongago.itch.io/stargazers">Stargazers</a>: unir estrellas y consultar un cuaderno para saber qué buscar.</li>
+<li><a href="https://apps.apple.com/app/id6827958778">Stargazer's Hill</a>: la figura se dibuja mientras mantienes la constelación centrada.</li>
+<li><a href="https://www.lindahall.org/experience/digital-exhibitions/out-of-this-world/36-bode-s-uranographia-and-its-aftermath-1801-1851">Atlas de Bode, 1801</a>: el cielo como lámina grabada.</li>
+<li><a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>: datos abiertos de estrellas (licencia BSD) que servirían para la versión final.</li>
+</ul></div></div>
+<script>{
+const $=i=>document.getElementById(i),D=Math.PI/180,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+/* ---- The sky: hours, degrees, magnitude ---- */
+const C=[
+['orion','Orión','El cazador',[[5.92,7.41,.5,1],[5.42,6.35,1.6],[5.53,-.3,2.2],[5.6,-1.2,1.7],[5.68,-1.94,1.7],[5.8,-9.67,2.1],[5.24,-8.2,.1,2],[5.59,9.93,3.5]],'0-7 7-1 0-4 1-2 2-3 3-4 4-5 2-6 5-6'],
+['uma','Osa Mayor','El carro',[[11.06,61.75,1.8,3],[11.03,56.38,2.4],[11.9,53.69,2.4],[12.26,57.03,3.3],[12.9,55.96,1.8],[13.4,54.93,2.2],[13.79,49.31,1.9,2]],'0-1 1-2 2-3 3-0 3-4 4-5 5-6'],
+['umi','Osa Menor','Guarda la estrella polar',[[2.53,89.26,2,3],[17.54,86.59,4.4],[16.77,82.04,4.2],[15.73,77.79,4.3],[14.85,74.16,2.1,1],[15.35,71.83,3],[16.29,75.76,5]],'0-1 1-2 2-3 3-4 4-5 5-6 6-3'],
+['cas','Casiopea','La reina en su trono',[[.15,59.15,2.3],[.68,56.54,2.2,3],[.95,60.72,2.5,2],[1.43,60.24,2.7],[1.91,63.67,3.4]],'0-1 1-2 2-3 3-4'],
+['cyg','Cisne','Vuela por la Vía Láctea',[[20.69,45.28,1.25],[20.37,40.26,2.2],[20.77,33.97,2.5],[19.75,45.13,2.9],[19.51,27.96,3.1,3],[19.94,35.08,3.9]],'0-1 1-5 5-4 3-1 1-2'],
+['lyr','Lira','La música de Orfeo',[[18.62,38.78,0,2],[18.75,37.61,4.3],[18.83,33.36,3.5],[18.98,32.69,3.3],[18.91,36.9,4.3]],'0-1 1-2 2-3 3-4 4-1'],
+['aql','Águila','Lleva el rayo',[[19.85,8.87,.8],[19.77,10.61,2.7,3],[19.92,6.41,3.7],[19.09,13.86,3],[20.19,-.82,3.2],[19.42,3.11,3.4],[19.1,-4.88,3.4]],'1-0 0-2 1-3 2-4 0-5 5-6'],
+['sco','Escorpio','El que picó a Orión',[[16.49,-26.43,1,1],[16.09,-19.81,2.6,2],[16.01,-22.62,2.3],[15.98,-26.11,2.9],[16.35,-25.59,2.9],[16.6,-28.22,2.8],[16.84,-34.29,2.3],[16.86,-38.05,3],[16.91,-42.36,3.6],[17.2,-43.24,3.3],[17.62,-43,1.9],[17.79,-40.13,3],[17.71,-39.03,2.4],[17.56,-37.1,1.6,2]],'1-2 2-3 2-4 4-0 0-5 5-6 6-7 7-8 8-9 9-10 10-11 11-12 12-13'],
+['leo','Leo','El león de Nemea',[[10.14,11.97,1.4,2],[10.12,16.76,3.5],[10.33,19.84,2,3],[10.28,23.42,3.4],[9.88,26.01,3.9],[9.76,23.77,3],[11.24,20.52,2.6],[11.24,15.43,3.3],[11.82,14.57,2.1]],'0-1 1-2 2-3 3-4 4-5 2-6 6-8 8-7 7-0 6-7'],
+['gem','Géminis','Dos hermanos',[[7.58,31.89,1.6],[7.76,28.03,1.1,3],[6.63,16.4,1.9],[6.73,25.13,3],[6.38,22.51,2.9],[7.34,21.98,3.5],[7.07,20.57,4]],'0-3 3-4 0-1 1-5 5-6 6-2'],
+['tau','Tauro','El toro',[[4.6,16.51,.9,1],[5.44,28.61,1.65,2],[5.63,21.14,3],[4.48,15.87,3.4],[4.33,15.63,3.6],[4.38,17.54,3.8],[4.48,19.18,3.5],[4.01,12.49,3.5]],'2-0 0-3 3-4 4-5 5-6 6-1 4-7'],
+['cma','Can Mayor','Con la estrella más brillante',[[6.75,-16.72,-1.46,2],[6.38,-17.96,2],[7.14,-26.39,1.8],[6.98,-28.97,1.5],[7.4,-29.3,2.4],[7.06,-15.63,4.1]],'1-0 0-2 2-3 2-4 0-5'],
+['cru','Cruz del Sur','Señala el sur',[[12.44,-63.1,.8,2],[12.52,-57.11,1.6,1],[12.8,-59.69,1.3,2],[12.25,-58.75,2.8]],'0-1 2-3'],
+['peg','Pegaso','El caballo alado',[[23.08,15.21,2.5],[23.06,28.08,2.4,1],[.14,29.09,2.1],[.22,15.18,2.8],[21.74,9.88,2.4,3],[22.69,10.83,3.4],[22.72,30.22,2.9]],'0-1 1-2 2-3 3-0 0-5 5-4 1-6'],
+['boo','Boyero','El pastor',[[14.26,19.18,-.05,3],[14.75,27.07,2.4],[15.26,33.31,3.5],[15.03,40.39,3.5],[14.53,38.31,3],[14.53,30.37,3.6],[13.91,18.4,2.7]],'0-1 1-2 2-3 3-4 4-5 5-0 0-6'],
+['vir','Virgo','La de la espiga',[[13.42,-11.16,1,2],[12.69,-1.45,2.7],[12.93,3.4,3.4],[13.04,10.96,2.8],[11.84,1.76,3.6],[12.33,-.67,3.9],[13.58,-.6,3.4]],'0-1 1-2 2-3 1-5 5-4 2-6 6-0'],
+['sgr','Sagitario','Parece una tetera',[[18.4,-34.38,1.8],[18.35,-29.83,2.7],[18.47,-25.42,2.8],[18.1,-30.42,3],[18.76,-26.99,3.2],[18.92,-26.3,2],[19.12,-27.67,3.3],[19.04,-29.88,2.6]],'3-1 1-0 0-3 1-2 2-4 4-5 5-6 6-7 7-4 7-0'],
+['cen','Centauro','Mitad caballo',[[14.66,-60.83,-.3,3],[14.06,-60.37,.6,2],[13.66,-53.47,2.3],[14.11,-36.37,2.1],[13.93,-47.29,2.5],[12.69,-48.96,2.2],[14.59,-42.16,2.3]],'0-1 1-2 2-4 4-6 6-3 2-5'],
+['pad','El Mando','La constelación perdida',[[2.1,-20,2.2],[2.75,-19,2.5],[3.4,-20,2.1],[3.85,-27,2],[3.7,-34,2.6],[3.25,-29.5,2.8],[2.3,-29.5,2.9],[1.8,-34,2.5],[1.65,-27,2.2],[2.2,-24.5,3.2,2],[3.3,-24.5,3.1,1]],'0-1 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-0']
+];
+const TINT=['#ffffff','#ffc09a','#bcd2ff','#ffe9b8'];
+const P=[['luna','Luna','La más cercana',17.9,2.1,'#d9d6cf','#8f8b86'],['mercurio','Mercurio','El más rápido',11.1,.55,'#b9a690','#6f5d4d'],['venus','Venus','El lucero del alba',9.1,.9,'#f3dca6','#b98a46'],['marte','Marte','El planeta rojo',3.2,.75,'#e07a4a','#8b3a20'],['jupiter','Júpiter','Con su gran mancha roja',.9,1.7,'#e8c9a0','#9c6a42'],['saturno','Saturno','El de los anillos',22,1.35,'#ecd29a','#a37b45'],['urano','Urano','Gira tumbado',2.6,1,'#a8e0e4','#4b8f9c'],['neptuno','Neptuno','El más lejano',20.9,1,'#6f93ff','#2a3fa8']];
+const vec=(ra,dec)=>{const a=ra*D,d=dec*D;return [Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ang=(a,b)=>Math.acos(cl(dot(a,b),-1,1))/D,back=v=>({ra:(Math.atan2(v[1],v[0])/D+360)%360,dec:Math.asin(cl(v[2],-1,1))/D});
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const stars=[],things=[];
+for(const [id,name,note,ss,ee] of C){const own=ss.map(([h,d,m,c=0])=>{const s={v:vec(h*15,d),ra:h*15,dec:d,m,c,of:id};stars.push(s);return s});const s=own.reduce((a,b)=>a.map((x,i)=>x+b.v[i]),[0,0,0]),n=Math.hypot(...s),mid=s.map(x=>x/n);things.push({id,name,note,kind:'con',own,lines:ee.split(' ').map(e=>e.split('-').map(Number)),v:mid,size:Math.max(...own.map(o=>ang(o.v,mid))),done:new Set()})}
+for(const [id,name,note,h,size,a,b] of P)things.push({id,name,note,kind:'planet',v:vec(h*15,23.4*Math.sin(h*15*D)),size,a,b});
+things.push({id:'secreto','name':'¿Un paquete?',note:'Aquí irá uno de tus secretos',kind:'secret',v:vec(68,-48),size:.8});
+for(const [h,d,m,c] of [[6.4,-52.7,-.7,3],[1.63,-57.24,.5,2],[22.96,-29.62,1.2],[7.66,5.22,.4,3],[5.28,46,.1,3],[3.4,49.9,1.8],[2.12,23.5,2,3]])stars.push({v:vec(h*15,d),ra:h*15,dec:d,m,c});
+const G=vec(192.86,27.13),g1=vec(266.4,-28.9),g2=[G[1]*g1[2]-G[2]*g1[1],G[2]*g1[0]-G[0]*g1[2],G[0]*g1[1]-G[1]*g1[0]];
+const onBand=(l,b)=>[0,1,2].map(i=>Math.cos(b*D)*(Math.cos(l*D)*g1[i]+Math.sin(l*D)*g2[i])+Math.sin(b*D)*G[i]);
+for(let i=0;i<2100;i++){const v=i%2?onBand(rnd()*360,(rnd()+rnd()+rnd()-1.5)*22):vec(rnd()*360,Math.asin(rnd()*2-1)/D);stars.push({v,...back(v),m:3.9+rnd()**.6*2.9,c:rnd()<.7?0:1+Math.floor(rnd()*3)})}
+const haze=Array.from({length:110},(_,i)=>({v:onBand(i*3.27,(rnd()-.5)*13),s:.6+rnd(),c:i%5}));
+const found=new Set(['orion','uma','saturno']);const by=id=>things.find(t=>t.id===id);
+
+/* ---- View ---- */
+const st={i:0};const v={ra:78,dec:14,fov:70};let goal=null,W=0,H=0,cx=0,cy=0,half=0,K=1,F,R,U;const cv=$('sky'),g=cv.getContext('2d');
+const basis=(ra,dec)=>{const f=vec(ra,dec),r=[Math.sin(ra*D),-Math.cos(ra*D),0],u=[-Math.sin(dec*D)*Math.cos(ra*D),-Math.sin(dec*D)*Math.sin(ra*D),Math.cos(dec*D)];return [f,r,u]};
+const aim=(x,y,h,fov)=>{[F,R,U]=basis(v.ra,v.dec);cx=x;cy=y;half=h;K=h/Math.tan(fov*D/4)};
+const pr=p=>{const z=dot(p,F);if(z<-.25)return null;return [cx+K*dot(p,R)/(1+z),cy-K*dot(p,U)/(1+z)]};
+const pxOf=s=>s.size*6*Math.max(.6,K/1120);
+const circle=(x,y,r)=>{g.beginPath();g.arc(x,y,Math.max(0,r),0,7)};
+
+/* ---- Painters ---- */
+const blob=c=>{const o=document.createElement('canvas');o.width=o.height=128;const q=o.getContext('2d'),a=q.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,c+'14');a.addColorStop(1,c+'00');q.fillStyle=a;q.fillRect(0,0,128,128);return o};
+const FOG=['#8da2ff','#c69bff','#7fb0ff','#ff9fb8','#9ad0ff'].map(blob);
+const sphere=(t,x,y,r)=>{g.save();if(t.id==='saturno'){g.strokeStyle='#d8bd86';g.lineWidth=r*.28;g.beginPath();g.ellipse(x,y,r*1.95,r*.55,-.35,Math.PI*.98,Math.PI*2.02);g.stroke()}
+ circle(x,y,r);g.save();g.clip();g.fillStyle=t.a;g.fillRect(x-r,y-r,2*r,2*r);
+ if(r>7){g.translate(x,y);g.rotate(t.id==='urano'?1.4:-.2);if(/jup|sat|ura|nep/.test(t.id)){for(const [a,h,o] of [[-.7,.16,.35],[-.36,.2,.5],[.08,.12,.3],[.34,.22,.5],[.72,.14,.3]]){g.globalAlpha=o*(/ura|nep/.test(t.id)?.35:1);g.fillStyle=t.b;g.fillRect(-r*1.2,(a-h/2)*r,2.4*r,h*r)}g.globalAlpha=1;if(t.id==='jupiter'){g.fillStyle='#c4532f';g.beginPath();g.ellipse(r*.32,r*.36,r*.22,r*.13,0,0,7);g.fill()}}
+  else{g.globalAlpha=.4;g.fillStyle=t.b;for(const [a,b,c] of [[-.4,-.3,.24],[.25,-.5,.14],[.35,.2,.3],[-.2,.45,.18],[-.65,.2,.12],[.05,-.05,.1]]){g.beginPath();g.ellipse(a*r,b*r,c*r*(t.id==='marte'||t.id==='venus'?1.7:1),c*r*(t.id==='venus'?.4:1),0,0,7);g.fill()}g.globalAlpha=1;if(t.id==='marte'){g.fillStyle='#fff3e6';g.beginPath();g.ellipse(0,-r*.95,r*.42,r*.16,0,0,7);g.fill()}}
+  g.rotate(t.id==='urano'?-1.4:.2);g.translate(-x,-y)}
+ const s=g.createRadialGradient(x-r*.4,y-r*.4,r*.2,x-r*.1,y-r*.1,r*1.25);s.addColorStop(0,'#fff3');s.addColorStop(.45,'#0000');s.addColorStop(1,'#000c');g.fillStyle=s;g.fillRect(x-r,y-r,2*r,2*r);g.restore();
+ if(t.id==='saturno'){g.strokeStyle='#ecd6a6';g.lineWidth=r*.28;g.beginPath();g.ellipse(x,y,r*1.95,r*.55,-.35,-.02,Math.PI*1.02);g.stroke();g.strokeStyle='#5a4526';g.lineWidth=r*.03;g.beginPath();g.ellipse(x,y,r*1.98,r*.56,-.35,-.02,Math.PI*1.02);g.stroke()}g.restore()};
+const outline=(t,x,y,r,ink,fill,w)=>{g.lineWidth=w;g.strokeStyle=ink;g.fillStyle=fill;g.lineCap='round';if(t.id==='saturno'){g.beginPath();g.ellipse(x,y,r*1.9,r*.5,-.35,0,7);g.stroke()}circle(x,y,r);g.fill();g.stroke();if(r<8)return;g.save();circle(x,y,r);g.clip();const arc=(a,b,c,d)=>{g.beginPath();g.ellipse(x+a*r,y+b*r,c*r,d*r,0,0,7);g.stroke()};
+ if(/jup|nep/.test(t.id))for(const b of [-.45,-.1,.45]){g.beginPath();g.moveTo(x-r,y+b*r);g.quadraticCurveTo(x,y+(b+.18)*r,x+r,y+b*r);g.stroke()}
+ if(t.id==='jupiter')arc(.3,.28,.2,.1);if(/luna|merc|marte/.test(t.id)){arc(-.35,-.3,.24,.22);arc(.35,.15,.28,.26);arc(-.2,.5,.14,.13)}if(t.id==='venus')for(const b of [-.4,.1,.5]){g.beginPath();g.moveTo(x-r,y+b*r);g.bezierCurveTo(x-r*.3,y+(b-.3)*r,x+r*.3,y+(b+.3)*r,x+r,y+b*r);g.stroke()}if(t.id==='urano')for(const b of [-.4,.1]){g.beginPath();g.moveTo(x+b*r,y-r);g.quadraticCurveTo(x+(b+.3)*r,y,x+b*r,y+r);g.stroke()}g.restore();
+ if(t.id==='saturno'){g.beginPath();g.ellipse(x,y,r*1.9,r*.5,-.35,0,Math.PI);g.stroke()}};
+const gift=(x,y,r,ink,fill,w)=>{g.save();g.translate(x,y);g.rotate(Math.sin(now*.6)*.25);g.lineWidth=w;g.strokeStyle=ink;g.fillStyle=fill;g.lineJoin='round';g.beginPath();g.rect(-r,-r*.8,2*r,1.7*r);g.fill();g.stroke();g.beginPath();g.moveTo(0,-r*.8);g.lineTo(0,r*.9);g.moveTo(-r,-r*.1);g.lineTo(r,-r*.1);g.moveTo(0,-r*.8);g.bezierCurveTo(-r,-r*1.7,-r*.9,-r*.7,0,-r*.8);g.bezierCurveTo(r*.9,-r*.7,r,-r*1.7,0,-r*.8);g.stroke();g.restore()};
+const label=(txt,x,y,font,c,sub)=>{g.font=font;g.fillStyle=c;g.textAlign='center';g.fillText(txt,x,y)};
+let now=0,dt=0;
+
+const isClose=()=>st.i===1?lens<24:v.fov<24;
+let lens=26;/* degrees across the loupe of the atlas */
+const sky=o=>{/* everything seen from the current direction */
+ const lim=cl(6.9-Math.log2((o.fov||v.fov)/18)*.75,3.9,7);
+ for(const s of stars){if(s.m>lim)continue;const p=pr(s.v);if(!p||p[0]<-20||p[1]<-20||p[0]>o.w+20||p[1]>o.h+20)continue;o.star(p[0],p[1],cl(1.05*Math.pow(1.36,4-s.m)*(o.k||1),.45,9),s)}
+ for(const t of things){const p=pr(t.v);if(t.kind==='con'){const f=found.has(t.id),q=t.own.map(s=>pr(s.v));if(q.some(a=>!a))continue;t.lines.forEach(([a,b],i)=>{const h=t===hold.t?cl(hold.p*t.lines.length-i):0,m=f?1:st.i===2?(t.done.has(i)?1:0):h;if(m>0)o.line(q[a][0],q[a][1],mix(q[a][0],q[b][0],m),mix(q[a][1],q[b][1],m),f,t)});if(f&&p&&o.label)o.label(t.name,p[0],Math.max(...q.map(a=>a[1]))+26)}
+  else if(p&&p[0]>-200&&p[0]<o.w+200&&p[1]>-200&&p[1]<o.h+200){const r=pxOf(t)*(o.k||1);if(t.kind==='planet'){o.planet(t,p[0],p[1],r);if(found.has(t.id)&&o.label)o.label(t.name,p[0],p[1]+r+22)}else if((o.fov||v.fov)>13){if(Math.sin(now*5)>-.2)o.star(p[0],p[1],2.4,{c:1,m:3})}else o.gift(p[0],p[1],r)}}};
+
+/* ---- Hold something in the middle to find it ---- */
+const hold={t:null,p:0};let news=null,newsAt=-9;
+const find=t=>{found.add(t.id);news=t;newsAt=now;hold.t=null;hold.p=0;count()};
+const holding=()=>{const f=vec(v.ra,v.dec);let best=null,bd=1e9;for(const t of things){if(found.has(t.id))continue;const a=ang(f,t.v),near=t.kind==='con'?Math.max(4.5,t.size*.55):t.kind==='planet'?(isClose()?4:0):(st.i===1?lens<13:v.fov<13)?3:0;if(a<near&&a<bd){best=t;bd=a}}
+ if(best!==hold.t){hold.t=best;hold.p=0}if(best&&!drag.fast){hold.p+=dt/1.3;if(hold.p>=1)find(best)}};
+const near=()=>{const f=vec(v.ra,v.dec);let b=null,bd=1e9;for(const t of things)if(!found.has(t.id)){const a=ang(f,t.v);if(a<bd){bd=a;b=t}}return [b,bd]};
+const mark=(r)=>{const f=vec(v.ra,v.dec),c=Math.cos(r*D);for(const s of stars)if(!s.seen&&dot(s.v,f)>c)s.seen=1};
+const ring=(x,y,r,c,w)=>{if(hold.p>0){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+hold.p*Math.PI*2);g.stroke()}};
+
+/* ---- The four maps ---- */
+const S=[
+{id:'ocular',n:'Ocular',d:'Miras de verdad por el telescopio: cielo profundo, estrellas de color, la Vía Láctea y un aro de latón con el rumbo. Abajo, una carta redonda se va llenando con lo que ya has recorrido. Es la que más pega con la casa en 3D.',h:'Centra algo y mantenlo quieto: la figura se dibuja sola. A los planetas hay que acercarse.',
+ draw(){const r=Math.min(W,H)*(W<H?.5:.485),x=W/2,y=H/2;aim(x,y,r,v.fov);g.fillStyle='#04050d';g.fillRect(0,0,W,H);const wide=Math.max(W,H);const b=g.createRadialGradient(x,y,0,x,y,wide*.6);b.addColorStop(0,'#131c46');b.addColorStop(1,'#070a1c');g.fillStyle=b;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';for(const h of haze){const p=pr(h.v);if(!p)continue;const s=K*.42*h.s;if(p[0]<-s||p[0]>W+s||p[1]<-s||p[1]>H+s)continue;g.drawImage(FOG[h.c],p[0]-s/2,p[1]-s/2,s,s)}
+  sky({w:W,h:H,star:(a,c,q,s)=>{const tw=.8+.2*Math.sin(now*3+s.m*90+a*.01);g.fillStyle=TINT[s.c];g.globalAlpha=cl(1.25-s.m*.12,.4,1)*tw;circle(a,c,q);g.fill();if(q>2.6){g.globalAlpha=.16;circle(a,c,q*3.4);g.fill();g.globalAlpha=.4;g.fillRect(a-q*4,c-.5,q*8,1);g.fillRect(a-.5,c-q*4,1,q*8)}g.globalAlpha=1},line:(a,b,c,d,f)=>{g.strokeStyle=f?'#a9c4ffb0':'#ffd9a0';g.lineWidth=f?1.4:2.2;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},planet:(t,a,c,q)=>{g.globalCompositeOperation='source-over';g.fillStyle=t.a;g.globalAlpha=.14;circle(a,c,q*1.5+4);g.fill();g.globalAlpha=1;sphere(t,a,c,q)},gift:(a,c,q)=>{g.globalCompositeOperation='source-over';gift(a,c,q*1.4,'#ffd9a0','#2d4ce0',2)},label:(t,a,c)=>label(t,a,c,'15px "Atkinson Hyperlegible Next",sans-serif','#cdd9ff')});g.globalCompositeOperation='source-over';
+  /* barrel */g.beginPath();g.rect(0,0,W,H);g.arc(x,y,r,0,Math.PI*2,true);g.fillStyle='#07070de6';g.fill();const e=g.createRadialGradient(x,y,r*.72,x,y,r);e.addColorStop(0,'#0000');e.addColorStop(1,'#000b');g.fillStyle=e;circle(x,y,r);g.fill();const l=g.createLinearGradient(x-r,y-r,x+r,y+r);l.addColorStop(0,'#f3d38a');l.addColorStop(.5,'#8d6428');l.addColorStop(1,'#d9ab58');g.strokeStyle=l;g.lineWidth=12;circle(x,y,r);g.stroke();
+  g.strokeStyle='#3a2508';g.lineWidth=1.5;for(let a=0;a<360;a+=5){const q=(a+v.ra)*D-Math.PI/2,i=a%30?3:-4;g.beginPath();g.moveTo(x+Math.cos(q)*(r-i),y+Math.sin(q)*(r-i));g.lineTo(x+Math.cos(q)*(r+5),y+Math.sin(q)*(r+5));g.stroke()}
+  g.strokeStyle='#ffd9a080';g.lineWidth=1.5;for(const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]){g.beginPath();g.moveTo(x+a*20,y+c*20);g.lineTo(x+a*34,y+c*34);g.stroke()}ring(x,y,27,'#ffd9a0',4);
+  /* round chart */const m=this.map={r:W<600?56:78};m.x=m.r+16;m.y=H-m.r-16;g.fillStyle='#0a0f26f0';circle(m.x,m.y,m.r+5);g.fill();g.strokeStyle=l;g.lineWidth=3;g.stroke();const q=(ra,dec)=>{const s=(90-dec)/180*m.r;return [m.x+Math.sin(ra*D)*s,m.y-Math.cos(ra*D)*s]};g.strokeStyle='#ffffff22';g.lineWidth=1;for(const s of [.33,.66]){circle(m.x,m.y,m.r*s);g.stroke()}
+  for(const s of stars)if(s.seen&&s.m<5){const p=q(s.ra,s.dec);g.fillStyle='#cdd9ff';g.globalAlpha=s.m<3?1:.45;g.fillRect(p[0]-.6,p[1]-.6,s.m<2.5?2:1.2,s.m<2.5?2:1.2)}g.globalAlpha=1;for(const t of things)if(found.has(t.id)){const b=back(t.v),p=q(b.ra,b.dec);g.fillStyle='#ffd9a0';circle(p[0],p[1],2.6);g.fill()}
+  const p=q(v.ra,v.dec);g.strokeStyle='#fff';g.lineWidth=2;circle(p[0],p[1],Math.max(4,v.fov/360*m.r));g.stroke();mark(v.fov/2)},
+ go(x,y){const m=this.map,dx=x-m.x,dy=y-m.y,s=Math.hypot(dx,dy);if(s>m.r)return false;fly((Math.atan2(dx,-dy)/D+360)%360,90-s/m.r*180);return true}},
+{id:'atlas',n:'Atlas',d:'Una lámina antigua con los dos hemisferios. El papel empieza casi en blanco y el telescopio es una lupa: por donde pasa, las estrellas quedan entintadas. Ves siempre todo lo que te falta. En pantallas pequeñas queda más apretado.',h:'Arrastra la lupa y párala sobre un grupo de estrellas. Lo que encuentras se colorea a mano en la lámina.',
+ disc(i){const tall=W<H*1.05,r=tall?Math.min(W*.46,H*.212):Math.min(W*.24,H*.43);return tall?{x:W/2,y:i?H*.765:H*.325,r}:{x:W/2+(i?1:-1)*(r+8),y:H/2+8,r}},
+ draw(){const ink='#2c2a4a';g.fillStyle='#eadcc3';g.fillRect(0,0,W,H);g.strokeStyle='#2c2a4a55';g.lineWidth=1;g.strokeRect(8,8,W-16,H-16);g.strokeRect(12,12,W-24,H-24);const WASH=['#d9705a55','#3f8f8a55','#d9a03a66','#6a6fc055'];
+  const discs=[0,1].map(i=>({...this.disc(i),b:basis(i?270:90,0)}));let me=null;
+  for(const d of discs){const [f,r,u]=d.b,q=p=>{const z=dot(p,f);return z<-.02?null:[d.x+d.r*dot(p,r)/(1+z),d.y-d.r*dot(p,u)/(1+z)]};g.fillStyle='#f6eddb';circle(d.x,d.y,d.r);g.fill();g.strokeStyle=ink;g.lineWidth=2.5;g.stroke();g.lineWidth=1;circle(d.x,d.y,d.r+5);g.stroke();
+   const path=(n,at,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();let on=0;for(let j=0;j<=n;j++){const p=q(at(j/n));if(p){on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=1}else on=0}g.stroke()};for(let a=0;a<360;a+=30)path(24,t=>vec(a,t*180-90),'#2c2a4a2e',.8);for(const e of [-60,-30,0,30,60])path(72,t=>vec(t*360,e),'#2c2a4a2e',.8);path(90,t=>vec(t*360,23.4*Math.sin(t*2*Math.PI)),'#b0452f88',1.2);
+   things.forEach((t,j)=>{if(t.kind!=='con'||!found.has(t.id))return;const z=t.own.map(s=>q(s.v));if(z.some(a=>!a))return;const p=q(t.v);const s=Math.max(...z.map(a=>Math.hypot(a[0]-p[0],a[1]-p[1])))+7;g.fillStyle=WASH[j%4];g.beginPath();for(let a=0;a<=20;a++){const w=a/20*6.283,k=s*(1+.09*Math.sin(w*3+j));g.lineTo(p[0]+Math.cos(w)*k,p[1]+Math.sin(w)*k)}g.fill();g.strokeStyle=ink;g.lineWidth=1.3;for(const [a,b] of t.lines){g.beginPath();g.moveTo(...z[a]);g.lineTo(...z[b]);g.stroke()}if(d.r>140)label(t.name,p[0],p[1]+s+9,'italic 14px "IM Fell English",serif',ink)});
+   g.fillStyle=ink;for(const s of stars){if(!s.seen||s.m>5.2)continue;const p=q(s.v);if(!p)continue;const k=cl((4.6-s.m)*.62,.5,3.6);if(k>1.7){g.beginPath();for(let a=0;a<10;a++){const w=a*Math.PI/5-Math.PI/2,o=a%2?k*.5:k*1.5;g.lineTo(p[0]+Math.cos(w)*o,p[1]+Math.sin(w)*o)}g.fill()}else g.fillRect(p[0]-k/2,p[1]-k/2,k,k)}
+   for(const t of things)if(t.kind==='planet'&&found.has(t.id)){const p=q(t.v);if(p){g.fillStyle='#b0452f';circle(p[0],p[1],4);g.fill();g.strokeStyle=ink;g.stroke();if(d.r>140)label(t.name,p[0],p[1]+17,'italic 13px "IM Fell English",serif','#8a2f1d')}}
+   const p=q(vec(v.ra,v.dec));if(p&&dot(vec(v.ra,v.dec),f)>=-.001&&!me)me=p}
+  me=me||[W/2,H/2];const r=this.r=W<600?74:104;const x=me[0],y=me[1];this.at=me;g.save();circle(x,y,r);g.fillStyle='#232145';g.fill();g.clip();aim(x,y,r,lens);sky({w:W,h:H,fov:lens*1.6,star:(a,b,q,s)=>{g.fillStyle='#f6eddb';g.globalAlpha=cl(1.3-s.m*.13,.35,1);if(q>2){g.beginPath();for(let n=0;n<8;n++){const w=n*Math.PI/4,o=n%2?q*.45:q*1.7;g.lineTo(a+Math.cos(w)*o,b+Math.sin(w)*o)}g.fill()}else{circle(a,b,q);g.fill()}g.globalAlpha=1},line:(a,b,c,d)=>{g.strokeStyle='#f0b48a';g.lineWidth=2;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},planet:(t,a,b,q)=>{q*=.75;outline(t,a,b,q,'#f6eddb',t.b,1.6)},gift:(a,b,q)=>gift(a,b,q,'#f6eddb','#b0452f',2)});g.restore();
+  g.strokeStyle='#7a4a22';g.lineWidth=9;circle(x,y,r+3);g.stroke();g.strokeStyle='#e2b36a';g.lineWidth=2;circle(x,y,r+1);g.stroke();ring(x,y,r+3,'#ffe3a8',5);mark(lens/2)},
+ pick(x,y){let b=null,bd=1e9;for(const i of [0,1]){const d=this.disc(i),s=Math.hypot(x-d.x,y-d.y)-d.r;if(s<bd){bd=s;b={...d,i}}}const [f,r,u]=basis(b.i?270:90,0);let a=(x-b.x)/b.r,c=(b.y-y)/b.r,m=Math.hypot(a,c);if(m>.985){a*=.985/m;c*=.985/m}const z=(1-a*a-c*c)/(1+a*a+c*c);const p=back([0,1,2].map(n=>a*(1+z)*r[n]+c*(1+z)*u[n]+z*f[n]));v.ra=p.ra;v.dec=p.dec}},
+{id:'linea',n:'Una línea',d:'El mismo trazo blanco sobre azul de tu animación de entrada. El cielo es plano y limpio, y las figuras las dibujas tú. En una esquina, un mapa de todo el cielo enseña por dónde vas. Es mi recomendada: sigue el estilo que ya elegiste y una figura secreta puede estar en cualquier grupo de estrellas.',h:'Toca una estrella y luego otra para unirlas. Las que forman parte de algo tienen un aro. A los planetas, acércate y tócalos.',
+ draw(){aim(W/2,H/2-24,Math.min(W,H)/2,v.fov);g.fillStyle='#1b2a86';g.fillRect(0,0,W,H);g.lineCap='round';
+  sky({w:W,h:H,star:(a,b,q,s)=>{g.fillStyle='#fff';g.globalAlpha=s.of?1:cl(1-s.m*.11,.28,.6);circle(a,b,s.of?Math.max(2.6,q):q*.8);g.fill();g.globalAlpha=1;if(s.of&&!found.has(s.of)&&v.fov<85){g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=1.5;circle(a,b,Math.max(2.6,q)+6);g.stroke();g.globalAlpha=1}},line:(a,b,c,d)=>{g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},planet:(t,a,b,q)=>outline(t,a,b,q,'#fff','#1b2a86',q>14?4:2.5),gift:(a,b,q)=>gift(a,b,q*1.4,'#fff','#1b2a86',4),label:(t,a,b)=>label(t,a,b+4,'800 17px Anybody,sans-serif','#fff')});
+  if(tie.a){const p=pr(tie.a.v);if(p){g.strokeStyle='#fff';g.lineWidth=4;circle(p[0],p[1],15+Math.sin(now*5)*2);g.stroke();if(tie.x!=null){g.setLineDash([2,10]);g.beginPath();g.moveTo(...p);g.lineTo(tie.x,tie.y);g.stroke();g.setLineDash([])}}}
+  if(now-tie.bad<.35&&tie.b){const a=pr(tie.b[0].v),b=pr(tie.b[1].v);if(a&&b){g.globalAlpha=1-(now-tie.bad)/.35;g.strokeStyle='#ff9fb8';g.lineWidth=4;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.globalAlpha=1}}
+  const m=this.map={x:14,w:W<600?180:264};m.h=m.w/2;m.y=H-m.h-14;g.fillStyle='#1b2a86';g.beginPath();g.roundRect(m.x,m.y,m.w,m.h,12);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.save();g.clip();const q=(ra,dec)=>[m.x+m.w*(1-ra/360),m.y+m.h*(.5-dec/180)];for(const t of things){const f=found.has(t.id);if(t.kind==='con'){if(f)for(const [a,b] of t.lines){const s=t.own[a],e=t.own[b];if(Math.abs(s.ra-e.ra)>180||t.id==='umi')continue;g.lineWidth=1.5;g.beginPath();g.moveTo(...q(s.ra,s.dec));g.lineTo(...q(e.ra,e.dec));g.stroke()}else{const b=back(t.v),p=q(b.ra,b.dec);g.globalAlpha=.5;g.fillStyle='#fff';circle(p[0],p[1],1.6);g.fill();g.globalAlpha=1}}else if(f){const b=back(t.v),p=q(b.ra,b.dec);g.lineWidth=1.5;circle(p[0],p[1],4);g.stroke()}}
+  const p=q(v.ra,v.dec),rw=Math.max(10,v.fov/360*m.w*Math.max(1,W/H)),rh=Math.max(8,v.fov/180*m.h);g.lineWidth=2.5;for(const o of [-m.w,0,m.w]){g.beginPath();g.roundRect(p[0]-rw/2+o,p[1]-rh/2,rw,rh,5);g.stroke()}g.restore();mark(v.fov/2)},
+ go(x,y){const m=this.map;if(x<m.x||x>m.x+m.w||y<m.y)return false;fly((1-(x-m.x)/m.w)*360,cl((.5-(y-m.y)/m.h)*180,-85,85));return true},
+ tap(x,y){for(const t of things)if(t.kind!=='con'&&!found.has(t.id)){const p=pr(t.v);if(p&&Math.hypot(p[0]-x,p[1]-y)<pxOf(t)+22){if(v.fov<24)find(t);else fly(back(t.v).ra,back(t.v).dec,9);return}}
+  let b=null,bd=30;for(const s of stars){if(!s.of||found.has(s.of))continue;const p=pr(s.v);if(!p)continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=s}}if(!b){tie.a=null;return}if(!tie.a||tie.a===b){tie.a=tie.a===b?null:b;tie.x=null;return}
+  const t=by(b.of),i=t.own.indexOf(b),j=t.own.indexOf(tie.a),e=t.lines.findIndex(([a,c])=>a===i&&c===j||a===j&&c===i);if(j<0||e<0){tie.bad=now;tie.b=[tie.a,b];tie.a=b;return}t.done.add(e);tie.a=b;tie.x=null;if(t.done.size===t.lines.length){tie.a=null;find(t)}}},
+{id:'radar',n:'Señales',d:'Píxeles ámbar como los letreros de la casa y un radar que rastrea el cielo. Oyes que hay algo antes de verlo: las barras suben al acercarte. Es la mejor para guiar hacia secretos muy escondidos, y la menos parecida a un cielo de verdad.',h:'Sigue el punto del radar hasta que las barras se llenen y espera a que se fije la señal.',px:3,
+ draw(){aim(W/2,H*.46,Math.min(W,H)/2,v.fov);g.fillStyle='#0d0a0c';g.fillRect(0,0,W,H);const s=Math.round;g.fillStyle='#ffb04614';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
+  sky({w:W,h:H,k:.42,star:(a,b,q,o)=>{const k=q>1.5?2:1;g.fillStyle=o.m<2?'#ffe9c4':o.m<4.2?'#ffb046':'#7d4c22';g.fillRect(s(a),s(b),k,k);if(q>2.2){g.fillRect(s(a)-2,s(b),6,1);g.fillRect(s(a),s(b)-2,1,6)}},line:(a,b,c,d,f)=>{g.fillStyle=f?'#c8752c':'#8ff0c8';const n=Math.max(Math.abs(c-a),Math.abs(d-b));for(let i=0;i<n;i+=f?3:1)g.fillRect(s(a+(c-a)*i/n),s(b+(d-b)*i/n),1,1)},planet:(t,a,b,q)=>sphere(t,a,b,Math.max(2,q*1.1)),gift:(a,b,q)=>gift(a,b,q*1.5,'#8ff0c8','#0d0a0c',1)});
+  const x=s(W/2),y=s(H*.46);g.fillStyle='#8ff0c8';for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){g.fillRect(x+a*12-(a>0?4:0),y+b*12,5,1);g.fillRect(x+a*12,y+b*12-(b>0?4:0),1,5)}g.fillRect(x-12,y+17,s(24*hold.p),2);
+  const m=this.map={r:s(Math.min(W*.2,H*.17))};m.x=m.r+6;m.y=H-m.r-6;g.fillStyle='#120c0e';circle(m.x,m.y,m.r);g.fill();g.strokeStyle='#ffb046';g.lineWidth=1;for(const k of [1,.66,.33]){g.globalAlpha=k===1?1:.4;circle(m.x,m.y,m.r*k);g.stroke()}g.globalAlpha=.8;const w=now*1.6%6.283;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x+Math.cos(w)*m.r,m.y+Math.sin(w)*m.r);g.stroke();g.globalAlpha=1;
+  for(const t of things){const a=ang(t.v,F),px=dot(t.v,R),py=-dot(t.v,U),n=Math.hypot(px,py)||1,k=a/180*m.r,X=m.x+px/n*k,Y=m.y+py/n*k,since=((w-Math.atan2(py,px))%6.283+6.283)%6.283;if(found.has(t.id)){g.fillStyle='#7d4c22';g.fillRect(s(X),s(Y),1,1)}else{g.fillStyle='#8ff0c8';g.globalAlpha=cl(1.1-since/5,.12,1);g.fillRect(s(X)-1,s(Y)-1,2,2);g.globalAlpha=1}}
+  const [t,d]=near(),bars=t?s(cl(1-d/70)*8):0;for(let i=0;i<8;i++){g.fillStyle=i<bars?'#8ff0c8':'#4b3830';g.fillRect(m.x+m.r+8+i*5,H-8-(i+1)*3,3,(i+1)*3)}mark(v.fov/2)},
+ go(x,y){const m=this.map,a=(x/3-m.x)/m.r,b=(y/3-m.y)/m.r,q=Math.hypot(a,b);if(q>1)return false;const w=q*Math.PI,n=q||1,p=back([0,1,2].map(i=>Math.cos(w)*F[i]+Math.sin(w)*(a/n*R[i]-b/n*U[i])));fly(p.ra,cl(p.dec,-85,85));return true}}
+];
+const tie={a:null,b:null,bad:-9,x:null,y:null};
+
+/* ---- Moving ---- */
+const fly=(ra,dec,fov)=>{goal={ra,dec,fov:fov||v.fov,t:0,f:{...v}};if(st.i===1&&fov)lens=Math.min(lens,16)};
+const zoom=k=>{goal=null;if(st.i===1)lens=cl(lens*k,8,46);else v.fov=cl(v.fov*k,5,100)};
+const drag={on:0,moved:0,fast:0};const pts=new Map();let pinch=0;
+const pos=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+const slide=(dx,dy)=>{const k=2/K/(S[st.i].px||1)/D;v.dec=cl(v.dec+dy*k,-88,88);v.ra=(v.ra+dx*k/Math.max(.12,Math.cos(v.dec*D))+360)%360};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);pts.set(e.pointerId,p);drag.on=1;drag.moved=0;goal=null;if(st.i===1)S[1].pick(p[0],p[1]-(e.pointerType==='touch'?60:0))};
+cv.onpointermove=e=>{const p=pos(e);if(st.i===2){tie.x=p[0];tie.y=p[1]}const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,p);if(pts.size>1){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;drag.moved=99;return}const dx=p[0]-o[0],dy=p[1]-o[1];drag.moved+=Math.hypot(dx,dy);drag.fast=Math.hypot(dx,dy)>7?1:0;if(st.i===1)S[1].pick(p[0],p[1]-(e.pointerType==='touch'?60:0));else slide(dx,dy)};
+const up=e=>{const p=pos(e);if(pts.delete(e.pointerId)&&e.type==='pointerup'&&drag.moved<7){const s=S[st.i];if(!(s.go&&s.go(p[0],p[1]))&&s.tap)s.tap(p[0],p[1])}pinch=0;drag.fast=0;if(!pts.size)drag.on=0};cv.onpointerup=cv.onpointercancel=up;
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-60,60)*.004))},{passive:false});
+cv.onkeydown=e=>{const a={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(a){e.preventDefault();goal=null;if(st.i===1){const q=S[1].at;S[1].pick(q[0]-a[0]/3,q[1]-a[1]/3)}else slide(...a)}if(e.key==='+')zoom(.8);if(e.key==='-')zoom(1.25)};
+$('in').onclick=()=>zoom(.66);$('out').onclick=()=>zoom(1.5);
+
+/* ---- Notebook ---- */
+const count=()=>{const all=things.filter(t=>t.kind!=='secret');$('open').textContent=`Cuaderno ${all.filter(t=>found.has(t.id)).length}/${all.length}`;if(!$('book').hidden)fill()};
+const mini=t=>{if(!found.has(t.id))return '<svg viewBox="0 0 60 52"><path d="M22 20q0-9 8-9t8 8q0 5-8 9v5M30 40v1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';if(t.kind==='con'){const [f,r,u]=(b=>basis(b.ra,b.dec))(back(t.v)),q=t.own.map(s=>[dot(s.v,r),-dot(s.v,u)]),k=22/Math.max(...q.map(a=>Math.max(Math.abs(a[0])*.85,Math.abs(a[1]))));const p=q.map(a=>[30+a[0]*k,26+a[1]*k]);return `<svg viewBox="0 0 60 52" fill="currentColor" stroke="currentColor" stroke-width="1.6">${t.lines.map(([a,b])=>`<path d="M${p[a]}L${p[b]}"/>`).join('')}${p.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="1.8"/>`).join('')}</svg>`}
+ return t.kind==='planet'?`<svg viewBox="0 0 60 52"><circle cx="30" cy="26" r="${10+t.size*4}" fill="${t.a}" stroke="currentColor" stroke-width="2"/>${t.id==='saturno'?'<ellipse cx="30" cy="26" rx="27" ry="7" transform="rotate(-18 30 26)" fill="none" stroke="currentColor" stroke-width="3"/>':''}</svg>`:'<svg viewBox="0 0 60 52" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 18H44V42H16ZM30 18V42M16 27H44M30 18q-12-12-12-3q3 4 12 3q9 1 12-3q0-9-12 3"/></svg>'};
+const fill=()=>{$('list').innerHTML=things.filter(t=>t.kind!=='secret'||found.has(t.id)).map(t=>`<button data-id="${t.id}" ${found.has(t.id)?'':'disabled'}>${mini(t)}${found.has(t.id)?t.name:t.kind==='con'?'Constelación':'Planeta'}</button>`).join('')};
+$('open').onclick=()=>{fill();$('book').hidden=false;$('close').focus()};$('close').onclick=()=>{$('book').hidden=true;$('open').focus()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const t=by(b.dataset.id),p=back(t.v);$('book').hidden=true;fly(p.ra,p.dec,t.kind==='con'?cl(t.size*4.5,24,70):9)};
+$('all').onclick=()=>{things.forEach(t=>t.kind!=='secret'&&found.add(t.id));stars.forEach(s=>s.seen=1);count()};
+$('none').onclick=()=>{found.clear();stars.forEach(s=>s.seen=0);things.forEach(t=>t.done?.clear());news=null;count()};
+$('secret').onclick=()=>{const p=back(by('secreto').v);if(st.i===1)lens=9;fly(p.ra,p.dec,7);$('stage').scrollIntoView({block:'nearest'})};
+
+/* ---- Loop ---- */
+const size=()=>{const s=S[st.i].px||1,b=cv.getBoundingClientRect(),d=s>1?1/s:Math.min(2,devicePixelRatio||1);cv.width=Math.round(b.width*d);cv.height=Math.round(b.height*d);W=s>1?cv.width:b.width;H=s>1?cv.height:b.height;g.setTransform(s>1?1:d,0,0,s>1?1:d,0,0)};
+const pick=i=>{st.i=i;$('stage').className=S[i].id;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('t').textContent=S[i].n;$('d').textContent=S[i].d;$('h').textContent=S[i].h;$('done').textContent='';hold.t=null;hold.p=0;tie.a=null;size()};
+$('tabs').innerHTML=S.map(s=>`<button>${s.n}</button>`).join('');[...$('tabs').children].forEach((b,i)=>b.onclick=()=>pick(i));
+new ResizeObserver(size).observe($('stage'));
+let said='';const say=()=>{const t=now-newsAt<4?news:null,h=hold.t,f=vec(v.ra,v.dec);let a,b;if(t){a=t.name;b=t.note}else if(h&&hold.p>.05){a='Hay algo aquí…';b='No te muevas'}else{const n=things.filter(q=>found.has(q.id)&&ang(q.v,f)<Math.max(5,q.kind==='con'?q.size*.7:3)).sort((x,y)=>ang(x.v,f)-ang(y.v,f))[0];a=n?n.name:'Cielo abierto';b=n?n.note:`${Math.floor(v.ra/15)} h, ${Math.round(v.dec)}°`}const s=a+'|'+b;if(s!==said){said=s;$('here').innerHTML='';$('here').append(a,Object.assign(document.createElement('small'),{textContent:b}))}};
+let last=0,seen=true;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('stage'));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const step=t=>{dt=Math.min(.05,(t-last)/1000);last=t;if(seen){now+=dt;if(goal){goal.t=calm?1:Math.min(1,goal.t+dt/1.1);const e=goal.t<.5?2*goal.t**2:1-(2-2*goal.t)**2/2,d=((goal.ra-goal.f.ra+540)%360)-180;v.ra=(goal.f.ra+d*e+360)%360;v.dec=mix(goal.f.dec,goal.dec,e);v.fov=mix(goal.f.fov,goal.fov,e);if(goal.t>=1)goal=null}else if(st.i!==2)holding();S[st.i].draw();say()}requestAnimationFrame(step)};
+$('copy').onclick=async()=>{const s=`Mapa elegido para el telescopio: «${S[st.i].n}»`;try{await navigator.clipboard.writeText(s);$('done').textContent='Copiado. Pégalo en el chat.'}catch{$('done').textContent=s}};
+const ico=(d)=>`<svg viewBox="0 0 170 96" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+$('four').innerHTML=[
+['<circle cx="70" cy="44" r="32"/><path d="M94 68l22 22"/><path d="M58 38h24v20H58zM70 38v20"/>','Muy de cerca','Desde lejos es una estrella que parpadea. Solo al acercarte del todo ves qué es.'],
+['<circle cx="70" cy="48" r="34"/><path d="M70 28v20l14 10"/><path d="M124 30q-16 18 0 36q-26-2-26-18t26-18Z"/>','A su hora','La casa ya conoce la hora y el tiempo de tu zona: un cometa de madrugada o algo que solo sale con nieve.'],
+['<path d="M20 74L52 30L88 58L124 18L150 66" stroke-dasharray="2 10"/><g fill="#fff"><circle cx="20" cy="74" r="4"/><circle cx="52" cy="30" r="4"/><circle cx="88" cy="58" r="4"/><circle cx="124" cy="18" r="4"/><circle cx="150" cy="66" r="4"/></g>','Figuras sin apuntar','Constelaciones que no salen en el cuaderno, con pistas repartidas por los cuartos.'],
+['<path d="M30 78v-10M54 78V56M78 78V42M102 78V26M126 78V12"/>','Señales raras','Un sonido que crece al acercarte a una zona donde parece que no hay nada.']
+].map(([d,h,p])=>`<div>${ico(d)}<h3>${h}</h3><p>${p}</p></div>`).join('');
+count();for(const [a,b] of [[165,55],[330,-12],[95,0]]){const o={...v};v.ra=a;v.dec=b;mark(30);Object.assign(v,o)}
+const go=()=>{pick(0);requestAnimationFrame(t=>{last=t;step(t)})};let begun=0;const once=()=>{if(!begun){begun=1;go()}};Promise.all(['800 17px Anybody','15px "IM Fell English"','10px DotGothic16'].map(f=>document.fonts.load(f))).then(once,once);setTimeout(once,2500);
+window.__t={pick,fly,v,found,things,back,st,pr,tap:(x,y)=>S[2].tap(x,y),lens:n=>lens=n,count};
+}</script></body></html>

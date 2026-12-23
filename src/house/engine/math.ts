@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from "three";
 
-export const { clamp, lerp } = MathUtils;
+export const { clamp, lerp, smoothstep } = MathUtils;
 
 /** A point or size written as plain numbers, as room files do. */
 export type Triple = readonly [x: number, y: number, z: number];

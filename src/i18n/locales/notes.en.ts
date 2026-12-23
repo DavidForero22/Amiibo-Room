@@ -1,0 +1,167 @@
+/** What is written in the notebook, for house.telescope.notes. `label` is the red word next to the drawing, if there is any. */
+const notes = {
+	orion: {
+		label: "Rigel",
+		when: "Winter",
+		fact: "The three in the middle are his belt. The orange one is Betelgeuse.",
+		more: "Under the belt there is a nebula where stars are born.",
+	},
+	bigDipper: {
+		label: "Alioth",
+		when: "Spring",
+		fact: "The two at the edge of the bowl point to the North Star.",
+		more: "The dipper is only a part. The whole bear is much bigger.",
+	},
+	littleDipper: {
+		label: "Polaris",
+		when: "All year round",
+		fact: "Polaris hardly moves all night. The others go around it.",
+		more: "Polaris marks the north. Handy if you get lost.",
+	},
+	cassiopeia: {
+		label: "Schedar",
+		when: "Autumn",
+		fact: "It looks like a W. Or an M, if you catch it upside down.",
+		more: "It is across Polaris from the Big Dipper.",
+	},
+	cygnus: {
+		label: "Deneb",
+		when: "Summer",
+		fact: "It flies along the Milky Way. Deneb is its tail.",
+		more: "With Vega and Altair it makes the Summer Triangle.",
+	},
+	lyra: {
+		label: "Vega",
+		when: "Summer",
+		fact: "Vega was the first star to be photographed, after the Sun. That was in 1850.",
+		more: "In about 12,000 years, Vega will be the pole star.",
+	},
+	aquila: {
+		label: "Altair",
+		when: "Summer",
+		fact: "Altair spins so fast that it is squashed.",
+		more: "Its light takes 17 years to get here.",
+	},
+	scorpius: {
+		label: "Antares",
+		when: "Summer",
+		fact: "Antares means “rival of Mars”, because it is so red.",
+		more: "Never up with Orion: one rises when the other leaves.",
+	},
+	leo: {
+		label: "Regulus",
+		when: "Spring",
+		fact: "The mane looks like a backwards question mark.",
+		more: "In November the Leonids come from here, a shower of shooting stars.",
+	},
+	gemini: {
+		label: "Pollux",
+		when: "Winter",
+		fact: "Castor looks like a single star, but it is six.",
+		more: "In December the Geminids come from here. Not to be missed!",
+	},
+	taurus: {
+		label: "Aldebaran",
+		when: "Winter",
+		fact: "Aldebaran is the eye of the bull.",
+		more: "The Pleiades are next to it. I can count six by eye.",
+	},
+	canisMajor: {
+		label: "Sirius",
+		when: "Winter",
+		fact: "Sirius is the brightest star of the night. Its light takes 8.6 years to get here.",
+		more: "This is Orion's dog. Always right behind him.",
+	},
+	southernCross: {
+		label: "Acrux",
+		when: "Best from the southern hemisphere",
+		fact: "The long bar points to the south pole of the sky.",
+		more: "It is on the flag of Australia.",
+	},
+	pegasus: {
+		label: "Enif",
+		when: "Autumn",
+		fact: "Its body is a big square, but one of the corners belongs to Andromeda.",
+		more: "From the Andromeda corner you can get to another galaxy.",
+	},
+	bootes: {
+		label: "Arcturus",
+		when: "Spring",
+		fact: "Follow the curve of the Dipper's handle and you get to Arcturus.",
+		more: "Arcturus looks orange.",
+	},
+	virgo: {
+		label: "Spica",
+		when: "Spring",
+		fact: "The second largest constellation in the whole sky.",
+		more: "Around here there is a cluster of over a thousand galaxies.",
+	},
+	sagittarius: {
+		label: "Kaus Australis",
+		when: "Summer",
+		fact: "It is a teapot. The centre of the galaxy comes out of the spout.",
+		more: "This is where the Milky Way is brightest.",
+	},
+	centaurus: {
+		label: "Alpha Centauri",
+		when: "Best from the southern hemisphere",
+		fact: "Home of Proxima, the closest star after the Sun.",
+		more: "Alpha Centauri is not one star: it is three.",
+	},
+	gamepad: {
+		label: "",
+		when: "Whenever it likes",
+		fact: "It is not in any atlas. Who can have put it there?",
+		more: "The two stars inside look like the buttons.",
+	},
+	moon: {
+		label: "",
+		when: "Around the Earth: 27 days",
+		fact: "It always shows us the same face.",
+		more: "It moves away from us almost 4 cm a year.",
+	},
+	mercury: {
+		label: "",
+		when: "Its year: 88 days",
+		fact: "430 degrees by day and 180 below zero by night.",
+		more: "Only a little bigger than the Moon.",
+	},
+	venus: {
+		label: "",
+		when: "Its year: 225 days",
+		fact: "Its day is longer than its year.",
+		more: "The hottest one: about 465 degrees.",
+	},
+	mars: {
+		label: "",
+		when: "Its year: 687 days",
+		fact: "It has the tallest volcano known on any planet, Olympus Mons.",
+		more: "Sunsets are blue there.",
+	},
+	jupiter: {
+		label: "the spot!",
+		when: "Its year: almost 12 of ours",
+		fact: "The whole Earth fits in the red spot.",
+		more: "Its day is shorter than 10 hours.",
+	},
+	saturn: {
+		label: "",
+		when: "Its year: 29 of ours",
+		fact: "So light for its size that it would float in water.",
+		more: "The rings are bits of ice and rock.",
+	},
+	uranus: {
+		label: "",
+		when: "Its year: 84 of ours",
+		fact: "It spins on its side: each pole gets 42 years of sun and 42 of darkness.",
+		more: "It has rings too, but they can hardly be seen.",
+	},
+	neptune: {
+		label: "",
+		when: "Its year: 165 of ours",
+		fact: "It was found by doing sums, before anyone saw it. In 1846.",
+		more: "It has the fastest winds of all the planets.",
+	},
+};
+
+export default notes;

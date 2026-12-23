@@ -140,6 +140,7 @@ export const CATALOGUE = {
 		summit: gold(),
 		astronomer: silver(3),
 		lostConstellation: silver(),
+		wholeSky: gold(),
 		grandFinale: silver(10),
 		distantSignal: bronze(),
 		rooftopParty: gold(),
