@@ -1,3 +1,5 @@
+import { graphics } from "./graphics";
+
 /**
  * Quality levels. Rooms never ask which one is active: everything that
  * changes between a computer and a phone is decided here.
@@ -19,9 +21,11 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
 	low: { maxPixelRatio: 1, shadowMapSize: 512, ambientOcclusion: false, bloom: false, idleFps: 30 },
 };
 
-/** Phones and tablets start at medium; computers, at high. */
-export const initialQuality = (): QualityLevel =>
-	window.matchMedia("(pointer: coarse)").matches ? "medium" : "high";
+/** Phones and tablets start at medium; computers, at high. Without the graphics card, at low. */
+export const initialQuality = (): QualityLevel => {
+	if (graphics() !== "hardware") return "low";
+	return window.matchMedia("(pointer: coarse)").matches ? "medium" : "high";
+};
 
 export const lowerQuality = (level: QualityLevel): QualityLevel => (level === "high" ? "medium" : "low");
 

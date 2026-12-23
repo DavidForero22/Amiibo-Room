@@ -216,7 +216,7 @@
     font-weight: 400;
 }
 
-.house-dialog ul {
+.house-dialog :is(ul, ol) {
     display: grid;
     gap: 8px;
     margin: 14px 0 0;
@@ -244,6 +244,24 @@
     min-height: 48px;
     padding: 0 24px;
     font-size: 1.1rem;
+}
+
+.house-graphics ol {
+    margin-bottom: 14px;
+}
+
+.house-graphics code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--house-ground);
+    color: var(--house-go);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    user-select: all;
 }
 
 /* ---- Tools ---- */

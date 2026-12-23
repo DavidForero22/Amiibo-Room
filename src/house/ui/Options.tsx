@@ -4,10 +4,17 @@ import { IoClose } from "react-icons/io5";
 import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
+import { graphics } from "../engine/graphics";
 import "../../styles/house-options.css";
 
+interface Props {
+	onClose: () => void;
+	/** Asks for help with the graphics card. */
+	onGraphics: () => void;
+}
+
 /** Language, animations, the saved collection and the credits. */
-const Options: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+const Options: React.FC<Props> = ({ onClose, onGraphics }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -43,6 +50,16 @@ const Options: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 							<IoClose aria-hidden="true" />
 						</button>
 					</header>
+					{graphics() !== "hardware" && (
+						<section>
+							<p>{t("house.graphics.title")}</p>
+							<div className="house-dialog-actions">
+								<button type="button" onClick={onGraphics}>
+									{t("house.graphics.how")}
+								</button>
+							</div>
+						</section>
+					)}
 					<Preferences />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
 					<About />

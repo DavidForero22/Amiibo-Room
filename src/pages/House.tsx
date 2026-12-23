@@ -4,6 +4,7 @@ import "@fontsource/dotgothic16/latin.css";
 import { useAmiibo } from "../context/AmiiboContext";
 import { useMotion } from "../context/MotionContext";
 import type { Figure } from "../house/engine/figures/figure";
+import { graphics } from "../house/engine/graphics";
 import type { Carry } from "../house/engine/HouseEngine";
 import { DOORSTEP } from "../house/plan";
 import { showsSky, isOpen, isOutdoors, isSecret } from "../house/planQueries";
@@ -16,6 +17,7 @@ import Drawer from "../house/ui/Drawer";
 import GameButtons from "../house/ui/GameButtons";
 import GestureButton from "../house/ui/GestureButton";
 import GiftAction from "../house/ui/GiftAction";
+import GraphicsHelp from "../house/ui/GraphicsHelp";
 import Minimap from "../house/ui/Minimap";
 import Options from "../house/ui/Options";
 import RoomTools from "../house/ui/RoomTools";
@@ -37,6 +39,7 @@ import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
 import { useHead } from "../seo/useHead";
+import { STORAGE_KEYS } from "../storageKeys";
 import "../styles/house.css";
 import "../styles/house-achievements.css";
 
@@ -48,7 +51,11 @@ const House = () => {
 	const { userAmiibos } = useAmiibo();
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
-	const [dialog, setDialog] = useState<"achievements" | "options" | null>(null);
+	const [dialog, setDialog] = useState<"achievements" | "options" | "graphics" | null>(null);
+	/** Said once per visit, and always there in the options. */
+	const [isSlownessTold, setIsSlownessTold] = useState(
+		() => graphics() !== "software" || sessionStorage.getItem(STORAGE_KEYS.houseGraphicsSeen) !== null
+	);
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
 	const tag = useRef<HTMLDivElement>(null);
@@ -95,6 +102,12 @@ const House = () => {
 		engine?.setGiftReady(isThere);
 		// Also on entering a room, which starts without knowing it
 	}, [engine, isThere, definition]);
+
+	const closeGraphics = () => {
+		sessionStorage.setItem(STORAGE_KEYS.houseGraphicsSeen, "1");
+		setIsSlownessTold(true);
+		setDialog(null);
+	};
 
 	const openParcel = async () => {
 		if (gift.isDrawing || !isThere) return;
@@ -181,6 +194,11 @@ const House = () => {
 					<button type="button" className="house-go" onClick={house.retry}>
 						<span>{t("house.ui.failed.retry")}</span>
 					</button>
+					{graphics() !== "hardware" && (
+						<button type="button" className="house-cover-options" onClick={() => setDialog("graphics")}>
+							{t("house.graphics.how")}
+						</button>
+					)}
 					<button type="button" className="house-cover-options" onClick={() => setDialog("options")}>
 						{t("house.options.title")}
 					</button>
@@ -280,7 +298,10 @@ const House = () => {
 
 			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
-			{dialog === "options" && <Options onClose={() => setDialog(null)} />}
+			{dialog === "options" && <Options onClose={() => setDialog(null)} onGraphics={() => setDialog("graphics")} />}
+			{(dialog === "graphics" || (status === "ready" && !isCovered && !isSlownessTold && !dialog)) && (
+				<GraphicsHelp onClose={closeGraphics} />
+			)}
 			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && dialog !== "achievements" ? news[0] : undefined} onDone={dismiss} />
 
 			{/* Over the room it is the figure itself that is seen */}

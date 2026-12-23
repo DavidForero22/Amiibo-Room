@@ -40,6 +40,10 @@ La campana junto a la cuenta atrás activa los avisos de regalos. Llegan mientra
 
 En la calle puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
 
+## Si va lenta
+
+La casa necesita la aceleración por hardware, que algunas personas tienen apagada en el navegador. Si es así, un aviso explica cómo activarla. Se puede volver a abrir desde **Opciones**.
+
 ## Tus datos
 
 La colección se guarda solo en tu navegador. Si borras los datos del sitio, o usas otro navegador o dispositivo, empiezas con una colección vacía. En **Opciones** puedes:

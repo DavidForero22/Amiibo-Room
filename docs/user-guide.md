@@ -40,6 +40,10 @@ The bell next to the countdown turns on gift notifications. They arrive while th
 
 Out in the street you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
 
+## If it runs slowly
+
+The house needs hardware acceleration, which some people have turned off in their browser. When that happens, a notice explains how to turn it on. You can open it again from **Options**.
+
 ## Your data
 
 Your collection is saved only in your browser. Clearing the site data, or using another browser or device, starts an empty collection. In **Options** you can:

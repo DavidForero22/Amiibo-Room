@@ -159,6 +159,7 @@ Está terminada cuando:
 - Solo hay una habitación activa, y cada una se descarga al acercarse a ella.
 - La sombra se recalcula solo si algo se mueve, así que todo objeto suelto debe acabar parándose.
 - `engine/quality.ts` elige entre calidad alta, media y baja. Las habitaciones no saben en cuál están.
+- `engine/graphics.ts` nota si el navegador dibuja sin la tarjeta gráfica. Entonces la casa empieza en calidad baja y un aviso (`ui/GraphicsHelp.tsx`) explica cómo activarla, una vez por visita. También está en «Opciones».
 - La cocina y el garaje están en el límite de órdenes de dibujo: lo que se añada debe compensarse.
 - **Falta probarla en un teléfono real.**
 
