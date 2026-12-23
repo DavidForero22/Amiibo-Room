@@ -34,6 +34,8 @@ const COLORS = {
 };
 
 const DOOR_X = 5.6;
+/** How far down the street is. */
+const STREET = 24;
 const OPEN_AIR = { left: -16, right: 16, back: -16, front: 10, height: 13 };
 const FLOOR = { left: -7.8, right: 7.6, back: -4, front: 15.6 };
 
@@ -49,7 +51,7 @@ const SNOW_LAYERS = [
 /** On top of the house, with the whole collection and the whole city. It follows the time and the weather. */
 export default defineRoom({
 	title: "house.roof.title",
-	bounds: { left: -7.8, right: 7.6, back: -4, front: 5.6, height: 10 },
+	bounds: { left: -7.8, right: 7.6, back: -4, front: 5.6, height: 10, drop: STREET },
 	background: 0x0b0f1e,
 	look: { exposure: 1.2, bloom: 0.4, occlusion: 2, reflections: 0.14 },
 	camera: {
@@ -68,7 +70,7 @@ export default defineRoom({
 		// First: the rest take the light from it
 		place(weather, {}),
 		place(openAir, { at: [-2, 4.6, 6] }),
-		place(skyline, { at: [0, -24, 0], height: 140 }),
+		place(skyline, { at: [0, -STREET, 0], height: 140 }),
 		place(rain, { area: OPEN_AIR }),
 		place(snow, { area: OPEN_AIR, layers: SNOW_LAYERS, ground: FLOOR }),
 		place(terrace, { wall: COLORS.wall, coping: COLORS.coping, roof: COLORS.roof, door: DOOR_X }),

@@ -106,6 +106,7 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 
 - La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.
 - **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos.
+- **Lo que se tira por el tejado** cae hasta la calle y vuelve a los pocos segundos. Lo activa `drop` en los límites del cuarto (`RoomBounds`): los metros que hay hasta abajo. Sin él, lo que se sale vuelve al momento.
 - **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. De día los fuegos llevan colores menos brillantes.
 - **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
 - **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.

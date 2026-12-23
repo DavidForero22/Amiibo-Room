@@ -8,6 +8,8 @@ const WALL = { height: 1, thick: 0.4 };
 /** The hut over the stairs. */
 const HUT = { width: 3.4, height: 5, depth: 3.6 };
 const BEYOND = 10;
+/** Half the side of the street. Nothing can be thrown further. */
+const STREET = 80;
 
 interface TerraceOptions {
 	wall: number;
@@ -19,7 +21,7 @@ interface TerraceOptions {
 /** Flat roof with a low wall around and a hut where the stairs come out. */
 export const terrace = defineObject<TerraceOptions>((room, _at, { wall, coping, roof, door }) => {
 	const { materials } = room;
-	const { left, right, back, front, height } = room.definition.bounds;
+	const { left, right, back, front, height, drop = 0 } = room.definition.bounds;
 	const width = right - left + WALL.thick * 2;
 	const middle = (left + right) / 2;
 	const depth = front - back + WALL.thick + BEYOND;
@@ -34,7 +36,7 @@ export const terrace = defineObject<TerraceOptions>((room, _at, { wall, coping, 
 	const hutLeft = door - HUT.width / 2;
 	const low = (size: [number, number, number], at: [number, number, number]) => {
 		room.solid(new BoxGeometry(...size), plaster, at);
-		room.decor(materials.box(size[0] + 0.14, 0.12, size[2] + 0.14, 0.02), stone, [at[0], WALL.height + 0.06, at[2]]);
+		room.solid(materials.box(size[0] + 0.14, 0.12, size[2] + 0.14, 0.02), stone, [at[0], WALL.height + 0.06, at[2]]);
 	};
 	const long = hutLeft - left + WALL.thick;
 	low([long, WALL.height, WALL.thick], [left - WALL.thick + long / 2, WALL.height / 2, back - WALL.thick / 2]);
@@ -52,11 +54,12 @@ export const terrace = defineObject<TerraceOptions>((room, _at, { wall, coping, 
 	}
 	room.block([HUT.width + 0.6, 0.18, HUT.depth + 0.9], materials.matte(roof), [door, HUT.height + 0.09, back - HUT.depth / 2 + 0.1], { corner: 0.02 });
 
-	// The low walls go on up, unseen, except at the sides: what is thrown over those comes back on its own
+	// Things can go over the low walls and down to the street, but not towards the person, nor onto the hut, where they could not be seen
 	const guard = (size: [number, number, number], at: [number, number, number]) => room.collider(ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2), at);
-	guard([width, height, 0.4], [middle, height / 2, back - 0.2]);
+	guard([HUT.width, height, 0.4], [door, height / 2, back - 0.2]);
 	guard([width, height, 0.4], [middle, height / 2, front + 0.2]);
 	guard([width, 0.4, front - back], [middle, height + 0.2, (front + back) / 2]);
+	room.collider(ColliderDesc.cuboid(STREET, 0.5, STREET), [middle, -drop - 0.5, 0]);
 	return {};
 });
 

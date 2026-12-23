@@ -12,6 +12,8 @@ export interface RoomBounds {
 	/** Where the room ends on the side of the camera. */
 	front: number;
 	height: number;
+	/** In the open air, how far down the street is. What goes over the edge falls all the way before coming back. */
+	drop?: number;
 }
 
 export interface RoomLook {

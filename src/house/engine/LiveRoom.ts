@@ -35,6 +35,12 @@ import type { Achieve } from "../achievements/catalogue";
 
 const STEP = 1 / 60;
 const GRAVITY = 19;
+/** Below this, something is no longer in the room. */
+const UNDER_FLOOR = -2;
+/** From leaving a room in the open air until coming back: enough to reach the street and bounce. */
+const SECONDS_OUT = 3;
+/** How much of a knock down in the street is heard from above. */
+const FROM_AFAR = 0.25;
 
 /** What changes in a room as the collection grows. */
 export interface RoomProgress {
@@ -503,22 +509,26 @@ export class LiveRoom implements RoomServices {
 		this.world.step();
 		for (const item of this.items) {
 			const jolt = item.afterStep(STEP, GRAVITY);
+			const isOut = item.position.y < UNDER_FLOOR;
+			item.outFor = isOut ? item.outFor + STEP : 0;
 			if (jolt) {
-				this.sound.knock(this.materialAt(item.position), jolt, item.material);
-				if (item.wasThrown && jolt > 6) this.camera.shake(Math.min(jolt / 70, 0.25));
+				this.sound.knock(this.materialAt(item.position), isOut ? jolt * FROM_AFAR : jolt, item.material);
+				if (item.wasThrown && jolt > 6 && !isOut) this.camera.shake(Math.min(jolt / 70, 0.25));
 			}
-			if (item.thrown && !item.isGuided && (item.isStill || item.body.isSleeping())) this.land(item, false);
-			if (!item.isGuided && this.isLost(item)) this.recover(item);
+			if (item.isGuided) continue;
+			if (this.isLost(item)) this.recover(item);
+			else if (item.thrown && !isOut && (item.isStill || item.body.isSleeping())) this.land(item, false);
 		}
 		// All at once: two that touch would keep waking each other up
 		const awake = this.items.filter((item) => !item.isGuided && !item.body.isSleeping());
 		if (awake.every((item) => item.isStill)) awake.forEach((item) => item.sleep());
 	}
 
-	/** Thrown so hard that it left the room. */
-	private isLost({ position: { x, y, z } }: Item) {
-		const { left, right, back, front } = this.definition.bounds;
-		return y < -2 || x < left - 6 || x > right + 6 || z < back - 6 || z > front + 6;
+	/** Thrown so hard that it left the room. With a street below, it has time to fall there. */
+	private isLost({ position: { x, y, z }, outFor }: Item) {
+		const { left, right, back, front, drop } = this.definition.bounds;
+		if (drop) return outFor > SECONDS_OUT;
+		return y < UNDER_FLOOR || x < left - 6 || x > right + 6 || z < back - 6 || z > front + 6;
 	}
 
 	private land(item: Item, isLost: boolean) {

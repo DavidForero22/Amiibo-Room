@@ -72,6 +72,8 @@ export class Item {
 	wasThrown = false;
 	/** Somebody has picked it up since the room was opened. */
 	wasCarried = false;
+	/** Seconds it has been falling out of the room. */
+	outFor = 0;
 	/** On its way since it was thrown, until it lands or somebody touches it. */
 	thrown?: { by: Thrower; from: Vector3 };
 	private readonly previousPosition = new Vector3();
