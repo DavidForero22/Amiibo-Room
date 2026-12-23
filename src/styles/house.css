@@ -440,6 +440,11 @@
     text-shadow: 0 1px 3px #000, 0 0 8px #000;
 }
 
+/* Clear of the slope of the roof */
+.house-map-cell:first-child:not([data-state="closed"]) .house-map-name {
+    margin-left: 4.5%;
+}
+
 .house-map-next {
     color: var(--house-go);
     font-size: 0.9rem;
