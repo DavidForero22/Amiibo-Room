@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IconType } from "react-icons";
 import { IoGridOutline, IoPulseOutline, IoSettingsOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
+import { useMotion } from "../../context/MotionContext";
 import type { HouseEngine } from "../engine/HouseEngine";
 
 interface Props {
@@ -35,9 +36,21 @@ interface Light {
 	slides: boolean;
 }
 
+/** While a window is open, the tool it came from stays lit. */
+const isWindowOpen = () => document.querySelector("dialog[open]") !== null;
+
+/** The answer of the tools that act at once. */
+const bounce = (button: HTMLElement) =>
+	button.querySelector(".house-tools-icon")?.animate(
+		{ transform: ["scale(1)", "scale(1.45)", "scale(0.88)", "scale(1.14)", "scale(1)"], offset: [0, 0.3, 0.58, 0.8, 1] },
+		{ duration: 520, easing: "ease-in-out" }
+	);
+
 /** What can be done to the whole room at once, the achievements and the options. */
 const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOptions }) => {
 	const { t } = useTranslation();
+	const { reduceMotion } = useMotion();
+	const strip = useRef<HTMLDivElement>(null);
 	const [isMuted, setIsMuted] = useState(false);
 	const [light, setLight] = useState<Light | null>(null);
 
@@ -63,9 +76,30 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 		}));
 	const putOut = () => setLight((before) => before && { ...before, isOn: false });
 
+	const press = (tool: Tool, button: HTMLElement) => {
+		if (tool.opensDialog) lightUp(tool, button);
+		else if (!reduceMotion) bounce(button);
+		tool.onClick(button);
+	};
+
+	const isOn = light?.isOn ?? false;
+	useEffect(() => {
+		if (!isOn) return;
+		// After a window the pointer may be far away, and it would never leave the strip
+		const onDown = ({ target }: PointerEvent) => {
+			if (!isWindowOpen() && !strip.current?.contains(target as Node)) putOut();
+		};
+		window.addEventListener("pointerdown", onDown);
+		return () => window.removeEventListener("pointerdown", onDown);
+	}, [isOn]);
+
 	return (
 		<div className="house-tools">
-			<div onPointerLeave={putOut} onBlur={putOut}>
+			<div
+				ref={strip}
+				onPointerLeave={() => isWindowOpen() || putOut()}
+				onBlur={({ currentTarget }) => isWindowOpen() || currentTarget.matches(":hover") || putOut()}
+			>
 				<i
 					className="house-tools-light"
 					aria-hidden="true"
@@ -80,11 +114,13 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 						data-lit={(light?.isOn && light.tool === tool.id) || undefined}
 						aria-pressed={tool.isPressed}
 						aria-haspopup={tool.opensDialog && "dialog"}
-						onClick={({ currentTarget }) => tool.onClick(currentTarget)}
+						onClick={({ currentTarget }) => press(tool, currentTarget)}
 						onPointerEnter={({ currentTarget }) => lightUp(tool, currentTarget)}
 						onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && lightUp(tool, currentTarget)}
 					>
-						<tool.Icon aria-hidden="true" />
+						<i className="house-tools-icon">
+							<tool.Icon aria-hidden="true" />
+						</i>
 						<span>{tool.name}</span>
 					</button>
 				))}

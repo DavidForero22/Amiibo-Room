@@ -324,6 +324,10 @@
     background: radial-gradient(closest-side, rgb(255 246 225 / 0.32), transparent);
 }
 
+.house-tools-icon {
+    display: grid;
+}
+
 .house-tools svg {
     width: 22px;
     height: 22px;
