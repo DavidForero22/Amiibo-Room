@@ -1,8 +1,9 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { PlaneGeometry, PointLight } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { rainGlass } from "../../objects/rainGlass";
 import type { BackOpening } from "../../objects/roomShell";
+import { followDaylight } from "../../objects/weather/daylight";
+import { skyGlass } from "../../objects/weather/skyGlass";
 
 interface BackWindowOptions {
 	/** The same hole given to the room shell. */
@@ -11,7 +12,7 @@ interface BackWindowOptions {
 	sill: number;
 }
 
-/** Window over the sink, with the rainy city behind and room for two on the sill. */
+/** Window over the sink, with the city behind and room for two on the sill. */
 export const backWindow = defineObject<BackWindowOptions>((room, _at, { opening, frame, sill }) => {
 	const { materials } = room;
 	const { back } = room.definition.bounds;
@@ -30,10 +31,11 @@ export const backWindow = defineObject<BackWindowOptions>((room, _at, { opening,
 	room.slotRow([left + 0.55, bottom + 0.07, back + 0.24], [right - 0.55, bottom + 0.07, back + 0.24], 2);
 	room.collider(ColliderDesc.cuboid(width / 2, height / 2, 0.05), [x, y, back - 0.2]);
 
-	room.decor(new PlaneGeometry(9, 6.6), rainGlass(room), [x + 0.4, 4, back - 2], {
+	room.decor(new PlaneGeometry(9, 6.6), skyGlass(room, 9 / 6.6), [x + 0.4, 4, back - 2], {
 		castShadow: false, receiveShadow: false, moves: true,
 	});
-	const night = room.ambientLight(new PointLight(0x8fb4d8, 9, 7, 1.5));
-	night.position.set(x, y, back + 0.9);
+	const glow = room.ambientLight(new PointLight(0x8fb4d8, 9, 7, 1.5));
+	glow.position.set(x, y, back + 0.9);
+	followDaylight(room, glow, 11);
 	return {};
 });

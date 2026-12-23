@@ -3,12 +3,13 @@ import { BoxGeometry, PlaneGeometry, SpotLight } from "three";
 import { defineObject } from "../engine/defineObject";
 import { vec } from "../engine/math";
 import type { Side } from "../engine/passage";
-import { rainGlass } from "./rainGlass";
 import type { Opening } from "./roomShell";
+import { followDaylight } from "./weather/daylight";
+import { skyGlass } from "./weather/skyGlass";
 
 const SLAT_GAP = 0.185;
 
-interface RainWindowOptions {
+interface BlindWindowOptions {
 	/** The same hole given to the room shell. */
 	opening: Opening;
 	frame: number;
@@ -18,10 +19,10 @@ interface RainWindowOptions {
 }
 
 /**
- * Window on the left wall: blinds, a rainy city and the street light that comes
- * through them. That street light is the room's only one with shadows.
+ * Window on the left wall: blinds, the city and the light that comes through
+ * them, from a street lamp or from the sun. That light is the room's only one with shadows.
  */
-export const rainWindow = defineObject<RainWindowOptions>((room, _at, { opening, frame, sill, side }) => {
+export const blindWindow = defineObject<BlindWindowOptions>((room, _at, { opening, frame, sill, side }) => {
 	const { left } = room.definition.bounds;
 	const { from, to, bottom, top } = opening;
 	const { materials } = room;
@@ -41,11 +42,12 @@ export const rainWindow = defineObject<RainWindowOptions>((room, _at, { opening,
 	}
 	room.collider(ColliderDesc.cuboid(0.05, height / 2, width / 2), [left - 0.2, middle.y, middle.z]);
 
-	room.decor(new PlaneGeometry(11, 8), rainGlass(room), [left - 2.3, 3.4, middle.z - 1], {
+	room.decor(new PlaneGeometry(11, 8), skyGlass(room, 11 / 8), [left - 2.3, 3.4, middle.z - 1], {
 		rotation: [0, Math.PI / 2, 0], castShadow: false, receiveShadow: false, moves: true,
 	});
 
 	const street = room.ambientLight(new SpotLight(0xff9a45, 520, 30, 0.42, 0.35, 1.6));
+	followDaylight(room, street, 700);
 	street.position.set(left - 7.2, 7.4, middle.z - 0.9);
 	street.target.position.set(-1, 0.4, 0.4);
 	street.castShadow = true;

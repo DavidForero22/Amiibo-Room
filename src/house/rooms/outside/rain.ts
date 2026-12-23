@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, LineSegments, ShaderMaterial } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { lerp, randomBetween } from "../../engine/math";
-import { ambience } from "./ambience";
+import { weather } from "../../objects/weather/weather";
 
 /** In a downpour. The usual rain has just over half. */
 const DROPS = 1150;
@@ -11,7 +11,7 @@ const LENGTH = 0.42;
 /** Rain over the street, as much as the sky says. The porch keeps it off the door. */
 export const rain = defineObject((room) => {
 	const { materials } = room;
-	const { mood } = room.get(ambience);
+	const { mood } = room.get(weather);
 	const points = new Float32Array(DROPS * 6);
 	const ends = new Float32Array(DROPS * 2);
 	const speeds = new Float32Array(DROPS * 2);

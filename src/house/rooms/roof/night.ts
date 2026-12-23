@@ -1,7 +1,7 @@
 import { BackSide, CylinderGeometry, HemisphereLight, MeshBasicMaterial, PointLight, RepeatWrapping } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween } from "../../engine/math";
-import { drawCity } from "../../objects/rainGlass";
+import { drawBuildings } from "../../objects/weather/buildings";
 
 const DISTANCE = 66;
 
@@ -25,6 +25,15 @@ export const night = defineObject((room) => {
 	around(16, 62, materials.paint(512, 512, drawStars), 5);
 	return {};
 });
+
+const drawCity = (context: CanvasRenderingContext2D, width: number, height: number) => {
+	const sky = context.createLinearGradient(0, 0, 0, height);
+	sky.addColorStop(0, "#141a2c");
+	sky.addColorStop(1, "#6b3a26");
+	context.fillStyle = sky;
+	context.fillRect(0, 0, width, height);
+	drawBuildings(context, width, height);
+};
 
 const drawStars = (context: CanvasRenderingContext2D, width: number, height: number) => {
 	const sky = context.createLinearGradient(0, 0, 0, height);

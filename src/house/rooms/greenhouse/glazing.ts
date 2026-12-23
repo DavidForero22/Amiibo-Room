@@ -1,9 +1,9 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { PlaneGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { rainGlass } from "../../objects/rainGlass";
 import type { BackOpening, Opening } from "../../objects/roomShell";
-import { drawGarden } from "./gardenView";
+import { skyGlass } from "../../objects/weather/skyGlass";
+import { GARDEN } from "./gardenView";
 
 const BAR = 0.09;
 
@@ -14,7 +14,7 @@ interface GlazingOptions {
 	frame: number;
 }
 
-/** White bars, beams overhead and the garden in the rain. There is no glass: nobody would tell. */
+/** White bars, beams overhead and the garden. There is no glass: nobody would tell. */
 export const glazing = defineObject<GlazingOptions>((room, _at, { back, side, frame }) => {
 	const { materials } = room;
 	const bounds = room.definition.bounds;
@@ -37,8 +37,8 @@ export const glazing = defineObject<GlazingOptions>((room, _at, { back, side, fr
 
 	for (let x = bounds.left + 1.6; x < bounds.right; x += 2.2) bar([0.14, 0.24, 9.4], [x, bounds.height - 0.1, 0.8]);
 
-	const garden = rainGlass(room, drawGarden);
-	const far = { castShadow: false, receiveShadow: false };
+	const garden = skyGlass(room, 1.6, GARDEN);
+	const far = { castShadow: false, receiveShadow: false, moves: true };
 	room.decor(new PlaneGeometry(17, 9.5), garden, [middle.x, 3.9, bounds.back - 2.4], far);
 	room.decor(new PlaneGeometry(14, 9.5), garden, [bounds.left - 2.4, 3.9, center.z], { ...far, rotation: [0, Math.PI / 2, 0] });
 	return {};

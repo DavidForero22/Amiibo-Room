@@ -473,7 +473,7 @@ const es: Catalog = {
 			},
 			ask: {
 				title: "¿Traemos tu cielo a la casa?",
-				body: "Con tu ubicación, en la calle amanecerá, anochecerá, lloverá o nevará como donde estás. Si aceptas, el navegador te pedirá permiso.",
+				body: "Con tu ubicación, en la calle y por las ventanas amanecerá, anochecerá, lloverá o nevará como donde estás. Si aceptas, el navegador te pedirá permiso.",
 				sent: "Se envía a Open-Meteo, el servicio del tiempo, redondeada a unos 10 km. Puede conservarla en sus registros hasta 90 días.",
 				kept: "Nosotros no la guardamos. En este navegador solo queda que aceptaste y el último tiempo recibido.",
 				free: "Puedes quitarlo cuando quieras, y sin ella el juego es el mismo.",
@@ -482,7 +482,7 @@ const es: Catalog = {
 			},
 			stop: {
 				title: "Estás usando el tiempo de tu zona",
-				body: "Si dejas de usarlo, se borra lo guardado y la calle seguirá la hora de tu dispositivo. Para retirar también el permiso, hazlo en los ajustes del sitio de tu navegador.",
+				body: "Si dejas de usarlo, se borra lo guardado y el cielo seguirá la hora de tu dispositivo. Para retirar también el permiso, hazlo en los ajustes del sitio de tu navegador.",
 				yes: "Dejar de usarlo",
 				no: "Seguir así",
 			},

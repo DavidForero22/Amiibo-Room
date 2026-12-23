@@ -1,12 +1,12 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
+import { weather } from "../../objects/weather/weather";
 import { PLAN } from "../../plan";
 import { ambience } from "./ambience";
 import { ball } from "./ball";
 import { delivery } from "./delivery";
 import { doorHole, frontDoor } from "./frontDoor";
 import { houseFront } from "./houseFront";
-import { lightning } from "./lightning";
 import { mailbox } from "./mailbox";
 import { parcel } from "./parcel";
 import { porch, PORCH_FLOOR } from "./porch";
@@ -70,12 +70,12 @@ export default defineRoom({
 
 	objects: [
 		// First: the rest take the light from it
+		place(weather, {}),
 		place(ambience, {}),
 		place(skyline, {}),
 		place(street, {}),
 		place(rain, {}),
 		place(snow, { layers: SNOW_LAYERS, ground: snowyGround(-4) }),
-		place(lightning, {}),
 
 		place(houseFront, {
 			siding: COLORS.siding, trim: COLORS.trim, roof: COLORS.roof, door: doorHole(0), windows: WINDOWS,

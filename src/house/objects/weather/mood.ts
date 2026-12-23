@@ -2,7 +2,7 @@ import { Color } from "three";
 import { approach, clamp, lerp } from "../../engine/math";
 import type { Sky } from "../../engine/sky";
 
-/** The light out here at one moment. Everything in the street takes it from here. */
+/** The light outside at one moment. The street and the windows take it from here. */
 interface Light {
 	zenith: Color;
 	horizon: Color;
@@ -51,7 +51,7 @@ const grey = new Color();
 const COLORS = ["zenith", "horizon", "clouds", "city", "fog", "above", "below", "sun"] as const;
 const AMOUNTS = ["ambient", "sunlight", "night", "cover", "mist", "rain", "snow", "storm"] as const;
 
-/** Everything about a sky that can be seen from the street. */
+/** Everything about a sky that can be seen. */
 export const moodOf = ({ sunHeight, weather, strength }: Sky): Mood => {
 	const next = HOURS.findIndex(([height]) => sunHeight < height);
 	const [b, a] = next < 0 ? [HOURS.length - 1, HOURS.length - 1] : [next, Math.max(0, next - 1)];

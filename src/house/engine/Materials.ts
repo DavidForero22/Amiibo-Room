@@ -11,7 +11,7 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 type Disposable = { dispose: () => void };
-type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void;
+export type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void;
 
 /** Materials that differ only in colour share a finish, and can be drawn together. */
 const withFinish = <M extends MeshStandardMaterial>(material: M, finish: string): M => {

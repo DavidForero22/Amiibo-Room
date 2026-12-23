@@ -6,6 +6,7 @@ import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { wallShelf } from "../../objects/wallShelf";
+import { weather } from "../../objects/weather/weather";
 import { ambience } from "./ambience";
 import { backWindow } from "./backWindow";
 import { counter } from "./counter";
@@ -58,6 +59,7 @@ export default defineRoom({
 
 	// Figures fill the furniture in this order
 	objects: [
+		place(weather, { isIndoors: true }),
 		place(roomShell, {
 			wall: COLORS.wall, trim: COLORS.trim, ceiling: 0x1c2320, tiles: ["#a39474", "#38524a"],
 			backOpenings: [WINDOW, doorOpening(BEDROOM_DOOR_X), doorOpening(LIVING_ROOM_DOOR_X), doorOpening(GARAGE_DOOR_X)],

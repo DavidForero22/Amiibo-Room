@@ -474,7 +474,7 @@ const en = {
 			},
 			ask: {
 				title: "Bring your sky to the house?",
-				body: "With your location, the street will have the same sunrise, sunset, rain or snow as where you are. If you accept, the browser will ask for permission.",
+				body: "With your location, the street and the windows will have the same sunrise, sunset, rain or snow as where you are. If you accept, the browser will ask for permission.",
 				sent: "It is sent to Open-Meteo, the weather service, rounded to about 10 km. It may stay in their logs for up to 90 days.",
 				kept: "We do not store it. This browser only keeps that you accepted and the last weather received.",
 				free: "You can turn it off at any time, and the game is the same without it.",
@@ -483,7 +483,7 @@ const en = {
 			},
 			stop: {
 				title: "You are using your local weather",
-				body: "If you stop, what was saved is deleted and the street follows the clock of your device. To take back the permission too, use the site settings of your browser.",
+				body: "If you stop, what was saved is deleted and the sky follows the clock of your device. To take back the permission too, use the site settings of your browser.",
 				yes: "Stop using it",
 				no: "Keep it",
 			},

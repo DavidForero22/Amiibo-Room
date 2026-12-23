@@ -6,6 +6,7 @@ import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { shelf } from "../../objects/shelf";
 import { wallShelf } from "../../objects/wallShelf";
+import { weather } from "../../objects/weather/weather";
 import { ambience } from "./ambience";
 import { boxes } from "./boxes";
 import { cobweb } from "./cobweb";
@@ -53,6 +54,7 @@ export default defineRoom({
 
 	// Figures fill the furniture in this order
 	objects: [
+		place(weather, { isIndoors: true }),
 		place(roomShell, { wall: COLORS.wall, trim: COLORS.trim, ceiling: 0x2a201b, backOpenings: [doorOpening(LIBRARY_DOOR_X), doorOpening(ROOF_DOOR_X)] }),
 		place(rafters, { wood: COLORS.darkWood, boards: 0x4a382e }),
 		place(roundWindow, { at: [...WINDOW, -4], radius: 1.1, frame: COLORS.darkWood }),

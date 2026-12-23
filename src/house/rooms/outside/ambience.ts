@@ -2,9 +2,8 @@ import { Fog, HemisphereLight, PointLight, SpotLight } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { lerp, vec } from "../../engine/math";
 import { isDark, type Sky } from "../../engine/sky";
-import { blendMood, moodOf, type Mood } from "./mood";
+import { weather } from "../../objects/weather/weather";
 
-const BLEND_SPEED = 1.1;
 const CITY_GLOW = 16;
 /** The sun is this far, so that its light reaches the whole street. */
 const SUN_DISTANCE = 150;
@@ -12,17 +11,10 @@ const SUN_ANGLE = 0.75;
 /** Only what is around the garden casts shadows. */
 const SHADOW_RADIUS = 17;
 
-export interface Ambience {
-	/** The light there is now. It changes by itself: read it on every frame. */
-	mood: Mood;
-	/** From 0 to 1, set by the lightning. */
-	flash: number;
-}
-
 /** Sunlight, the glow of the city on the clouds, and the mist where the street gets lost. */
-export const ambience = defineObject<object, Ambience>((room) => {
-	const mood = moodOf(room.sky);
-	const api: Ambience = { mood, flash: 0 };
+export const ambience = defineObject((room) => {
+	const outside = room.get(weather);
+	const { mood } = outside;
 
 	const fog = (room.scene.fog = new Fog(0, 30, 78));
 	const around = room.ambientLight(new HemisphereLight());
@@ -40,10 +32,8 @@ export const ambience = defineObject<object, Ambience>((room) => {
 	room.scene.add(sun.target);
 
 	let shown: Sky | undefined;
-	let goal = mood;
 	const followSky = () => {
 		shown = room.sky;
-		goal = moodOf(shown);
 		// Always from the street side: the house looks at the sun all day
 		const up = Math.max(0.24, Math.sin((shown.sunHeight * Math.PI) / 180));
 		const towards = vec(shown.sunSide * 0.85, up, 0.75).normalize();
@@ -53,16 +43,14 @@ export const ambience = defineObject<object, Ambience>((room) => {
 	followSky();
 
 	return {
-		api,
-		onFrame: (dt) => {
+		onFrame: () => {
 			if (shown !== room.sky) followSky();
-			blendMood(mood, goal, BLEND_SPEED, dt);
 			fog.color.copy(mood.fog);
 			fog.near = lerp(30, 10, mood.mist);
 			fog.far = lerp(lerp(120, 78, mood.night), 62, mood.mist);
 			around.color.copy(mood.above);
 			around.groundColor.copy(mood.below);
-			around.intensity = mood.ambient + api.flash * 1.6;
+			around.intensity = mood.ambient + outside.flash * 1.6;
 			front.intensity = CITY_GLOW * mood.night;
 			sun.color.copy(mood.sun);
 			sun.intensity = mood.sunlight;

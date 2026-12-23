@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, MeshStandardMaterial, PlaneGeometry, Points, ShaderMaterial, type Mesh } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { approach, lerp, randomBetween, vec, type Triple } from "../../engine/math";
-import { ambience } from "./ambience";
+import { weather } from "../../objects/weather/weather";
 
 const FLAKES = 900;
 const AREA = { left: -26, right: 30, back: -0.6, front: 13, height: 13 };
@@ -27,7 +27,7 @@ interface SnowOptions {
 /** Flakes in the air, and a white layer that grows while it snows. */
 export const snow = defineObject<SnowOptions>((room, _at, { layers, ground: [from, to] }) => {
 	const { materials } = room;
-	const { mood } = room.get(ambience);
+	const { mood } = room.get(weather);
 
 	const geometry = materials.keep(new BufferGeometry());
 	const points = new Float32Array(FLAKES * 3);

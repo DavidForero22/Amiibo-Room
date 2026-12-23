@@ -1,15 +1,16 @@
 import { defineRoom } from "../../engine/defineRoom";
 import { place } from "../../engine/defineObject";
+import { blindWindow } from "../../objects/blindWindow";
 import { cartridge } from "../../objects/cartridge";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
 import { floorLamp } from "../../objects/floorLamp";
 import { neonSign } from "../../objects/neonSign";
-import { rainWindow } from "../../objects/rainWindow";
 import { roomShell } from "../../objects/roomShell";
 import { shelf } from "../../objects/shelf";
 import { sodaCan } from "../../objects/sodaCan";
+import { weather } from "../../objects/weather/weather";
 import { ambience } from "./ambience";
 import { GAMEPAD_TUBES } from "./gamepadTubes";
 import { television } from "./television";
@@ -50,6 +51,7 @@ export default defineRoom({
 
 	// Figures fill the furniture in this order
 	objects: [
+		place(weather, { isIndoors: true }),
 		place(roomShell, { wall: COLORS.wall, trim: COLORS.trim, ceiling: 0x281517, opening: WINDOW, backOpenings: [doorOpening(LIBRARY_DOOR_X), doorOpening(KITCHEN_DOOR_X), doorOpening(BATHROOM_DOOR_X)] }),
 		place(ambience, {}),
 
@@ -67,7 +69,7 @@ export default defineRoom({
 		place(door, { at: [BATHROOM_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x3c6d6c, light: 0xbfe6dc }),
 		place(floorLamp, { at: [9.3, 0, 0.4], pole: COLORS.dark, shade: 0xe9c99a, light: 0xffa84d }),
 		place(coffeeTable, { at: [-0.9, 0, 2], top: COLORS.walnut, legs: COLORS.dark, rug: ["#c8452c", "#e8a03a", "#1f5b57", "#e9d6b0", "#c8452c"] }),
-		place(rainWindow, { side: "out", opening: WINDOW, frame: COLORS.cream, sill: COLORS.walnut }),
+		place(blindWindow, { side: "out", opening: WINDOW, frame: COLORS.cream, sill: COLORS.walnut }),
 
 		place(cushion, { at: [2.6, 0.4, 1.9], color: COLORS.mustard }),
 		place(cushion, { at: [3.6, 0.4, 2.9], color: COLORS.teal }),

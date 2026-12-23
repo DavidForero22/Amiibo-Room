@@ -17,7 +17,8 @@
     color-scheme: dark;
     position: fixed;
     inset: 0;
-    overflow: hidden;
+    /* Not "hidden": the focus could still scroll it */
+    overflow: clip;
     background: var(--house-ground);
     color: var(--house-ink);
     font-family: var(--font-body);
@@ -165,7 +166,7 @@
     height: 20px;
 }
 
-.house-title .house-weather a {
+.house-title .house-weather-credit {
     min-height: 32px;
     padding: 0 10px;
     border-radius: 8px;

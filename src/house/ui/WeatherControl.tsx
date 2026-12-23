@@ -2,8 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoLocationOutline } from "react-icons/io5";
 import type { SkyControls } from "./useSky";
-
-const SERVICE_URL = "https://open-meteo.com/";
+import WeatherCredit from "./WeatherCredit";
 
 /** Out in the street: to use the real weather, saying first what the location is for. */
 const WeatherControl: React.FC<{ controls: SkyControls }> = ({ controls }) => {
@@ -21,8 +20,7 @@ const WeatherControl: React.FC<{ controls: SkyControls }> = ({ controls }) => {
 					{status === "loading" ? t("house.weather.loading") : isOn ? t(`house.weather.now.${sky.weather}`) : t("house.weather.use")}
 				</span>
 			</button>
-			{/* The service asks for this link next to its data */}
-			{isOn && <a href={SERVICE_URL} target="_blank" rel="noreferrer">{t("house.weather.credit")}</a>}
+			{isOn && <WeatherCredit />}
 			{(status === "denied" || status === "failed") && <p role="alert">{t(`house.weather.${status}`)}</p>}
 			{isAsking && (
 				<WeatherDialog

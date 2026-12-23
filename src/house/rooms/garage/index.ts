@@ -5,6 +5,7 @@ import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { shelf } from "../../objects/shelf";
 import { wallShelf } from "../../objects/wallShelf";
+import { weather } from "../../objects/weather/weather";
 import { ambience } from "./ambience";
 import { car } from "./car/car";
 import { headlights } from "./car/headlights";
@@ -56,6 +57,7 @@ export default defineRoom({
 
 	// Figures fill the furniture in this order
 	objects: [
+		place(weather, { isIndoors: true }),
 		place(roomShell, {
 			wall: COLORS.wall, trim: COLORS.trim, ceiling: 0x27221d, tiles: ["#7d7a72", "#76736b"],
 			backOpenings: [doorOpening(DOOR_X), SHUTTER],

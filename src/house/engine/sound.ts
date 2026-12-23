@@ -202,9 +202,9 @@ export class Sound {
 	}
 
 	/** Far away and long. */
-	thunder() {
-		this.hiss({ frequency: 260, to: 60, focus: 0.3, volume: 0.5, duration: 3.2, filter: "lowpass", attack: 0.25 });
-		this.tone({ frequency: 58, to: 30, volume: 0.3, duration: 2.4, attack: 0.3 });
+	thunder(volume = 1) {
+		this.hiss({ frequency: 260, to: 60, focus: 0.3, volume: 0.5 * volume, duration: 3.2, filter: "lowpass", attack: 0.25 });
+		this.tone({ frequency: 58, to: 30, volume: 0.3 * volume, duration: 2.4, attack: 0.3 });
 	}
 
 	fanfare(root = 523) {
