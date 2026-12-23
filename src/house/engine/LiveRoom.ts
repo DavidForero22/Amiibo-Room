@@ -22,6 +22,7 @@ import { LightSwitch } from "./lights";
 import { Materials } from "./Materials";
 import { randomBetween, vec, type Triple } from "./math";
 import { mergeStatics } from "./mergeStatics";
+import { meshesOf, type Touchable } from "./Outline";
 import type { RoomCamera } from "./RoomCamera";
 import type { Sound, SoundMaterial } from "./sound";
 import { keepInside, surfaceBelow, type Surface } from "./surfaces";
@@ -546,15 +547,16 @@ export class LiveRoom implements RoomServices {
 		this.sound.whoosh(8);
 	}
 
-	private wire({ label, touch = [], onTap, onFigureDropped, dropPoint, onFrame }: ObjectParts<unknown>) {
+	private wire({ label, touch = [], outline = touch, isLocked = () => false, onTap, onFigureDropped, dropPoint, onFrame }: ObjectParts<unknown>) {
 		if (onFrame) this.onFrame(onFrame);
 		if (!onTap && !onFigureDropped) return;
 		const receiver =
 			onFigureDropped && label && dropPoint ? { label, point: dropPoint, take: onFigureDropped } : undefined;
 		if (receiver) this.receivers.push(receiver);
-		for (const target of touch) {
-			target.traverse((part) => Object.assign(part.userData, { tap: onTap, receiver }));
-			if (!this.obstacles.includes(target)) this.obstacles.push(target);
+		const touchable: Touchable | undefined = onTap && { parts: meshesOf(outline), isLocked };
+		for (const part of meshesOf(touch)) {
+			Object.assign(part.userData, { tap: onTap, touchable, receiver });
+			if (!this.obstacles.includes(part)) this.obstacles.push(part);
 		}
 		if (label && onTap) this.tappables.push({ id: this.tappables.length, label, tap: onTap });
 	}

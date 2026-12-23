@@ -10,13 +10,13 @@ interface FloorLampOptions {
 
 const SHADE = { y: 3.55, height: 0.85, top: 0.45, bottom: 0.72 };
 
-/** Tall lamp with a fabric shade. Tap the shade to switch it. */
+/** Tall lamp with a fabric shade. Tap it to switch it. */
 export const floorLamp = defineObject<FloorLampOptions>((room, at, { pole, shade, light }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const metal = materials.matte(pole, { roughness: 0.6 });
-	room.solid(materials.cylinder(0.42, 0.46, 0.08), metal, [x, y + 0.04, z], { round: true });
-	room.solid(materials.cylinder(0.04, 0.04, 3.3, 12), metal, [x, y + 1.7, z], { round: true });
+	const foot = room.solid(materials.cylinder(0.42, 0.46, 0.08), metal, [x, y + 0.04, z], { round: true });
+	const stem = room.solid(materials.cylinder(0.04, 0.04, 3.3, 12), metal, [x, y + 1.7, z], { round: true });
 
 	const fabric = materials.keep(
 		new MeshStandardMaterial({
@@ -47,7 +47,7 @@ export const floorLamp = defineObject<FloorLampOptions>((room, at, { pole, shade
 
 	return {
 		label: "house.objects.lamp",
-		touch: [cone],
+		touch: [cone, stem, foot],
 		onTap: () => room.tapLamp(power),
 	};
 });

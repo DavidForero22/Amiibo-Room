@@ -13,6 +13,7 @@ import type { Item } from "./Item";
 import { LiveRoom, type RoomProgress, type Tappable } from "./LiveRoom";
 import { randomBetween, vec } from "./math";
 import type { Side } from "./passage";
+import { Outline } from "./Outline";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
 import type { Screen, ScreenId } from "./screen";
@@ -123,6 +124,7 @@ const TIDY_AFTER_SHAKE = 10;
 export class HouseEngine {
 	private readonly view: View;
 	private readonly camera: RoomCamera;
+	private readonly outline: Outline;
 	private readonly tweens = new Tweens();
 	private readonly sound = new Sound();
 	private readonly library = new FigureLibrary();
@@ -156,6 +158,7 @@ export class HouseEngine {
 	private disposed = false;
 	private itemsMoved = true;
 	private viewMoved = true;
+	private outlineChanging = false;
 	private lastTime = 0;
 	private sinceDrawn = 0;
 
@@ -180,6 +183,7 @@ export class HouseEngine {
 		this.tweens.reducedMotion = options.reducedMotion;
 		this.adaptsQuality = options.adaptsQuality;
 		this.view = new View(options.container, options.quality ?? initialQuality());
+		this.outline = new Outline(this.view.renderer);
 		const { canvas } = this.view;
 		canvas.tabIndex = 0;
 		canvas.setAttribute("role", "application");
@@ -513,6 +517,7 @@ export class HouseEngine {
 		this.camera.dispose();
 		this.library.dispose();
 		this.sound.dispose();
+		this.outline.dispose();
 		this.view.dispose();
 	}
 
@@ -556,6 +561,11 @@ export class HouseEngine {
 		this.pointer = new PointerInput({
 			canvas, room, hand, isEnabled, gesture: () => this.gesture, game: () => this.game, onTapItem: (item) => this.tapItem(item),
 			onCarry: this.events.onCarry, onDrop: this.events.onDrop, isKeeping: () => this.keepsOnTap, highlight: this.setHighlight,
+			hover: (target) => {
+				this.outline.point(target);
+				// Starts at once, even if the room is drawing few frames
+				this.outlineChanging = true;
+			},
 		});
 		const keyboard = new KeyboardInput({
 			canvas, room, hand, isEnabled, highlight: this.setHighlight, showName: (item) => this.showTag(item), say, keep: this.events.onKeep,
@@ -576,6 +586,7 @@ export class HouseEngine {
 		this.isCovered = false;
 		this.highlighted = null;
 		this.tagged = null;
+		this.outline.clear();
 		this.room?.dispose();
 		this.room = undefined;
 	}
@@ -596,7 +607,7 @@ export class HouseEngine {
 		if (this.adaptsQuality && this.speed.isStruggling(interval) && this.quality !== "low") this.setQuality(lowerQuality(this.quality));
 
 		// With everything still, phones draw half of the frames
-		const idle = !this.itemsMoved && !this.viewMoved && !this.tweens.active && !this.gesture && !this.game;
+		const idle = !this.itemsMoved && !this.viewMoved && !this.outlineChanging && !this.tweens.active && !this.gesture && !this.game;
 		if (idle && this.sinceDrawn < 1 / QUALITY[this.quality].idleFps - 0.004) return;
 		const dt = Math.min(this.sinceDrawn, 0.05);
 		this.sinceDrawn = 0;
@@ -608,6 +619,8 @@ export class HouseEngine {
 		room.update(dt);
 		this.viewMoved = this.camera.update(dt);
 		this.moveTag(dt);
+		if (this.staging || this.isHolding) this.outline.point(null);
+		this.outlineChanging = this.outline.update(dt);
 
 		const itemsMove = room.isMoving;
 		// Tweens move doors and the like
@@ -616,7 +629,10 @@ export class HouseEngine {
 		if (this.itemsMoved && !itemsMove) this.events.onRest();
 		this.itemsMoved = itemsMove;
 
-		this.camera.withShake(dt, () => this.view.render(dt));
+		this.camera.withShake(dt, () => {
+			this.view.render(dt);
+			this.outline.draw(this.view.camera);
+		});
 	};
 
 	private readonly onContextLost = (event: Event) => {

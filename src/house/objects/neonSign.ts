@@ -1,5 +1,5 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
-import { CatmullRomCurve3, Group, PointLight, TubeGeometry, Vector3 } from "three";
+import { CatmullRomCurve3, Group, PointLight, TubeGeometry, Vector3, type Mesh } from "three";
 import { defineObject } from "../engine/defineObject";
 import type { TextKey } from "../engine/text";
 
@@ -29,12 +29,13 @@ export const neonSign = defineObject<NeonSignOptions>((room, at, { tubes, width,
 	const { materials } = room;
 	const { x, y, z } = at;
 	const gases = new Map([[light, materials.glow(light, 4.5)]]);
+	const gasTubes: Mesh[] = [];
 	for (const { points, closed = false, straight, color = light } of tubes) {
 		const gas = gases.get(color) ?? materials.glow(color, 4.5);
 		gases.set(color, gas);
 		const path = points.map(([across, up]) => new Vector3(across, up, 0));
 		const curve = new CatmullRomCurve3(path, closed, "catmullrom", straight ? 0 : 0.5);
-		room.decor(new TubeGeometry(curve, points.length * (straight ? 6 : 10), 0.035, 8, closed), gas, [x, y, z], { castShadow: false });
+		gasTubes.push(room.decor(new TubeGeometry(curve, points.length * (straight ? 6 : 10), 0.035, 8, closed), gas, [x, y, z], { castShadow: false }));
 	}
 
 	// Thin tubes are hard to hit: the whole sign reacts
@@ -50,5 +51,5 @@ export const neonSign = defineObject<NeonSignOptions>((room, at, { tubes, width,
 	halo.position.set(x, y - 0.05, z + 1);
 	const power = room.lamp({ lights: [halo], glows: [...gases.values()], litAt, label });
 
-	return { label, touch: [touch], onTap: () => room.tapLamp(power) };
+	return { label, touch: [touch], outline: gasTubes, isLocked: () => !power.works, onTap: () => room.tapLamp(power) };
 });

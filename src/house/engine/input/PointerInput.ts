@@ -4,6 +4,7 @@ import type { Carry } from "../HouseEngine";
 import type { Item } from "../Item";
 import type { LiveRoom } from "../LiveRoom";
 import { clamp, vec } from "../math";
+import { touchableItem, type Touchable } from "../Outline";
 import type { GameControls } from "./game";
 import type { Gesture } from "./Gesture";
 
@@ -31,6 +32,8 @@ export interface PointerContext {
 	/** Tapping a figure keeps it: the one that would go is lit up. */
 	isKeeping: () => boolean;
 	highlight: (item: Item | null) => void;
+	/** What the mouse could act on, to outline it. */
+	hover: (target: Touchable | null) => void;
 }
 
 interface Press {
@@ -40,6 +43,7 @@ interface Press {
 	isTouch: boolean;
 	item?: Item;
 	tap?: () => void;
+	touchable?: Touchable;
 	moved: boolean;
 	lastX: number;
 }
@@ -59,6 +63,7 @@ export class PointerInput {
 		// Capture: it must decide before the camera controls see the event
 		canvas.addEventListener("pointerdown", this.onDown, { capture: true, signal });
 		canvas.addEventListener("wheel", this.onWheel, { capture: true, passive: false, signal });
+		canvas.addEventListener("pointerleave", () => context.hover(null), { signal });
 		window.addEventListener("pointermove", this.onMove, { signal });
 		window.addEventListener("pointerup", this.onUp, { signal });
 		window.addEventListener("pointercancel", this.onUp, { signal });
@@ -132,12 +137,16 @@ export class PointerInput {
 		if (!press) {
 			if (event.pointerType !== "mouse") return;
 			if (event.target === canvas && isEnabled()) this.showCursor(event);
-			else if (this.context.isKeeping()) this.context.highlight(null);
+			else {
+				this.context.hover(null);
+				if (this.context.isKeeping()) this.context.highlight(null);
+			}
 			return;
 		}
 		if (event.pointerId !== press.id) return;
 		if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_THRESHOLD) {
 			press.moved = true;
+			this.context.hover(null);
 			if (press.item && !hand.held) {
 				hand.pick(press.item);
 				canvas.style.cursor = "grabbing";
@@ -199,19 +208,21 @@ export class PointerInput {
 		return exact;
 	}
 
-	private findAt(x: number, y: number): Pick<Press, "item" | "tap"> {
+	private findAt(x: number, y: number): Pick<Press, "item" | "tap" | "touchable"> {
 		const { room } = this.context;
 		this.point(x, y);
 		const loose = room.items.filter((item) => !item.isGuided).map((item) => item.mesh);
 		const item: Intersection | undefined = this.ray.intersectObjects(loose, true)[0];
 		const fixed: Intersection | undefined = this.ray.intersectObjects(room.obstacles, false)[0];
 		if (item && (!fixed || item.distance < fixed.distance + 0.02)) return { item: item.object.userData.item as Item };
-		return { tap: fixed?.object.userData.tap as (() => void) | undefined };
+		const { tap, touchable } = (fixed?.object.userData ?? {}) as Pick<Press, "tap" | "touchable">;
+		return { tap, touchable };
 	}
 
 	private showCursor({ clientX, clientY }: PointerEvent) {
-		const { item, tap } = this.findAt(clientX, clientY);
-		const { canvas, isKeeping, highlight } = this.context;
+		const { item, tap, touchable } = this.findAt(clientX, clientY);
+		const { canvas, isKeeping, highlight, hover } = this.context;
+		hover(item ? touchableItem(item) : touchable ?? null);
 		const wouldKeep = isKeeping() && item?.figure !== undefined;
 		if (isKeeping()) highlight(wouldKeep ? item! : null);
 		canvas.style.cursor = wouldKeep ? "pointer" : item ? "grab" : tap ? "pointer" : "";

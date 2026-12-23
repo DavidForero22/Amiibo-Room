@@ -39,11 +39,12 @@ export const shelf = defineObject<ShelfOptions, ShelfApi>((room, at, { width, bo
 	const back = room.block(
 		[width, height, 0.12], materials.matte(backing, { roughness: 0.6 }), [x, y + height / 2, z - DEPTH / 2 + 0.06]
 	);
+	const pieces = [back];
 	for (const side of [-1, 1]) {
-		room.block([0.14, height, DEPTH], timber, [x + (side * width) / 2, y + height / 2, z]);
+		pieces.push(room.block([0.14, height, DEPTH], timber, [x + (side * width) / 2, y + height / 2, z]));
 	}
 	const tops = boards.map((board, i) => {
-		room.block([width, BOARD, DEPTH], timber, [x, y + board, z], { surface: "wood" });
+		pieces.push(room.block([width, BOARD, DEPTH], timber, [x, y + board, z], { surface: "wood" }));
 		const surface = room.surfaces.at(-1)!;
 		const top = y + board + BOARD / 2 + 0.01;
 		const reach = width / 2 - 0.62;
@@ -69,7 +70,8 @@ export const shelf = defineObject<ShelfOptions, ShelfApi>((room, at, { width, bo
 
 	return {
 		label,
-		touch: [back],
+		touch: pieces,
+		isLocked: () => !power.works,
 		onTap: () => room.tapLamp(power),
 		api: { boards: tops },
 	};

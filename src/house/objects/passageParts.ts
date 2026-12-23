@@ -75,6 +75,7 @@ export const passageParts = (
 	return {
 		label: known.label,
 		touch,
+		isLocked: () => !room.passage(side).isOpen,
 		onTap: () => {
 			if (room.passage(side).isOpen) return room.leaveBy(side);
 			refuse();

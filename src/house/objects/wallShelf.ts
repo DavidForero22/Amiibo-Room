@@ -50,6 +50,7 @@ export const wallShelf = defineObject<WallShelfOptions, WallShelfApi>((room, at,
 	return {
 		label,
 		touch: planks,
+		isLocked: () => !power.works,
 		onTap: () => room.tapLamp(power),
 		api: { isLit: () => power.on },
 	};

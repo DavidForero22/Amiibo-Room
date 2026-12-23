@@ -11,6 +11,10 @@ export interface ObjectParts<Api = undefined> {
 	/** The meshes that react to a tap or to a figure let go over them. */
 	touch?: Object3D[];
 	onTap?: () => void;
+	/** What is outlined under the pointer, if it is not the same as `touch`. */
+	outline?: Object3D[];
+	/** It cannot be used yet: its outline is grey. */
+	isLocked?: () => boolean;
 	/** A figure was let go over it. @returns false to send it back where it was. */
 	onFigureDropped?: (figure: Item) => boolean;
 	/** Where a figure waits while it is held over the object. */

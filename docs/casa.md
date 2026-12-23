@@ -30,6 +30,7 @@ El `index.ts` de un cuarto es una lista de lo que hay y dónde: mover un mueble 
 
 - Lo que un objeto crea a través de `room` (temporizadores, luces, sonidos, cuerpos físicos) se libera solo al salir del cuarto.
 - Si afecta a otro cuarto, se lo pide a la casa. Nunca lo toca directamente.
+- Al pasar el ratón, lo que se puede tocar o coger se rodea con un borde: **azul** si funciona y **gris** si aún faltan figuras (`engine/Outline.ts`). Sale solo a partir de `touch`. Un objeto que se desbloquea lo dice con `isLocked`, y si su zona tocable no tiene la forma que se ve, da otra en `outline`.
 - El motor une en un solo dibujo las piezas fijas con el mismo acabado, aunque sean de distinto color. **Conviene repetir acabados** (`roughness: 0.55` para la madera).
 
 ## Figuras
