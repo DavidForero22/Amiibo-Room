@@ -18,8 +18,6 @@ export interface EyepieceOptions {
 	reducedMotion: boolean;
 	onFocus: (focus: Focus | null) => void;
 	onFind: (id: SightId) => void;
-	/** It points somewhere else. */
-	onAim: (aim: Aim) => void;
 }
 
 /** In the empty sky over Orion, which everybody knows. Nothing is discovered by just opening it. */
@@ -71,7 +69,6 @@ export class Eyepiece {
 			if (this.isPaused) this.paint();
 		});
 		this.resizing.observe(canvas);
-		options.onAim(this.aim);
 		this.frame = requestAnimationFrame(this.onFrame);
 	}
 
@@ -109,13 +106,8 @@ export class Eyepiece {
 		const rise = clamp(this.aim.rise + y * degrees, -MAX_RISE, MAX_RISE);
 		// Near the poles a turn covers less sky
 		const turn = this.aim.turn + (x * degrees) / Math.max(0.12, Math.cos((rise * Math.PI) / 180));
-		this.point({ turn: mod(turn, 360), rise });
+		this.aim = { turn: mod(turn, 360), rise };
 	};
-
-	private point(aim: Aim) {
-		this.aim = aim;
-		this.options.onAim(aim);
-	}
 
 	private readonly onFrame = (now: number) => {
 		this.frame = requestAnimationFrame(this.onFrame);
@@ -145,7 +137,7 @@ export class Eyepiece {
 		// Around the shorter way
 		const turn = mod(to.turn - from.turn + 180, 360) - 180;
 		this.field = lerp(fromField, toField, t);
-		this.point({ turn: mod(from.turn + turn * t, 360), rise: lerp(from.rise, to.rise, t) });
+		this.aim = { turn: mod(from.turn + turn * t, 360), rise: lerp(from.rise, to.rise, t) };
 		if (progress === 1) this.flight = null;
 	}
 

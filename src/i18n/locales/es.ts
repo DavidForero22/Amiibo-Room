@@ -322,7 +322,6 @@ const es: Catalog = {
 		telescope: {
 			notebook: "Cuaderno",
 			close: "Cerrar",
-			openSky: "Cielo abierto",
 			something: "Hay algo aquí…",
 			holdStill: "No te muevas",
 			closer: "Acércate más",

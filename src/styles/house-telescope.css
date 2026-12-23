@@ -56,33 +56,10 @@
     color: inherit;
 }
 
-.telescope-here,
 .telescope-open,
 .telescope-leave,
 .telescope-zoom {
     position: absolute;
-}
-
-.telescope-here {
-    top: max(14px, env(safe-area-inset-top));
-    left: 14px;
-    max-width: calc(100% - 190px);
-    padding: 8px 14px;
-    border-radius: 10px;
-    background: var(--telescope-panel);
-    font-size: 1.25rem;
-    line-height: 1.2;
-    pointer-events: none;
-}
-
-.telescope-here small {
-    display: block;
-    font-size: 0.9rem;
-    opacity: 0.85;
-}
-
-.telescope-here small[hidden] {
-    display: none;
 }
 
 .telescope-open {
@@ -109,7 +86,7 @@
     font-size: 1.25rem;
 }
 
-/* Below the name of what is being looked at */
+/* Below the button of the notebook */
 @media (max-width: 700px) {
     .telescope ~ .house-won {
         top: calc(max(14px, env(safe-area-inset-top)) + 76px);

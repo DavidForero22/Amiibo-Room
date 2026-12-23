@@ -8,7 +8,6 @@ import { readDiscoveries, saveDiscoveries } from "../state/discoveries";
 import { BODIES } from "../telescope/bodies";
 import { Eyepiece, type Focus } from "../telescope/Eyepiece";
 import { SIGHTS, type SightId } from "../telescope/sights";
-import type { Aim } from "../telescope/sphere";
 import "../../styles/house-telescope.css";
 import "../../styles/house-notebook.css";
 
@@ -21,8 +20,6 @@ export interface TelescopeProps {
 const FOUND_CHORD = [523, 659, 784];
 const ZOOM_STEP = 1.5;
 
-const formatAim = ({ turn, rise }: Aim) => `${Math.floor(turn / 15)} h, ${Math.round(rise)}°`;
-
 /** Looking through the telescope: a sky to wander around, where what stays in the middle of the lens is discovered. */
 const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve }) => {
 	const { t } = useTranslation();
@@ -31,7 +28,6 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 	const [unread, setUnread] = useState<readonly SightId[]>([]);
 	const [isNotebookOpen, setIsNotebookOpen] = useState(false);
 	const canvas = useRef<HTMLCanvasElement>(null);
-	const coordinates = useRef<HTMLElement>(null);
 	const eyepiece = useRef<Eyepiece>(null);
 
 	const nameOf = (id: SightId) => t(`house.telescope.sights.${id}.name`);
@@ -51,10 +47,6 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 				setFound((found) => new Map(found).set(id, Date.now()));
 				setUnread((unread) => [...unread, id]);
 				FOUND_CHORD.forEach((note, i) => screen.sound.pluck(note, 0.12, 1.2, i * 0.09));
-			},
-			// Straight to the page: it changes on every frame
-			onAim: (aim) => {
-				coordinates.current!.textContent = formatAim(aim);
 			},
 		});
 		eyepiece.current = opened;
@@ -79,7 +71,7 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 
 	const closeNotebook = () => setIsNotebookOpen(false);
 
-	const title = seen ? nameOf(seen) : focus ? t("house.telescope.something") : t("house.telescope.openSky");
+	const title = seen ? nameOf(seen) : t("house.telescope.something");
 	const hint = seen
 		? t(`house.telescope.sights.${seen}.note`)
 		: focus && t(focus.state === "far" ? "house.telescope.closer" : "house.telescope.holdStill");
@@ -96,11 +88,6 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 		>
 			<canvas ref={canvas} tabIndex={0} role="application" aria-label={t("house.telescope.canvas")} />
 			<p className="visually-hidden" role="status">{focus && `${title}. ${hint}`}</p>
-			<div className="telescope-here" aria-hidden="true">
-				{title}
-				<small hidden={!hint}>{hint}</small>
-				<small ref={coordinates} hidden={Boolean(hint)} />
-			</div>
 			<button type="button" className="telescope-open" onClick={() => setIsNotebookOpen(true)}>
 				{t("house.telescope.notebook")} {found.size}/{SIGHTS.length}
 			</button>

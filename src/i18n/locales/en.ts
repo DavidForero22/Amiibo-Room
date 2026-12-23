@@ -324,7 +324,6 @@ const en = {
 		telescope: {
 			notebook: "Notebook",
 			close: "Close",
-			openSky: "Open sky",
 			something: "There is something here…",
 			holdStill: "Hold still",
 			closer: "Get closer",
