@@ -3,6 +3,7 @@ import { IoNotificationsOutline } from "react-icons/io5";
 import type { Gift } from "../../logic/useGift";
 import { formatTime } from "../../logic/utils";
 import { useNotifications } from "../../modules/useNotifications";
+import ParcelButton from "./ParcelButton";
 
 interface Props {
 	gift: Gift;
@@ -21,11 +22,7 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) 
 	const { error, isComplete, isDrawing, isLocked, remainingTime } = gift;
 
 	if (isThere && !isAtDoor) {
-		return (
-			<button type="button" className="house-go" onClick={onGo}>
-				<span>{t("house.ui.goToParcel")}</span>
-			</button>
-		);
+		return <ParcelButton onClick={onGo}>{t("house.ui.goToParcel")}</ParcelButton>;
 	}
 
 	if (isThere) {
@@ -36,9 +33,9 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) 
 						{t(`house.gift.error.${error}`)}
 					</p>
 				)}
-				<button type="button" className="house-go" aria-disabled={isDrawing} onClick={onOpen}>
-					<span>{t(error ? "house.gift.retry" : "house.ui.openParcel")}</span>
-				</button>
+				<ParcelButton aria-disabled={isDrawing} onClick={onOpen}>
+					{t(error ? "house.gift.retry" : "house.ui.openParcel")}
+				</ParcelButton>
 			</>
 		);
 	}

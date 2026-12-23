@@ -21,35 +21,24 @@ interface SignOptions {
 	facing: number;
 	frame: number;
 	post: number;
-	badge: number;
 	light: number;
 }
 
 /** A roadside sign with bulbs running around it. Tap it to go up and read who made this. */
-export const sign = defineObject<SignOptions>((room, at, { facing, frame, post, badge, light }) => {
+export const sign = defineObject<SignOptions>((room, at, { facing, frame, post, light }) => {
 	const { materials, sound, camera } = room;
 	const stand = groupAt(room, at.x, at.y, at.z);
 	stand.rotation.y = facing;
 	stand.updateMatrixWorld();
 	const part = { parent: stand };
-	const flat = { parent: stand, castShadow: false };
 
 	const wood = materials.matte(post, { roughness: 0.55 });
 	for (const x of [-1, 1]) room.decor(materials.box(0.16, HEIGHT + 0.3, 0.16, 0.03), wood, [x, HEIGHT / 2 - 0.1, -0.08], part);
 	const paint = materials.plastic(frame);
 	const board = room.decor(materials.box(FRAME.width, FRAME.height, FRAME.depth, 0.1), paint, [0, HEIGHT, 0], part);
 	const face = room.decor(
-		new PlaneGeometry(FACE.width, FACE.height), buildFace(room), [0, HEIGHT, FRAME.depth / 2 + 0.005], flat
+		new PlaneGeometry(FACE.width, FACE.height), buildFace(room), [0, HEIGHT, FRAME.depth / 2 + 0.005], { ...part, castShadow: false }
 	);
-	// Half hidden behind the frame
-	const top = HEIGHT + FRAME.height / 2 + 0.16;
-	const disc = room.decor(
-		materials.cylinder(0.46, 0.46, 0.14, 40), materials.matte(badge), [0, top, -0.03], { ...part, rotation: [Math.PI / 2, 0, 0] }
-	);
-	const ink = materials.glow(0xfff1cf, 1);
-	const front = 0.05;
-	room.decor(materials.box(0.11, 0.24, 0.03, 0.01), ink, [0, top + 0.06, front], flat);
-	room.decor(materials.box(0.11, 0.11, 0.03, 0.01), ink, [0, top + 0.3, front], flat);
 
 	const middle = stand.localToWorld(vec(0, HEIGHT, 0));
 	room.collider(ColliderDesc.cuboid(FRAME.width / 2, FRAME.height / 2, FRAME.depth / 2), middle.toArray(), stand.quaternion);
@@ -65,7 +54,7 @@ export const sign = defineObject<SignOptions>((room, at, { facing, frame, post, 
 
 	return {
 		label: "house.outside.objects.sign",
-		touch: [board, face, disc],
+		touch: [board, face],
 		onTap: () => {
 			sound.whoosh(10);
 			void room.openScreen("about", () => camera.moveTo(readerAt(camera.slides ? 6.2 : 4.4), middle, 0.9));

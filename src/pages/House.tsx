@@ -286,6 +286,12 @@ const House = () => {
 							onDrop={(carry) => dropOnPage(carry) || place(carry.figure, room, carry)}
 						/>
 					)}
+					{/* Far from its button, not to cover what is being touched */}
+					{gesture && !game && !screen && (
+						<p className="house-hint house-gesture-hint" id="house-gesture-hint">
+							{t(gesture.hint)}
+						</p>
+					)}
 					<div className="house-act" data-away={isActAway || undefined}>
 						{screen ? null : game ? (
 							<GameButtons game={game} />

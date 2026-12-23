@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { HouseEngine } from "../engine/HouseEngine";
 import type { GestureRequest } from "../engine/input/Gesture";
+import ParcelButton from "./ParcelButton";
 
 interface Props {
 	engine: HouseEngine;
@@ -32,28 +33,22 @@ const GestureButton: React.FC<Props> = ({ engine, gesture, ref }) => {
 	const isPress = (event: React.KeyboardEvent) => event.key === " " || event.key === "Enter";
 
 	return (
-		<>
-			<p className="house-hint" id="house-gesture-hint">
-				{t(gesture.hint)}
-			</p>
-			<button
-				ref={ref}
-				type="button"
-				className="house-go house-go-hold"
-				aria-describedby="house-gesture-hint"
-				onPointerDown={() => engine.holdGesture(true)}
-				onKeyDown={(event) => {
-					if (!isPress(event)) return;
-					event.preventDefault();
-					engine.holdGesture(true);
-				}}
-				onKeyUp={(event) => isPress(event) && engine.holdGesture(false)}
-				onBlur={() => engine.holdGesture(false)}
-				onContextMenu={(event) => event.preventDefault()}
-			>
-				<span>{t(gesture.label)}</span>
-			</button>
-		</>
+		<ParcelButton
+			ref={ref}
+			isHold
+			aria-describedby="house-gesture-hint"
+			onPointerDown={() => engine.holdGesture(true)}
+			onKeyDown={(event) => {
+				if (!isPress(event)) return;
+				event.preventDefault();
+				engine.holdGesture(true);
+			}}
+			onKeyUp={(event) => isPress(event) && engine.holdGesture(false)}
+			onBlur={() => engine.holdGesture(false)}
+			onContextMenu={(event) => event.preventDefault()}
+		>
+			{t(gesture.label)}
+		</ParcelButton>
 	);
 };
 

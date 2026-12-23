@@ -73,7 +73,7 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 | Con la página delante | La vista sale a la calle, llega el camión, una pierna saca el paquete de una patada, rebota en el felpudo y el camión se va |
 | Con la página cerrada o en segundo plano | El paquete ya está en la puerta |
 
-- **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del plano. El botón principal pasa a ser «Ir a por el paquete».
+- **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del plano. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
 - **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La figura sale, se presenta y entra en casa: va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
 - Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete.
