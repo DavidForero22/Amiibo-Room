@@ -83,7 +83,7 @@ export const play = (onEnd: () => void): Player => {
 		if (key === "Escape" || key === " " || key === "Enter") leave();
 	};
 
-	cover.addEventListener("click", leave);
+	skip.addEventListener("click", leave);
 	window.addEventListener("keydown", onKey);
 	window.addEventListener("resize", resize);
 	drawn.draw(time);
