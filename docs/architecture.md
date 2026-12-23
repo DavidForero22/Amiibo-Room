@@ -28,6 +28,7 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 | `src/layouts` | Shared page layout |
 | `src/context` | Global state providers |
 | `src/logic` | Business hooks and API access |
+| `src/intro` | Opening animation that covers the first load |
 | `src/i18n` | Translation setup and English and Spanish text |
 | `src/seo` | Page addresses and head tags |
 | `src/styles` | CSS files |
@@ -63,11 +64,21 @@ The full catalog is cached in the browser for 24 hours (`src/logic/utils.ts`). T
 
 ### Browser storage
 
-All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce5f9:`. They hold the collection, the cached catalog, the last unlock time, the notification flag, the theme, the motion preference and the language. `index.html` repeats the theme key to apply dark mode before the app loads, so both must be changed together.
+All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce5f9:`. They hold the collection, the cached catalog, the last unlock time, the notification flag, the theme, the motion preference and the language. `index.html` repeats the theme, motion and seen-intro keys to use them before the app loads, so they must be changed together. The intro one is in `sessionStorage`.
 
 ### Export format
 
 An export is a JSON array of figures. On import, every entry must have `head`, `tail`, `name`, `image` and `gameSeries`.
+
+## Opening animation
+
+The first time in each session, a van drives along while the app downloads. When the page is ready it hits a pothole, drops a parcel and the road opens to show the page.
+
+- `index.html` decides whether it plays and paints the background. It is skipped when animations are reduced.
+- `src/main.tsx` only holds the animation and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
+- Each page calls `uncover()` when it can be seen: `BaseLayout` on mounting, and the 3D house once it is set up.
+- Whatever has to wait until the page is visible uses `useIntroPlaying`.
+- The drawing is in `src/intro/art.ts`, the motion in `drive.ts`, and the timing and ending in `scene.ts`.
 
 ## Scripts
 

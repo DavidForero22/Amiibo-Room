@@ -8,10 +8,17 @@ import BaseLayout from "./layouts/BaseLayout";
 import Home from "./pages/Collection";
 import Unlock from "./pages/Unlock";
 import NotFound from "./pages/NotFound";
+import { uncover } from "./intro";
 import { ToastProvider } from "./context/ToastContext";
 
 /* The 3D house weighs far more than the rest of the site: download it only on its route */
-const House = lazy(() => import("./pages/House"));
+const House = lazy(() =>
+    import("./pages/House").catch((error: unknown) => {
+        // Whatever says so has to be seen
+        uncover();
+        throw error;
+    })
+);
 
 /**
  * Routing configuration. A data router, so links marked `viewTransition`

@@ -28,6 +28,7 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 | `src/layouts` | Disposición común de las páginas |
 | `src/context` | Proveedores de estado global |
 | `src/logic` | Hooks de negocio y acceso a la API |
+| `src/intro` | Animación de entrada que tapa la primera carga |
 | `src/i18n` | Configuración de traducciones y textos en inglés y español |
 | `src/seo` | Direcciones de las páginas y etiquetas de la cabecera HTML |
 | `src/styles` | Archivos CSS |
@@ -63,11 +64,21 @@ El catálogo completo se guarda en el navegador durante 24 horas (`src/logic/uti
 
 ### Almacenamiento del navegador
 
-Todas las claves se declaran en `src/storageKeys.ts` con el prefijo `amiibo-room:7b8ce5f9:`. Guardan la colección, el catálogo en caché, la hora del último desbloqueo, la marca de notificación, el tema, la preferencia de movimiento y el idioma. `index.html` repite la clave del tema para aplicar el modo oscuro antes de que cargue la aplicación, así que hay que cambiar ambas a la vez.
+Todas las claves se declaran en `src/storageKeys.ts` con el prefijo `amiibo-room:7b8ce5f9:`. Guardan la colección, el catálogo en caché, la hora del último desbloqueo, la marca de notificación, el tema, la preferencia de movimiento y el idioma. `index.html` repite las claves del tema, del movimiento y de la entrada ya vista para usarlas antes de que cargue la aplicación, así que hay que cambiarlas a la vez. La de la entrada está en `sessionStorage`.
 
 ### Formato de exportación
 
 Una exportación es un array JSON de figuras. Al importar, cada elemento debe tener `head`, `tail`, `name`, `image` y `gameSeries`.
+
+## Animación de entrada
+
+La primera vez en cada sesión, un camión circula mientras se descarga la aplicación. Cuando la página está lista, pilla un bache, suelta un paquete y la carretera se abre para mostrarla.
+
+- `index.html` decide si se reproduce y pinta el fondo. No sale si las animaciones están reducidas.
+- `src/main.tsx` solo contiene la animación y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
+- Cada página avisa con `uncover()` de que ya se puede ver: `BaseLayout`, al montarse, y la casa 3D, al terminar de prepararse.
+- Lo que deba esperar a que se vea la página usa `useIntroPlaying`.
+- El dibujo está en `src/intro/art.ts`, el movimiento en `drive.ts` y los tiempos y el final en `scene.ts`.
 
 ## Comandos
 

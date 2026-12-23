@@ -4,6 +4,7 @@ import Confetti from "react-confetti";
 import { useTranslation } from "react-i18next";
 import Header from "../modules/Header";
 import Footer from "../modules/Footer";
+import { uncover } from "../intro";
 import { applyHead } from "../seo/head";
 import { canonicalFor, pageKeyFor } from "../seo/pages";
 import { useAmiibo } from "../context/AmiiboContext";
@@ -29,6 +30,9 @@ const BaseLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     });
     const [announcement, setAnnouncement] = useState("");
     const isFirstRoute = useRef(true);
+
+    // These pages need nothing else to load
+    useEffect(uncover, []);
 
     const pageKey = pageKeyFor(pathname);
     const pageName =

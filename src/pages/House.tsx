@@ -31,6 +31,8 @@ import { usePanels } from "../house/ui/usePanels";
 import { useSky } from "../house/ui/useSky";
 import WeatherControl from "../house/ui/WeatherControl";
 import WeatherCredit from "../house/ui/WeatherCredit";
+import { uncover } from "../intro";
+import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
 import { applyHead } from "../seo/head";
@@ -75,8 +77,13 @@ const House = () => {
 	const { carried, over, picture, carry, targetAt } = useCarrying(panels);
 	const { place, takeAllOut, canTake } = useMoving({ ...home, move }, engine, house.announce, achieve);
 	const title = definition?.title ?? "house.bedroom.title";
-	const delivery = useDelivery(gift, engine, house.receiveParcel);
+	const isCovered = useIntroPlaying();
+	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
 	const { isThere, isArriving, sample } = delivery;
+
+	useEffect(() => {
+		if (status !== "loading") uncover();
+	}, [status]);
 
 	useEffect(() => {
 		applyHead({
@@ -271,7 +278,7 @@ const House = () => {
 			)}
 
 			{isListOpen && <Achievements won={won} visited={visited} onClose={() => setIsListOpen(false)} />}
-			<AchievementNotice id={status === "ready" && !isOnShow && !isListOpen ? news[0] : undefined} onDone={dismiss} />
+			<AchievementNotice id={status === "ready" && !isCovered && !isOnShow && !isListOpen ? news[0] : undefined} onDone={dismiss} />
 
 			{/* Over the room it is the figure itself that is seen */}
 			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">

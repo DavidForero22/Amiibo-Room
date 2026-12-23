@@ -11,10 +11,25 @@
     <meta name="theme-color" content="#0f1519" media="(prefers-color-scheme: dark)" />
     <!--seo:start--><title>Amiibo Room</title><!--seo:end-->
 
+    <script>
+      /* The intro plays once per session, unless animations are reduced. Decided here so that nothing is painted before it */
+      (function () {
+        var motion = localStorage.getItem("amiibo-room:7b8ce5f9:motion");
+        var isReduced = motion ? motion === "reduce" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!isReduced && !sessionStorage.getItem("amiibo-room:7b8ce5f9:intro-seen")) {
+          document.documentElement.dataset.intro = "";
+        }
+      })();
+    </script>
+
     <style>
       /* Critical paint: ground colors available before the app CSS loads */
       body { margin: 0; background: #e3e7ec; color: #14191f; }
       body.dark-mode { background: #0f1519; color: #eef2f4; color-scheme: dark; }
+
+      /* The intro's colour hides the page until src/intro takes over */
+      html[data-intro] { --intro: #1b2a86; overflow: hidden; }
+      html[data-intro] body::before { content: ""; position: fixed; inset: 0; z-index: 3000; background: var(--intro); }
 
       /* Suppress transitions until the first paint has settled */
       .preload * { transition: none !important; }
