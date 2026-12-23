@@ -14,24 +14,22 @@ export interface RoomPlan {
 	secret?: true;
 	/** In the open air: figures do not live there. */
 	isOutdoors?: true;
-	/** The sky is seen from it, through a window or not. */
-	showsSky?: true;
 }
 
 export const PLAN = {
-	bedroom: { floor: 1, columns: [3, 3], unlockAt: 0, showsSky: true },
+	bedroom: { floor: 1, columns: [3, 3], unlockAt: 0 },
 	outside: { floor: 0, columns: [5, 5], unlockAt: 0, isOutdoors: true },
-	kitchen: { floor: 0, columns: [3, 3], unlockAt: 6, showsSky: true },
+	kitchen: { floor: 0, columns: [3, 3], unlockAt: 6 },
 	bathroom: { floor: 1, columns: [4, 4], unlockAt: 14 },
 	laundry: { floor: -1, columns: [3, 4], unlockAt: 24 },
 	livingRoom: { floor: 0, columns: [2, 2], unlockAt: 38 },
 	arcade: { floor: -1, columns: [1, 2], unlockAt: 55 },
-	garage: { floor: 0, columns: [4, 4], unlockAt: 75, showsSky: true },
-	greenhouse: { floor: 0, columns: [1, 1], unlockAt: 100, showsSky: true },
+	garage: { floor: 0, columns: [4, 4], unlockAt: 75 },
+	greenhouse: { floor: 0, columns: [1, 1], unlockAt: 100 },
 	library: { floor: 1, columns: [2, 2], unlockAt: 130 },
 	darkroom: { floor: 1, columns: [1, 1], unlockAt: 165, secret: true },
-	attic: { floor: 2, columns: [2, 3], unlockAt: 205, showsSky: true },
-	roof: { floor: 3, columns: [1, 4], unlockAt: "all", showsSky: true },
+	attic: { floor: 2, columns: [2, 3], unlockAt: 205 },
+	roof: { floor: 3, columns: [1, 4], unlockAt: "all" },
 } as const satisfies Record<string, RoomPlan>;
 
 export type RoomId = keyof typeof PLAN;

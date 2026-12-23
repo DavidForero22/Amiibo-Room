@@ -14,6 +14,7 @@ import { houseFront } from "./houseFront";
 import { mailbox } from "./mailbox";
 import { parcel } from "./parcel";
 import { porch, PORCH_FLOOR } from "./porch";
+import { sign } from "./sign";
 import { snowyGround, street } from "./street";
 import { streetLamp } from "./streetLamp";
 import { van } from "./van";
@@ -92,7 +93,8 @@ export default defineRoom({
 
 		place(parcel, { at: [0, PORCH_FLOOR, -2.45], cardboard: 0xc48d55, tape: COLORS.teal }),
 		place(van, { at: [2.6, -0.18, 8.3], body: COLORS.cream, cab: COLORS.red, stripe: COLORS.mustard, trousers: 0x2f5f8a }),
-		place(ball, { at: [3.4, 0.5, 2.4], colors: ["#e6d3ab", "#c8452c"] }),
+		place(sign, { at: [4, 0, 1.4], facing: -0.12, frame: COLORS.mustard, post: COLORS.wood, badge: COLORS.teal, light: 0xffdf9a }),
+		place(ball, { at: [-4.7, 0.5, 2.3], colors: ["#e6d3ab", "#c8452c"] }),
 		place(achievements, {}),
 	],
 

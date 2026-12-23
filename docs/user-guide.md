@@ -34,11 +34,13 @@ There are thirteen places. They open as your collection grows, and a closed door
 | Shake | Shakes the room |
 | Sound | Turns it on or off |
 | Achievements | Opens the list |
-| Options | Language, animations, your data and credits |
+| Options | Language, animations, your local weather and your data |
 
 The bell next to the countdown turns on gift notifications. They arrive while the site is open. To turn them off, reset the site permissions in your browser.
 
-Out in the street you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
+In **Options** you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
+
+The lit sign out in the street says who made the site, where the data comes from and under which licences.
 
 ## If it runs slowly
 

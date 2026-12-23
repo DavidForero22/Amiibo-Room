@@ -8,4 +8,4 @@ export interface Screen {
 	close: () => void;
 }
 
-export type ScreenId = "telescope";
+export type ScreenId = "telescope" | "about";

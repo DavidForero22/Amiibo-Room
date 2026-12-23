@@ -136,49 +136,6 @@
     pointer-events: auto;
 }
 
-/* ---- Weather ---- */
-
-.house-weather {
-    display: grid;
-    justify-items: start;
-    gap: 2px;
-    max-width: 300px;
-}
-
-.house-weather button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 14px 0 10px;
-    border-radius: 10px;
-    background: var(--house-panel);
-    font-weight: 600;
-    text-align: left;
-    pointer-events: auto;
-}
-
-.house-weather svg {
-    flex: none;
-    width: 20px;
-    height: 20px;
-}
-
-.house-title .house-weather-credit {
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
-    background: var(--house-panel);
-    font-size: 0.85rem;
-}
-
-.house-title .house-weather > p {
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: var(--house-panel);
-    font-size: 0.9rem;
-}
-
 .house-dialog {
     width: min(480px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);

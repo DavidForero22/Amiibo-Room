@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
 import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { graphics } from "../engine/graphics";
+import type { SkyControls } from "./useSky";
 import type { WrittenMoves } from "./useWrittenMoves";
+import WeatherOptions, { WeatherQuestion } from "./WeatherOptions";
 import "../../styles/house-options.css";
 
 interface Props {
@@ -13,16 +15,18 @@ interface Props {
 	/** Asks for help with the graphics card. */
 	onGraphics: () => void;
 	writtenMoves: WrittenMoves;
+	weather: SkyControls;
 }
 
-/** Language, animations, the saved collection and the credits. */
-const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves }) => {
+/** Language, animations, the weather and the saved collection. */
+const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves, weather }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
 	const dialog = useRef<HTMLDialogElement>(null);
 	/** What would take the place of the collection: nothing at all, to delete it. */
 	const [incoming, setIncoming] = useState<Amiibo[] | null>(null);
+	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
 
 	useEffect(() => {
 		if (!dialog.current?.open) dialog.current?.showModal();
@@ -44,6 +48,15 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves }) => {
 		>
 			{incoming ? (
 				<Confirm titleId={titleId} incoming={incoming.length} onCancel={() => setIncoming(null)} onConfirm={() => replace(incoming)} />
+			) : weatherQuestion === "asking" ? (
+				<WeatherQuestion
+					titleId={titleId}
+					onCancel={() => setWeatherQuestion("answered")}
+					onConfirm={() => {
+						setWeatherQuestion("answered");
+						void weather.turnOn();
+					}}
+				/>
 			) : (
 				<div>
 					<header>
@@ -63,8 +76,8 @@ const Options: React.FC<Props> = ({ onClose, onGraphics, writtenMoves }) => {
 						</section>
 					)}
 					<Preferences writtenMoves={writtenMoves} />
+					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
-					<About />
 				</div>
 			)}
 		</dialog>
@@ -181,27 +194,6 @@ const Confirm: React.FC<ConfirmProps> = ({ titleId, incoming, onCancel, onConfir
 				</button>
 			</div>
 		</div>
-	);
-};
-
-const About: React.FC = () => {
-	const { t } = useTranslation();
-	const outside = { target: "_blank", rel: "noopener noreferrer" };
-
-	return (
-		<section className="house-options-about">
-			<h3>{t("house.options.about")}</h3>
-			<p>{t("house.options.license")}</p>
-			<p>
-				<Trans i18nKey="house.options.data" components={{ api: <a href="https://amiiboapi.org/" {...outside} /> }} />
-			</p>
-			<p>{t("house.options.disclaimer")}</p>
-			<p>
-				<a href="/THIRD_PARTY_NOTICES.txt" {...outside}>{t("house.options.notices")}</a>
-				<a href="https://github.com/DavidForero22" {...outside}>GitHub</a>
-				<a href="https://es.linkedin.com/in/david-fs" {...outside}>LinkedIn</a>
-			</p>
-		</section>
 	);
 };
 

@@ -34,11 +34,13 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 | Sacudir | Sacude el cuarto |
 | Sonido | Lo activa o lo silencia |
 | Logros | Abre la lista |
-| Opciones | Idioma, animaciones, tus datos y créditos |
+| Opciones | Idioma, animaciones, el tiempo de tu zona y tus datos |
 
 La campana junto a la cuenta atrás activa los avisos de regalos. Llegan mientras el sitio está abierto. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
-En la calle puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
+En **Opciones** puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
+
+El cartel luminoso de la calle cuenta quién ha hecho la web, de dónde salen los datos y con qué licencias.
 
 ## Si va lenta
 

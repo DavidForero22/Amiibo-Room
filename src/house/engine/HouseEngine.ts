@@ -651,7 +651,8 @@ export class HouseEngine {
 		this.camera.beginStage();
 		await approach();
 		await new Promise<void>((close) => {
-			this.isCovered = true;
+			// The sign is read with the street behind
+			this.isCovered = id !== "about";
 			this.events.onScreen({ id, sound: this.sound, close });
 		});
 		this.isCovered = false;

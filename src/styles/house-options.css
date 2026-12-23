@@ -1,4 +1,4 @@
-/* The options of the house: language, animations, collection and credits. */
+/* The options of the house: language, animations, weather and collection. */
 
 .house-options header {
     display: flex;
@@ -69,7 +69,7 @@
     margin-top: 6px;
 }
 
-.house-options section > p[role="status"] {
+.house-options section > p[role="status"]:not([data-quiet]) {
     color: var(--house-go);
     font-weight: 600;
 }
@@ -79,23 +79,15 @@
     margin-top: 12px;
 }
 
-.house-options-about {
-    color: var(--house-ink-soft);
+.house-options .house-options-credit {
+    margin-top: 4px;
     font-size: 0.9rem;
 }
 
-.house-options-about h3 {
-    color: var(--house-ink);
-}
-
-.house-options-about > p:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
-}
-
-.house-options-about > p:last-child a {
+.house-options-credit a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    color: var(--house-ink-soft);
+    text-underline-offset: 4px;
 }

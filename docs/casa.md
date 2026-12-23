@@ -112,11 +112,12 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 - **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. De día los fuegos llevan colores menos brillantes.
 - **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
 - **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.
-- **La ubicación nunca se pide al entrar.** En la calle hay un botón; al pulsarlo, un cuadro explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
+- **La ubicación nunca se pide al entrar.** El botón está en Opciones (`ui/WeatherOptions.tsx`); al pulsarlo, se explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
 - La ubicación se redondea a un decimal (unos 10 km), se envía a Open-Meteo y se olvida al cerrar la página.
-- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace junto a los datos: sale en la calle y en los cuartos marcados con `showsSky` en `plan.ts`.
+- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace: está en Opciones, junto al botón.
 - Los relámpagos son lentos y tenues, y con las animaciones reducidas no salen: solo se oye el trueno.
 - Solo hay una luz con sombras cada vez: el sol o la farola (`castShadowsFrom`). La calle gasta 50 órdenes, y 59 con nieve.
+- **El cartel** (`rooms/outside/sign.ts`) guarda el «Acerca de». Al tocarlo, la cámara se acerca y la página lo muestra con el mismo aspecto (`ui/AboutSign.tsx`). A diferencia del telescopio, la calle sigue viva detrás.
 - Para probar cualquier cielo, el panel «Pruebas» tiene sol, clima y fuerza.
 
 ## Datos guardados
@@ -179,7 +180,7 @@ En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y tod
 | Cambiar todas las ventanas | `objects/window.ts` |
 | Cambiar los colores de cada hora o clima | `objects/weather/mood.ts` |
 | Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
-| Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco, `followDaylight` en sus luces y `showsSky` en `plan.ts` |
+| Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco y `followDaylight` en sus luces |
 | Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
 | Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx`, `ui/drawerMotion.ts` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |

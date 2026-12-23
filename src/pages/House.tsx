@@ -7,10 +7,11 @@ import type { Figure } from "../house/engine/figures/figure";
 import { graphics } from "../house/engine/graphics";
 import type { Carry } from "../house/engine/HouseEngine";
 import { DOORSTEP } from "../house/plan";
-import { showsSky, isOpen, isOutdoors, isSecret } from "../house/planQueries";
+import { isOpen, isOutdoors, isSecret } from "../house/planQueries";
 import { BUILT_ROOMS } from "../house/rooms";
 import { toFigure } from "../house/state/figures";
 import { DRAWER } from "../house/state/placements";
+import AboutSign from "../house/ui/AboutSign";
 import AchievementNotice from "../house/ui/AchievementNotice";
 import Achievements from "../house/ui/Achievements";
 import Drawer from "../house/ui/Drawer";
@@ -33,8 +34,6 @@ import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
 import { useSky } from "../house/ui/useSky";
 import { useWrittenMoves } from "../house/ui/useWrittenMoves";
-import WeatherControl from "../house/ui/WeatherControl";
-import WeatherCredit from "../house/ui/WeatherCredit";
 import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
@@ -194,8 +193,6 @@ const House = () => {
 			<header className="house-title">
 				<h1>{t(title)}</h1>
 				{status === "ready" && <p>{count}</p>}
-				{status === "ready" && isOutdoors(room) && <WeatherControl controls={weather} />}
-				{status === "ready" && showsSky(room) && weather.status === "on" && <WeatherCredit />}
 			</header>
 
 			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}
@@ -316,8 +313,16 @@ const House = () => {
 			)}
 
 			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
+			{screen?.id === "about" && <AboutSign screen={screen} />}
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
-			{dialog === "options" && <Options writtenMoves={writtenMoves} onClose={() => setDialog(null)} onGraphics={() => setDialog("graphics")} />}
+			{dialog === "options" && (
+				<Options
+					writtenMoves={writtenMoves}
+					weather={weather}
+					onClose={() => setDialog(null)}
+					onGraphics={() => setDialog("graphics")}
+				/>
+			)}
 			{(dialog === "graphics" || (status === "ready" && !isCovered && !isSlownessTold && !dialog)) && (
 				<GraphicsHelp onClose={closeGraphics} />
 			)}
