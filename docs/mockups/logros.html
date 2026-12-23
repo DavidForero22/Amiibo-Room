@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amiibo Room · Propuestas de logros</title>
+<style>
+:root{--bg:#15131f;--panel:#201d2e;--line:#35304a;--text:#f1e9da;--mute:#a79fb8;--gold:#f0b54a;--a:#f0b54a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{margin:0 0 4px;font-size:30px}
+h2{margin:40px 0 4px;font-size:21px;display:flex;align-items:baseline;gap:10px}
+h2 small,.sub{color:var(--mute);font-weight:400;font-size:14px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px}
+summary{cursor:pointer;font-weight:700}
+a{color:var(--gold)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:20px}
+select,button,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1408}
+#count{margin-left:auto;align-self:center;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:12px}
+.card{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.card.picked{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.medal{flex:none;width:84px;height:84px;border-radius:50%;border:4px solid var(--rim);background:radial-gradient(circle at 50% 30%,#3a3452,#191626 75%);display:grid;place-items:center}
+.medal svg{width:58px;height:58px}
+.card h3{margin:0 28px 2px 0;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.tag.fig{border-color:#7b5ea8;color:#cdb4f4}
+.pick{position:absolute;top:10px;right:10px;width:18px;height:18px;accent-color:var(--gold)}
+body.player .medal{filter:grayscale(1) brightness(.75)}
+body.player .tags,body.player .pick{display:none}
+.w{fill:#f4ead5}.k{fill:#1b1824}.a{fill:var(--a)}.r{fill:#e0574a}.g{fill:#f0b54a}.b{fill:#6fb7d6}.v{fill:#7cc47a}
+.s,.t,.u,.n,.q,.m{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+.s{stroke:#f4ead5}.t{stroke:var(--a)}.u{stroke:#1b1824}.n{stroke:#e0574a}.q{stroke:#6fb7d6}.m{stroke:#7cc47a}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- La figura de acrílico, con su peana: el motivo común a casi todos los iconos -->
+  <symbol id="f" viewBox="0 0 20 28">
+    <circle cx="10" cy="7" r="6.5" class="w"/><path class="w" d="M4 24c0-7 2-11 6-11s6 4 6 11z"/>
+    <rect x="1" y="23" width="18" height="5" rx="2.5" class="a"/>
+    <circle cx="8" cy="7" r="1.2" class="k"/><circle cx="12.5" cy="7" r="1.2" class="k"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+<h1>Propuestas de logros</h1>
+<div class="sub">Secretos: en el juego, antes de conseguirlos solo se ve el lugar. Marca los que te gusten y copia la lista.</div>
+
+<details>
+<summary>Criterios seguidos (Steam, Google Play y guías de diseño)</summary>
+<ul>
+<li><b>Icono cuadrado y legible en pequeño</b>, a color cuando está conseguido y en gris cuando no. Steam pide 256×256 (<a href="https://partner.steamgames.com/doc/features/achievements/ach_guide">guía de Steamworks</a>); en SVG sirve cualquier tamaño.</li>
+<li><b>Lo secreto es para sorprender.</b> Google Play aconseja usarlo poco y las guías de Xbox, reservarlo para spoilers (<a href="https://developer.android.com/games/pgs/achievements">Google Play</a>, <a href="https://news.xbox.com/en-us/2020/01/31/how-community-influenced-hyperdot-achievement-design/">ID@Xbox</a>). Aquí todos son secretos, así que la pista del lugar y el nombre tienen que hacer el trabajo, y conviene que casi todos salgan jugando con curiosidad.</li>
+<li><b>Variedad de retos</b>: descubrir, experimentar, combinar, acumular y algo de habilidad (<a href="https://developer.android.com/games/pgs/achievements">Google Play</a>).</li>
+<li><b>Premiar la maestría y el progreso, nunca el fallo</b> (<a href="https://www.gamedeveloper.com/design/the-cake-is-not-a-lie-how-to-design-effective-achievements">Blair, «The Cake Is Not a Lie»</a>).</li>
+<li><b>Ninguno se puede perder para siempre</b>: la colección solo crece y todo se puede repetir.</li>
+</ul>
+</details>
+
+<details>
+<summary>Cosas a decidir antes de programarlos</summary>
+<ul>
+<li><b>El cuarto oscuro es secreto</b>: sus logros deben mostrar «???» como lugar hasta que se entre por primera vez.</li>
+<li><b>Logros de una figura concreta</b> (etiqueta morada): el regalo es al azar, así que dependen de la suerte. El motor hoy solo conoce el nombre y la saga; habría que darle también el personaje.</li>
+<li><b>Teclado</b>: con las flechas no se puede lanzar. Los logros de lanzamiento necesitarían una alternativa para no dejar fuera a nadie.</li>
+<li><b>Hora real</b>: unos pocos piden jugar a cierta hora.</li>
+<li><b>Dificultad</b>: «Fácil de detectar» usa algo que el juego ya hace; «Hay que mirar la escena» compara posiciones o estados; «Necesita contador» guarda datos nuevos.</li>
+</ul>
+</details>
+
+<div class="bar">
+  <button id="mode" aria-pressed="false">Ver como el jugador</button>
+  <select id="room" aria-label="Lugar"></select>
+  <select id="tier" aria-label="Rareza"><option value="">Todas las rarezas</option><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option></select>
+  <button id="only" aria-pressed="false">Solo marcados</button>
+  <button id="copy">Copiar marcados</button>
+  <span id="count"></span>
+</div>
+<main id="list"></main>
+</div>
+
+<script>
+"use strict";
+const fig = (x, y, h = 28, rot = 0) => `<use href="#f" x="${x}" y="${y}" width="${h * 5 / 7}" height="${h}"${rot ? ` transform="rotate(${rot} ${x + h * 5 / 14} ${y + h / 2})"` : ""}/>`;
+const star = (x, y, r, c = "g") => `<path class="${c}" d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z"/>`;
+const heart = (x, y, s, c = "r") => `<path class="${c}" transform="translate(${x} ${y}) scale(${s})" d="M0 9C-14 0-11-11-4-10q3 .5 4 3 1-2.500 4-3c7-1 10 10-4 19z"/>`;
+const note = (x, y, c = "g") => `<g transform="translate(${x} ${y})"><ellipse class="${c}" cx="4" cy="14" rx="5" ry="4"/><path class="${c}" d="M7 14V0l9 3v4l-6-2v9z"/></g>`;
+const steam = (x, y) => `<path class="s" d="M${x} ${y}q-5-5 0-10t0-10M${x + 10} ${y}q-5-5 0-10t0-10"/>`;
+const moon = (x, y) => `<path class="g" transform="translate(${x} ${y})" d="M8 0a10 10 0 1 0 8 14A8 8 0 0 1 8 0z"/>`;
+const t = (s, x = 32, y = 40, size = 22, c = "w") => `<text class="${c}" x="${x}" y="${y}" font-size="${size}" font-weight="900" text-anchor="middle" font-family="system-ui">${s}</text>`;
+const house = `<path class="w" d="M10 30L32 10l22 20v24H10z"/><path class="t" d="M6 32L32 8l26 24"/>`;
+const door = `<rect x="16" y="6" width="32" height="52" rx="3" class="a"/><circle cx="41" cy="33" r="3" class="k"/>`;
+const bulb = `<path class="g" d="M32 8a16 16 0 0 1 9 29v7H23v-7A16 16 0 0 1 32 8z"/><path class="s" d="M24 50h16M27 57h10"/>`;
+const box = `<path class="a" d="M10 24h44v32H10z"/><path class="w" d="M7 16h50v10H7zM28 16h8v40h-8z"/>`;
+
+// [nombre, cómo se consigue, rareza, dificultad, icono, figura necesaria]
+// rareza: 1 bronce, 2 plata, 3 oro, 4 platino · dificultad: 1 fácil, 2 escena, 3 contador
+const ROOMS = [
+["Toda la casa", "#f0b54a", [
+ ["Primer contacto","Toca una figura y descubre su nombre.",1,1, fig(22,18,40)+`<path class="t" d="M14 20l-7-5M50 20l7-5M32 12V5"/>`],
+ ["Aterrizaje perfecto","Lanza una figura desde lejos y que caiga de pie.",2,2, fig(22,16,38)+`<path class="t" d="M10 56h44"/>`+star(50,16,9)],
+ ["Castillo de naipes","Consigue que una figura quede de pie sobre la cabeza de otra.",3,2, fig(21,32,30)+fig(21,3,30)],
+ ["Pirámide","Apila tres figuras, una encima de otra.",3,2, fig(8,34,28)+fig(36,34,28)+fig(22,4,28)],
+ ["Efecto dominó","Tira cinco figuras de un solo lanzamiento.",3,3, fig(4,24,30,10)+fig(22,28,30,45)+fig(34,34,28,80)],
+ ["Terremoto","Pulsa «Sacudir» y que todas las figuras acaben tumbadas.",2,2, fig(14,30,28,-85)+fig(34,30,28,90)+`<path class="n" d="M6 14l7-6 7 8 8-9 7 9 8-8 7 7 8-5"/>`],
+ ["Aquí no ha pasado nada","Sacude el cuarto y ordénalo justo después.",1,3, fig(10,20,32)+fig(32,20,32)+`<path class="m" d="M20 56l8 6 16-14"/>`],
+ ["Mudanza","Envía una figura a vivir a otro cuarto.",1,1, door+fig(22,24,30)],
+ ["Nómada","Muda una misma figura (soltándola en las puertas) hasta que haya vivido en cinco cuartos distintos.",2,3, `<path class="s" stroke-dasharray="2 8" d="M8 52C8 20 32 54 32 30S56 40 54 12"/>`+fig(2,34,24)+fig(40,2,24)],
+ ["Lleno total","Junta 30 figuras en un mismo cuarto.",2,2, house+t("30",32,46,20,"k")],
+ ["Una gran familia","Reúne diez figuras de la misma saga en un cuarto.",2,2, fig(3,26,26)+fig(45,26,26)+fig(22,20,34)+heart(32,13,.7)],
+ ["Espejito, espejito","Junta dos versiones del mismo personaje, una al lado de la otra.",2,2, fig(10,16,38)+fig(34,16,38)+`<path class="q" d="M32 8v48" stroke-dasharray="4 7"/>`, "Cualquier personaje con variantes"],
+ ["Electricista","Enciende o apaga una luz 50 veces.",2,3, bulb+t("50",32,30,13,"k")],
+ ["Que se haga la luz","Activa todas las luces de la casa.",3,3, bulb+`<path class="t" d="M6 26h6M52 26h6M12 8l5 5M52 8l-5 5"/>`],
+ ["Toc, toc","Toca una puerta que todavía está cerrada.",1,1, door+`<path class="s" d="M26 30v-8a6 6 0 0 1 12 0v8"/><rect x="23" y="28" width="18" height="14" rx="2" class="w"/>`],
+ ["Te estás haciendo mayor","Abre tu quinta habitación.",1,1, house+t("5",32,47,24,"k")],
+ ["La casa es tuya","Entra en todas las habitaciones.",3,3, house+`<circle cx="24" cy="42" r="6" class="g"/><path class="g" d="M28 40h16v4h-3v4h-4v-4h-9z"/>`],
+ ["Rincón favorito","Vuelve a entrar en la casa siete días distintos.",2,3, `<rect x="8" y="12" width="48" height="44" rx="6" class="w"/><path class="a" d="M8 18a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v6H8z"/>`+heart(32,40,.9)],
+ ["Noctámbulo","Juega entre las 3 y las 4 de la madrugada.",2,1, moon(18,8)+t("3:00",32,54,16)],
+ ["Platino de juguete","Consigue todos los demás logros.",4,3, `<path class="g" d="M18 8h28v16a14 14 0 0 1-28 0zM28 38h8v10h-8zM18 48h28v8H18z"/><path class="t" d="M18 12H8q0 14 12 16M46 12h10q0 14-12 16"/>`+star(32,21,9,"w")],
+]],
+["Exterior", "#8fb8e8", [
+ ["Correo urgente","Abre tu primer paquete.",1,1, box],
+ ["He visto el camión","Estate en la calle cuando llegue el reparto.",2,1, `<path class="a" d="M4 18h34v28H4z"/><path class="w" d="M38 26h12l10 12v8H38z"/><circle cx="16" cy="48" r="7" class="k"/><circle cx="48" cy="48" r="7" class="k"/><circle cx="16" cy="48" r="3" class="w"/><circle cx="48" cy="48" r="3" class="w"/>`],
+ ["Cliente habitual","Abre 50 paquetes.",2,3, box+`<circle cx="48" cy="46" r="13" class="g"/>`+t("50",48,51,13,"k")],
+ ["Bandera arriba","Sube y baja la bandera del buzón cinco veces seguidas.",1,3, `<rect x="10" y="22" width="34" height="20" rx="10" class="a"/><path class="s" d="M26 42v18M46 34V8h12v10H46"/>`],
+ ["Primer balonazo","Lanza la pelota contra una ventana encendida.",2,2, `<rect x="28" y="6" width="30" height="32" class="g"/><path class="u" d="M43 6v32M28 22h30"/><circle cx="20" cy="46" r="12" class="w"/><path class="n" d="M9 42q11 8 22 0"/>`],
+ ["Todos en casa","Ve la fachada con todas sus ventanas iluminadas.",2,1, house+`<g class="g"><path d="M17 32h8v8h-8zM28 32h8v8h-8zM39 32h8v8h-8zM17 43h8v8h-8zM39 43h8v8h-8z"/></g>`],
+ ["Fuera de casa","Intenta dejar una figura a vivir en la calle.",1,2, `<path class="s" d="M14 58V14q10-10 20 0"/><circle cx="34" cy="18" r="7" class="g"/>`+fig(32,30,30)],
+]],
+["Dormitorio", "#b59cf0", [
+ ["Última partida","Mete los cuatro cartuchos junto a la televisión encendida.",2,2, `<rect x="8" y="8" width="48" height="34" rx="6" class="a"/><rect x="14" y="14" width="36" height="22" class="k"/><path class="w" d="M20 46h24v14H20z"/><path class="u" d="M26 51h12"/>`],
+ ["Fuerte de cojines","Apila los tres cojines uno sobre otro.",2,2, `<g class="a"><rect x="10" y="44" width="44" height="14" rx="7"/></g><rect x="14" y="29" width="36" height="14" rx="7" class="w"/><rect x="18" y="14" width="28" height="14" rx="7" class="r"/>`],
+ ["Fiesta de pijamas","Acuesta tres figuras sobre los cojines.",2,2, `<rect x="6" y="36" width="52" height="20" rx="10" class="a"/>`+fig(18,18,30,-80)+t("Z",44,26,18)+t("z",54,14,12)],
+ ["Encestada","Lanza la lata y que se quede de pie en una balda.",3,2, `<rect x="24" y="10" width="18" height="32" rx="4" class="r"/><path class="s" d="M24 16h18M8 46h48M30 26h6"/>`],
+]],
+["Cocina", "#f09a5a", [
+ ["Desayuno sorpresa","Coloca una figura en la tostadora.",1,1, `<rect x="10" y="34" width="44" height="24" rx="8" class="a"/><path class="k" d="M18 34h28v4H18z"/>`+fig(22,2,28,18)],
+ ["Desayuno completo","Ten a la vez tres tostadas, una naranja y la taza en la mesa.",2,2, `<path class="g" d="M8 22q0-10 12-10t12 10l-3 3v17H11V25z"/><path class="w" d="M34 34h18v16q-9 8-18 0z"/><path class="s" d="M52 38q8 0 6 6t-6 4"/><circle cx="46" cy="18" r="9" class="a"/><path class="s" d="M6 56h52"/>`],
+ ["Lluvia de pan","Haz 20 tostadas.",2,3, `<g class="g"><path d="M8 14q0-7 9-7t9 7l-2 2v10H10V16zM36 26q0-7 9-7t9 7l-2 2v10H38V28zM16 42q0-7 9-7t9 7l-2 2v10H18V44z"/></g>`+t("20",48,58,14)],
+ ["Astronauta","Que una figura salga disparada de la tostadora y aterrice de pie.",3,2, fig(32,4,26,35)+`<path class="t" d="M10 58q2-30 22-40"/><rect x="38" y="40" width="20" height="20" class="w"/>`],
+ ["Cabeza fría","Cierra la nevera con una figura dentro.",1,2, `<rect x="14" y="6" width="36" height="52" rx="6" class="b"/><path class="u" d="M14 24h36"/>`+fig(23,27,28)+star(42,15,6,"w")],
+ ["Era glacial","Encierra cinco figuras en la nevera.",2,2, `<path class="q" d="M32 6v52M10 19l44 26M54 19L10 45M26 9l6 6 6-6M26 55l6-6 6 6"/>`+t("5",32,39,20)],
+ ["Plato giratorio","Mete una figura en el microondas.",1,1, `<rect x="4" y="12" width="56" height="40" rx="6" class="w"/><rect x="10" y="18" width="34" height="28" class="k"/>`+fig(18,20,24)+`<path class="u" d="M51 22v2M51 32v2M51 42v2"/>`],
+ ["Ding","Deja que el microondas avise 10 veces.",1,3, `<path class="g" d="M14 44q6-4 6-18a12 12 0 0 1 24 0q0 14 6 18z"/><circle cx="32" cy="51" r="6" class="w"/>`],
+ ["Huracán de vapor","Tira una figura con el vapor de la tetera.",2,2, `<path class="a" d="M36 30h18q6 24-6 26H38q-10-4-2-26z"/><path class="s" d="M38 30q7-14 14 0M34 38l-10-8"/>`+fig(2,30,26,-40)+steam(14,22)],
+ ["Fuga de agua","Deja el grifo abierto y cambia de cuarto.",1,2, `<path class="s" style="stroke-width:8" d="M12 16h22q10 0 10 10v4M22 16V8M14 8h16"/><path class="b" d="M44 36q10 14 0 20-10-6 0-20z"/>`],
+ ["Cocinero jefe","Ten a la vez funcionando tostadora, microondas y tetera.",2,2, `<path class="w" d="M16 34a12 12 0 0 1 4-23 13 13 0 0 1 24 0 12 12 0 0 1 4 23v10H16z"/><path class="t" d="M16 52h32"/>`],
+]],
+["Baño", "#6fc3c4", [
+ ["Al agua, patos","Pon el patito a flotar en la bañera llena.",1,2, `<circle cx="38" cy="20" r="11" class="g"/><path class="g" d="M12 30q8 8 20 0 20-4 18 14-20 10-34 0z"/><path class="r" d="M47 18l12 3-12 5z"/><circle cx="40" cy="18" r="2" class="k"/><path class="q" d="M4 50q7-6 14 0t14 0 14 0 14 0"/>`],
+ ["Jacuzzi","Mete cuatro figuras a la vez en la bañera llena.",2,2, fig(12,10,28)+fig(30,8,28)+`<path class="w" d="M6 32h52v10q-2 14-16 14H22Q8 56 6 42z"/><g class="b"><circle cx="14" cy="30" r="5"/><circle cx="50" cy="30" r="6"/><circle cx="32" cy="33" r="4"/></g>`],
+ ["Barco a la deriva","Pon una figura de pie sobre un rollo de papel que flota.",3,2, fig(22,4,30,8)+`<ellipse cx="32" cy="40" rx="18" ry="8" class="w"/><ellipse cx="32" cy="40" rx="6" ry="3" class="k"/><path class="q" d="M4 54q7-6 14 0t14 0 14 0 14 0"/>`],
+ ["Valiente","Sienta una figura en la cisterna y tira de la cadena.",1,2, `<rect x="14" y="30" width="36" height="28" rx="6" class="w"/>`+fig(22,2,30,-8)+`<circle cx="42" cy="38" r="4" class="a"/>`],
+ ["Papel a mano","Deja un rollo de papel sobre la tapa del váter y tira de la cadena.",3,2, `<path class="w" d="M14 30h36q0 18-12 20l3 10H23l3-10Q14 48 14 30z"/><circle cx="40" cy="12" r="7" class="g"/><path class="t" d="M34 8Q18 4 24 26"/>`],
+ ["Sauna","Abre la bañera, el grifo y empaña el espejo a la vez.",2,2, steam(16,40)+steam(38,40)+`<rect x="8" y="46" width="48" height="12" rx="6" class="a"/>`],
+]],
+["Lavadero", "#7fd0a8", [
+ ["Ciclo delicado","Dale una vuelta a una figura en la lavadora.",1,1, `<rect x="10" y="6" width="44" height="52" rx="6" class="w"/><circle cx="32" cy="36" r="17" class="b"/>`+fig(24,22,28,140)+`<path class="u" d="M18 14h10"/>`],
+ ["Colada a dúo","Lavadora y secadora girando a la vez, cada una con una figura.",2,2, fig(6,18,30,-25)+fig(38,18,30,25)+`<circle cx="16" cy="33" r="14" class="s"/><circle cx="48" cy="33" r="14" class="t"/>`],
+ ["Centrifugado sísmico","Que el centrifugado tire tres figuras.",2,3, `<rect x="18" y="12" width="28" height="42" rx="5" class="a" transform="rotate(8 32 33)"/><circle cx="32" cy="36" r="9" class="k"/><path class="s" d="M8 20v24M56 20v24M2 28v8M62 28v8"/>`],
+ ["Triple","Encesta los tres pares de calcetines lanzándolos.",2,3, `<path class="a" d="M12 32h40l-6 26H18z"/><path class="s" d="M10 32h44"/><circle cx="22" cy="20" r="7" class="r"/><circle cx="38" cy="10" r="7" class="b"/><circle cx="48" cy="24" r="7" class="v"/>`],
+ ["Escondite","Mete una figura en el cesto de la ropa.",1,2, `<path class="a" d="M10 30h44l-7 28H17z"/><path class="s" d="M8 30h48M20 40l24 12M44 40L20 52"/>`+fig(23,4,30)],
+ ["Plancha perfecta","Deja una figura ante el vapor de la plancha.",1,2, `<path class="w" d="M8 46q2-20 24-20h14l10 20z"/><path class="t" d="M20 26q2-12 22-10M6 54h52"/>`+steam(14,20)],
+]],
+["Salón", "#e8798a", [
+ ["Vals","Pon el disco azul.",1,1, `<circle cx="28" cy="36" r="22" class="k"/><circle cx="28" cy="36" r="9" class="b"/>`+note(40,4,"w")],
+ ["Melómano","Escucha los tres discos.",2,3, `<circle cx="20" cy="22" r="14" class="r"/><circle cx="44" cy="22" r="14" class="b"/><circle cx="32" cy="44" r="14" class="g"/><g class="k"><circle cx="20" cy="22" r="3"/><circle cx="44" cy="22" r="3"/><circle cx="32" cy="44" r="3"/></g>`],
+ ["Disco humano","Sube una figura al tocadiscos.",1,1, `<ellipse cx="32" cy="46" rx="28" ry="12" class="k"/><ellipse cx="32" cy="46" rx="9" ry="4" class="r"/>`+fig(21,6,40)+`<path class="t" d="M10 26q4-8 10-10M54 26q-4-8-10-10"/>`],
+ ["Pista de baile","Pon música con ocho figuras o más en el salón.",2,2, fig(4,24,28,-15)+fig(22,16,32)+fig(42,24,28,15)+note(4,0)+note(42,2,"w")],
+ ["Muelles","Lanza a tres figuras a la vez desde el sofá.",2,2, `<path class="a" d="M6 36h8v6h36v-6h8v20H6z"/>`+fig(10,8,22,-20)+fig(25,2,22)+fig(40,8,22,20)],
+ ["Calor de hogar","Coloca tres figuras en la repisa y aviva el fuego.",1,2, `<path class="w" d="M8 16h48v8H8zM12 24h8v34h-8zM44 24h8v34h-8z"/><path class="g" d="M32 28q18 18 6 28H26q-10-10 6-28z"/><path class="r" d="M32 42q10 9 3 14h-6q-7-5 3-14z"/>`],
+ ["Demasiado cerca","Lanza un cojín contra la chimenea con el fuego avivado.",2,2, `<path class="r" d="M34 6q24 26 8 46H24Q8 34 34 6z"/><rect x="12" y="34" width="28" height="22" rx="8" class="a" transform="rotate(-20 26 45)"/>`],
+]],
+["Sala recreativa", "#ff6fb5", [
+ ["Primera ficha","Juega a «Tejados».",1,1, `<circle cx="32" cy="32" r="24" class="g"/><circle cx="32" cy="32" r="16" class="u"/>`+t("1",32,40,22,"k")],
+ ["Saltarín","Consigue 100 puntos en «Tejados».",1,1, `<path class="a" d="M4 46h22v14H4zM36 40h24v20H36z"/>`+fig(20,6,28,15)+t("100",48,22,15)],
+ ["Rey de los tejados","Consigue 500 puntos en «Tejados».",3,1, `<path class="g" d="M10 46L6 16l15 13 11-19 11 19 15-13-4 30z"/>`+t("500",32,60,13)],
+ ["Cazaestrellas","Recoge 10 estrellas en una partida.",2,3, star(22,24,18)+star(46,40,13,"w")+star(44,12,8)],
+ ["Fuera de servicio","Toca diez veces la máquina averiada, por si acaso.",1,3, `<rect x="14" y="6" width="36" height="52" rx="6" class="a"/><rect x="20" y="12" width="24" height="20" class="k"/><path class="n" d="M22 18l8 6-4 3 16 2"/><path class="u" d="M22 44h8"/>`],
+ ["Gol","Marca un gol en el futbolín.",1,1, `<path class="s" d="M8 52V14h48v38M20 14v38M32 14v38M44 14v38M8 27h48M8 40h48" style="stroke-width:2"/><circle cx="34" cy="38" r="11" class="w"/><circle cx="34" cy="38" r="4" class="k"/>`],
+ ["Portero humano","Coloca una figura en el campo del futbolín.",1,2, `<rect x="4" y="44" width="56" height="14" rx="3" class="v"/>`+fig(22,14,34)+`<circle cx="50" cy="38" r="6" class="w"/>`],
+ ["Gramola completa","Escucha las tres canciones de la gramola.",1,3, `<path class="a" d="M14 58V28a18 18 0 0 1 36 0v30z"/><path class="s" d="M20 56V30a12 12 0 0 1 24 0v26"/>`+note(24,26)],
+ ["Banda sonora","Juega a «Tejados» con la gramola sonando.",2,3, note(8,26)+note(36,26,"w")+`<path class="n" d="M32 6l-6 12h10l-6 14"/>`],
+]],
+["Garaje", "#c9b36a", [
+ ["Asiento eyectable","Abre el capó con dos figuras encima.",2,2, `<path class="a" d="M6 46h52v10H6zM10 46l34-20 4 6-26 14z"/>`+fig(36,2,22,35)+fig(14,4,22,-35)],
+ ["Luz de luna","Sube la persiana y apaga todas las demás luces.",2,2, `<rect x="8" y="8" width="48" height="48" class="k"/><path class="w" d="M8 8h48v6H8zM8 17h48v6H8z"/>`+moon(22,28)],
+ ["Sintonía fina","Escucha las tres emisoras de la radio.",2,3, `<rect x="6" y="22" width="52" height="34" rx="6" class="a"/><circle cx="20" cy="39" r="10" class="k"/><path class="s" d="M36 34h16M36 46h16M44 22l14-16"/>`],
+ ["Vuelta a la pila","Devuelve el neumático suelto encima de la pila.",2,2, `<g class="k"><rect x="12" y="44" width="40" height="13" rx="6"/><rect x="14" y="29" width="40" height="13" rx="6"/><rect x="10" y="10" width="40" height="13" rx="6" transform="rotate(-10 30 16)"/></g><path class="t" d="M54 8v18m-5-5l5 5 5-5"/>`],
+ ["Péndulo","Enciende y apaga la bombilla cinco veces seguidas, hasta que baile.",3,2, `<path class="s" d="M14 4l18 28"/><circle cx="36" cy="40" r="12" class="g"/><path class="t" d="M52 48q4-10 0-20M20 50q-4-8-2-14"/>`],
+]],
+["Invernadero", "#8fd46a", [
+ ["Primavera","Riega hasta que las plantas florezcan.",1,1, `<path class="a" d="M18 40h28l-4 20H22z"/><path class="m" d="M32 40V22"/><g class="r"><circle cx="32" cy="12" r="7"/><circle cx="23" cy="19" r="7"/><circle cx="41" cy="19" r="7"/></g><circle cx="32" cy="20" r="6" class="g"/>`],
+ ["Jardinero constante","Haz florecer las plantas cinco veces.",2,3, `<path class="w" d="M12 28h24v24H12z"/><path class="s" d="M36 34l20-12M52 18l8 8M12 34q-10 6 0 12"/><path class="q" d="M54 34v3M58 42v3M50 44v3" />`],
+ ["Luces vivas","Suelta las luciérnagas con todas las lámparas apagadas.",1,2, `<rect x="16" y="20" width="32" height="38" rx="8" class="s"/><path class="w" d="M20 8h24v8H20z"/>`+star(26,34,6)+star(39,44,7)+star(52,14,5)+star(10,36,4)],
+ ["Maceta voladora","Lanza un cactus y que caiga de pie.",3,2, `<g transform="rotate(20 32 32)"><path class="a" d="M20 34h24l-4 18H24z"/><path class="v" d="M26 34V18a6 6 0 0 1 12 0v16z"/></g><path class="s" d="M4 40q4-20 16-26M10 52q0-8 3-12"/>`],
+ ["Bosque animado","Ten diez figuras entre las plantas bajo la luz de las macetas.",2,2, `<g class="v"><path d="M14 8l12 22H2zM48 4l14 26H34z"/></g>`+fig(12,30,28)+fig(34,34,26)],
+]],
+["Biblioteca", "#d9a066", [
+ ["Vuelta al mundo","Haz girar el globo a toda velocidad.",1,2, `<circle cx="32" cy="28" r="20" class="b"/><path class="v" d="M20 18q12-6 14 6t-12 8zM40 30q10-4 8 8l-8 4z"/><path class="t" d="M32 48v8M20 58h24M4 22h6M2 32h8"/>`],
+ ["Ratón de biblioteca","Manda la escalera de un extremo al otro diez veces.",1,3, `<path class="s" d="M16 60L30 4M38 60L48 4M19 48h22M22 36h22M25 24h21M28 12h19"/><circle cx="14" cy="14" r="6" class="a"/>`],
+ ["Sala de lectura","Sienta cinco figuras en la biblioteca con solo la lámpara del escritorio encendida.",2,2, `<path class="v" d="M10 22q12-18 24 0z"/><path class="s" d="M22 24v20M12 46h20"/><path class="w" d="M30 40q8-6 14 0 6-6 14 0v18q-8-5-14 0-6-5-14 0z"/>`],
+ ["El saber ocupa lugar","Coloca una figura en lo alto de la estantería.",2,2, `<g class="a"><path d="M8 34h10v24H8zM22 30h8v28h-8zM34 36h12v22H34z"/></g><path class="w" d="M50 32h8v26h-8z"/>`+fig(18,0,28)],
+]],
+["Cuarto oscuro", "#e0574a", [
+ ["Pasadizo","Tira del libro rojo y descubre lo que esconde.",2,1, `<path class="a" d="M8 6h20v52H8z"/><path class="w" d="M28 6l26 8v40l-26 4z"/><path class="k" d="M12 14h12v40H12z"/>`+star(18,32,6)],
+ ["Primera foto","Revela una fotografía.",1,1, `<rect x="12" y="14" width="40" height="44" class="w"/><rect x="18" y="20" width="28" height="26" class="k"/>`+fig(23,20,26)+`<rect x="28" y="6" width="8" height="14" rx="2" class="a"/>`],
+ ["Álbum de familia","Ten cuatro fotos de figuras distintas colgadas.",2,3, `<path class="s" d="M2 12q30 12 60 0"/><g class="w"><path d="M5 18h12v18H5zM19 22h12v18H19zM33 22h12v18H33zM47 18h12v18H47z"/></g><g class="k"><path d="M7 20h8v11H7zM21 24h8v11h-8zM35 24h8v11h-8zM49 20h8v11h-8z"/></g>`],
+ ["Retrato del favorito","Revela la foto de una figura marcada como favorita.",2,2, `<rect x="10" y="8" width="44" height="50" class="w"/><rect x="16" y="14" width="32" height="30" class="k"/>`+heart(32,29,1.1)],
+ ["Contraluz","Usa la ampliadora con la luz blanca apagada.",1,2, `<path class="w" d="M22 6h20l6 20H16z"/><path class="r" d="M20 30h24l12 24H8z"/>`+t("3",32,50,18)],
+]],
+["Desván", "#c49a6c", [
+ ["¿Qué habrá dentro?","Abre el baúl.",1,1, `<path class="a" d="M8 34h48v24H8z"/><path class="a" d="M8 26L14 8h40l2 18z"/><path class="g" d="M28 34h8v10h-8z"/>`+star(32,24,7)],
+ ["Síndrome de Diógenes","Ten seis trastos fuera del baúl a la vez.",2,2, `<circle cx="14" cy="46" r="10" class="g"/><rect x="26" y="34" width="18" height="24" rx="3" class="r"/><rect x="40" y="18" width="18" height="16" rx="4" class="v"/><rect x="8" y="12" width="20" height="18" rx="6" class="b"/><path class="s" d="M4 60h56"/>`],
+ ["Bailarina","Abre la caja de música.",1,1, `<path class="a" d="M10 42h44v18H10z"/><circle cx="32" cy="10" r="6" class="w"/><path class="w" d="M32 16l-4 10-14 8h36l-14-8z"/><path class="s" d="M32 34v8"/>`],
+ ["Jefe de estación","Deja una figura dentro del óvalo y haz que el tren la rodee.",3,2, `<g class="a"><path d="M4 38h24v14H4z"/></g><path class="r" d="M34 32h24v20H34z"/><g class="k"><circle cx="12" cy="54" r="5"/><circle cx="22" cy="54" r="5"/><circle cx="42" cy="54" r="5"/><circle cx="52" cy="54" r="5"/></g>`+fig(8,10,28)],
+ ["Paso a nivel","Deja una figura de pie en la vía mientras pasa el tren.",2,2, `<path class="s" d="M4 54h56M10 48v12M24 48v12M38 48v12M52 48v12"/><path class="n" d="M8 40l12-4M10 26l10 6"/>`+fig(28,16,34,55)],
+ ["Vecina de arriba","Haz bajar a la araña tres veces.",1,3, `<path class="s" style="stroke-width:2" d="M32 0v30M2 2l20 4-4 16M62 2L42 6l4 16"/><circle cx="32" cy="38" r="10" class="a"/><path class="s" d="M22 34L8 28M22 40L8 46M42 34l14-6M42 40l14 6"/><g class="k"><circle cx="28" cy="40" r="2"/><circle cx="36" cy="40" r="2"/></g>`],
+]],
+["Tejado", "#9db4ff", [
+ ["En la cima","Llega al tejado.",3,1, house+`<path class="s" d="M32 12V2"/><path class="r" d="M34 2h16l-5 5 5 5H34z"/>`],
+ ["Astrónomo","Mira los tres astros por el telescopio.",2,3, `<path class="a" d="M8 40l36-24 8 12-36 22z"/><path class="s" d="M28 40l-8 20M30 40l12 20"/>`+star(52,10,8)+star(16,14,5,"w")],
+ ["Constelación perdida","Encuentra la constelación con forma de mando.",2,1, `<path class="s" style="stroke-width:2" d="M10 24h44l6 24-10 2-9-10H23l-9 10-10-2z"/>`+star(10,24,6)+star(54,24,6)+star(60,48,5,"w")+star(4,48,5,"w")+star(23,40,4)+star(41,40,4)+star(32,24,4,"w")],
+ ["Gran final","Lanza fuegos artificiales diez veces.",2,3, `<g class="t"><path d="M22 6v8M22 30v8M6 22h8M30 22h8M11 11l6 6M27 27l6 6M33 11l-6 6M17 27l-6 6"/></g><g class="s"><path d="M46 34v6M46 52v6M34 46h6M52 46h6M38 38l4 4M50 50l4 4M54 38l-4 4M42 50l-4 4"/></g>`],
+ ["Señal lejana","Capta la emisora de la antena con la guirnalda encendida.",1,2, `<path class="s" d="M32 60V22M20 60h24M22 32h20"/><circle cx="32" cy="18" r="5" class="a"/><path class="t" d="M20 8q-8 10 0 20M44 8q8 10 0 20"/>`],
+ ["Fiesta en la azotea","Reúne diez figuras en el tejado y enciende la guirnalda.",3,2, `<path class="s" style="stroke-width:2" d="M2 8q30 22 60 0"/><g><circle cx="14" cy="18" r="4" class="r"/><circle cx="32" cy="24" r="4" class="g"/><circle cx="50" cy="18" r="4" class="b"/></g>`+fig(4,30,30)+fig(22,32,30)+fig(40,30,30)],
+ ["Pájaro sin alas","Lanza una figura fuera del tejado.",1,2, fig(34,26,30,120)+`<path class="a" d="M2 30h24v30H2z"/><path class="t" d="M20 26q14-24 28-6"/>`],
+]],
+["Figuras especiales (a futuro)", "#cdb4f4", [
+ ["Fontanero de verdad","Mete a un Mario en la bañera o sube a uno a la cisterna.",2,2, `<path class="s" style="stroke-width:10;stroke-linecap:butt" d="M6 20h24q10 0 10 10v12"/><path class="a" d="M31 40h18v9H31zM4 13h9v14H4z"/><path class="q" d="M40 53v7"/>`, "Cualquier Mario"],
+ ["¡A comer!","Deja a un Kirby dentro de la nevera.",2,2, `<path class="s" d="M14 8v16q0 7 7 7t7-7V8M21 8v48M46 56V8q-12 6-10 28h10"/>`, "Cualquier Kirby"],
+ ["Es peligroso ir solo","Pon juntos a un Link y a una Zelda junto a la chimenea.",2,2, `<path class="w" d="M16 6l6 8v28h-12V14z"/><path class="g" d="M6 42h20v6H6zM13 48h6v12h-6z"/><path class="a" d="M32 18h26v18q-2 16-13 22-11-6-13-22z"/><path class="s" d="M45 26v22M38 34h14"/>`, "Link y Zelda"],
+ ["Negocio familiar","Junta a Tom Nook con Timmy y Tommy en el mismo cuarto.",3,2, `<path class="a" d="M10 28h44v30H10z"/><path class="w" d="M8 10h48l4 14q-4 7-9 0-5 7-10 0-5 7-9 0-5 7-10 0-5 7-9 0-5 7-9 0z"/><path class="k" d="M26 40h12v18H26z"/>`, "Tom Nook y Timmy & Tommy"],
+ ["Cambio de tinta","Mete a un Inkling u Octoling en la lavadora.",2,2, `<path class="a" d="M30 10q12-4 14 8 14 0 12 14 6 12-8 14-2 14-14 8-10 10-18-2-12-2-8-14-8-12 6-16 2-14 16-12z"/><circle cx="56" cy="12" r="5" class="a"/><circle cx="8" cy="54" r="4" class="a"/>`, "Inkling u Octoling"],
+ ["Impactrueno","Con Pikachu en un cuarto a oscuras, enciende una luz.",2,2, `<path class="g" d="M36 2L12 36h16l-6 26 30-38H34z"/>`, "Pikachu"],
+ ["Canción de cuna","Con Jigglypuff en el salón, pon el vals.",2,2, `<path class="g" d="M26 14a22 22 0 1 0 24 32A18 18 0 0 1 26 14z"/><path class="w" d="M42 8h14v4l-8 10h8v4H42v-4l8-10h-8z"/><circle cx="36" cy="34" r="4" class="a"/><path class="t" d="M40 34V24"/>`, "Jigglypuff"],
+ ["Armadura espacial","Lanza a una Samus desde la tostadora.",2,2, `<path class="w" d="M32 6q16 12 14 34H18Q16 18 32 6z"/><circle cx="32" cy="24" r="7" class="b"/><path class="a" d="M18 30L8 48h10zM46 30l10 18H46z"/><path class="g" d="M24 44h16l-8 16z"/>`, "Cualquier Samus"],
+ ["El rey del castillo","Sube a un Bowser a la repisa de la chimenea.",2,2, `<path class="g" d="M14 26V8l9 8 9-12 9 12 9-8v18z"/><path class="w" d="M8 34h8v6h8v-6h16v6h8v-6h8v24H8z"/><path class="k" d="M26 58V48a6 6 0 0 1 12 0v10z"/>`, "Cualquier Bowser"],
+ ["Hora de la siesta K.K.","K.K. Slider junto a la gramola sonando.",3,2, `<g transform="rotate(30 30 36)"><ellipse cx="30" cy="44" rx="14" ry="16" class="a"/><circle cx="30" cy="44" r="5" class="k"/><path class="w" d="M27 6h6v26h-6z"/></g>`+note(44,34), "K.K. Slider"],
+ ["Banda completa","Reúne a cinco figuras de Animal Crossing en el invernadero.",3,2, `<circle cx="32" cy="36" r="22" class="a"/><circle cx="32" cy="36" r="15" class="w"/><path class="u" d="M18 58l-8 4M20 8l14 24M44 8L30 32"/><path class="s" d="M46 58l8 4"/>`, "Saga Animal Crossing"],
+ ["Gran premio","Mario en el coche, con Luigi en el capó.",3,2, `<path class="r" d="M4 38h14l6-10h16l6 10h14v12H4z"/><g class="k"><circle cx="17" cy="50" r="8"/><circle cx="47" cy="50" r="8"/></g>`+t("1",32,22,22,"g"), "Mario y Luigi"],
+]],
+];
+
+const TIERS = ["", "Bronce", "Plata", "Oro", "Platino"];
+const RIMS = ["", "#b77a4a", "#c3c9d6", "#f0b54a", "#8fe3e8"];
+const EFFORT = ["", "Fácil de detectar", "Hay que mirar la escena", "Necesita contador"];
+const KEY = "amiibo-room:7b8ce5f9:mockup-logros";
+let picked;
+try { picked = new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { picked = new Set(); }
+
+const $ = (id) => document.getElementById(id);
+const all = ROOMS.flatMap(([room, color, list]) => list.map(([name, how, tier, effort, icon, needs]) => ({ room, color, name, how, tier, effort, icon, needs })));
+$("room").innerHTML = `<option value="">Todos los lugares</option>` + ROOMS.map(([r]) => `<option>${r}</option>`).join("");
+
+const LOCKED = `<rect x="14" y="28" width="36" height="28" rx="6" class="w"/><path class="s" d="M22 28v-7a10 10 0 0 1 20 0v7"/>${t("?", 32, 50, 20, "k")}`;
+// Los de figura concreta se ordenan aparte, pero su pista es el cuarto donde salen
+const PLACE = {"Fontanero de verdad":"Baño","¡A comer!":"Cocina","Es peligroso ir solo":"Salón","Negocio familiar":"Toda la casa","Cambio de tinta":"Lavadero","Impactrueno":"Toda la casa","Canción de cuna":"Salón","Armadura espacial":"Cocina","El rey del castillo":"Salón","Hora de la siesta K.K.":"Sala recreativa","Banda completa":"Invernadero","Gran premio":"Garaje"};
+const hint = (a) => (a.room === "Cuarto oscuro" ? "???" : PLACE[a.name] ?? a.room);
+const card = (a, player) => `<article class="card${picked.has(a.name) ? " picked" : ""}" style="--a:${a.color}">
+  <div class="medal" style="--rim:${RIMS[a.tier]}"><svg viewBox="0 0 64 64" role="img" aria-label="Icono de ${player ? "logro secreto" : a.name}">${player ? LOCKED : a.icon}</svg></div>
+  <div>
+    <h3>${player ? "???" : a.name}</h3>
+    <p>${player ? "Pista: " + hint(a) : a.how}</p>
+    <div class="tags"><span class="tag" style="border-color:${RIMS[a.tier]}">${TIERS[a.tier]}</span><span class="tag">${EFFORT[a.effort]}</span>${a.needs ? `<span class="tag fig">${a.needs}</span>` : ""}</div>
+  </div>
+  <input class="pick" type="checkbox" data-name="${a.name}" aria-label="Me gusta: ${a.name}"${picked.has(a.name) ? " checked" : ""}>
+</article>`;
+
+const render = () => {
+  const room = $("room").value, tier = $("tier").value;
+  const only = $("only").getAttribute("aria-pressed") === "true";
+  const player = document.body.classList.contains("player");
+  const shown = all.filter((a) => (!room || a.room === room) && (!tier || TIERS[a.tier] === tier) && (!only || picked.has(a.name)));
+  $("list").innerHTML = ROOMS.map(([r]) => {
+    const mine = shown.filter((a) => a.room === r);
+    return mine.length ? `<h2>${player && r === "Cuarto oscuro" ? "???" : r} <small>${mine.length}</small></h2><div class="grid">${mine.map((a) => card(a, player)).join("")}</div>` : "";
+  }).join("");
+  $("count").textContent = `${shown.length} de ${all.length} · ${picked.size} marcados`;
+};
+
+$("list").addEventListener("change", ({ target }) => {
+  picked[target.checked ? "add" : "delete"](target.dataset.name);
+  try { localStorage.setItem(KEY, JSON.stringify([...picked])); } catch {}
+  render();
+});
+for (const id of ["room", "tier"]) $(id).addEventListener("change", render);
+for (const id of ["mode", "only"]) $(id).addEventListener("click", () => {
+  const button = $(id), on = button.getAttribute("aria-pressed") !== "true";
+  button.setAttribute("aria-pressed", on);
+  if (id === "mode") document.body.classList.toggle("player", on);
+  render();
+});
+$("copy").addEventListener("click", async () => {
+  const text = all.filter((a) => picked.has(a.name)).map((a) => `- ${a.name} (${a.room}): ${a.how}`).join("\n");
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copiado"; }
+  catch { prompt("Copia la lista:", text); }
+  setTimeout(() => ($("copy").textContent = "Copiar marcados"), 1500);
+});
+render();
+</script>
+</body>
+</html>

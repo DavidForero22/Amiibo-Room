@@ -1,0 +1,277 @@
+# Habitaciones de la casa
+
+Qué hay en cada habitación, cuándo se abre y qué hace cada objeto al tocarlo. Para saber cómo está hecha la casa por dentro, ver [propuesta-casa.md](propuesta-casa.md); para el rendimiento y los requisitos de cada cuarto, [plan-habitaciones.md](plan-habitaciones.md).
+
+## Plano
+
+```
+                 ┌─────────────────────────────────────────┐
+                 │              TEJADO (todas)             │
+                 └──────────┬───────────────────┬──────────┘
+                            │    DESVÁN (205)   │
+      ┌─────────────┬───────┴─────┬─────────────┼─────────────┐
+      │ C. OSCURO   │ BIBLIOTECA  │ DORMITORIO  │    BAÑO     │
+      │   (165)     │   (130)     │ (al empezar)│    (14)     │
+      ├─────────────┼─────────────┼─────────────┼─────────────┼──────────────┐
+      │ INVERNADERO │   SALÓN     │   COCINA    │   GARAJE    │   EXTERIOR   │
+      │   (100)     │    (38)     │    (6)      │    (75)     │ (al empezar) │
+      ├─────────────┴─────────────┼─────────────┴─────────────┴──────────────┘
+      │   SALA RECREATIVA (55)    │      LAVADERO (24)        │
+      └───────────────────────────┴───────────────────────────┘
+```
+
+## Desbloqueo
+
+Una habitación se abre al llegar a cierto número de figuras en toda la colección, estén en el cuarto que estén.
+
+| Figuras | Habitación | Planta | Se entra desde |
+|---|---|---|---|
+| 0 | [Dormitorio](#dormitorio) | Primera | Es el cuarto inicial |
+| 0 | [Exterior](#exterior) | Baja | Dormitorio, por la ventana |
+| 6 | [Cocina](#cocina) | Baja | Dormitorio |
+| 14 | [Baño](#baño) | Primera | Dormitorio |
+| 24 | [Lavadero](#lavadero) | Sótano | Cocina, por una trampilla en el suelo |
+| 38 | [Salón](#salón) | Baja | Cocina |
+| 55 | [Sala recreativa](#sala-recreativa) | Sótano | Lavadero |
+| 75 | [Garaje](#garaje) | Baja | Cocina |
+| 100 | [Invernadero](#invernadero) | Baja | Salón |
+| 130 | [Biblioteca](#biblioteca) | Primera | Dormitorio |
+| 165 | [Cuarto oscuro](#cuarto-oscuro) (secreto) | Primera | Biblioteca, por el libro rojo |
+| 205 | [Desván](#desván) | Segunda | Biblioteca |
+| Todas | [Tejado](#tejado) | Tejado | Desván |
+
+- **Puerta cerrada:** al tocarla, dice cuántas figuras faltan. La siguiente que se va a abrir lleva bombillas que se encienden según te acercas.
+- **Cuarto oscuro:** no sale en el plano ni se anuncia hasta que entras por primera vez.
+- **Tejado:** pide el catálogo completo, que hoy son 260 figuras. Si ya has entrado y salen figuras nuevas, sigue abierto.
+- **Luces:** algunas empiezan apagadas y funcionan al conseguir unas figuras más. En las tablas aparecen como «desde N figuras».
+
+## Lo que se puede hacer en todas
+
+- **Figuras:** se arrastran para colocarlas, se sueltan en movimiento para lanzarlas y encima de otra para cambiarlas de sitio. Al tocar una, da un salto y enseña su nombre.
+- **Mudanza:** al soltar una figura sobre una puerta abierta, se va a vivir al otro cuarto. Caben 30 por habitación, y en el exterior no vive ninguna.
+- **Objetos sueltos:** se cogen y se lanzan igual que las figuras. Al tocarlos, saltan.
+- **Teclado:** los objetos y las puertas son también botones, y las figuras se mueven con las flechas.
+- **Botones:** «Ordenar» coloca las figuras por saga, «Sacudir» sacude el cuarto y «Sonido» lo activa o lo silencia.
+
+## Dormitorio
+
+«Cuarto a medianoche» · desde el principio
+
+| Objeto | Qué hace |
+|---|---|
+| Televisión | Se enciende y se apaga. Muestra la hora |
+| Neón del mando | Se enciende y se apaga (desde 3 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 1 figura) |
+| Lámpara de pie | Se enciende y se apaga |
+
+**Sueltos:** tres cojines, cuatro cartuchos y una lata.
+**Pasos:** ventana al exterior, y puertas a la cocina, el baño y la biblioteca.
+
+## Exterior
+
+«Delante de casa» · desde el principio
+
+| Objeto | Qué hace |
+|---|---|
+| Paquete | Se abre para conseguir una figura. El camión deja uno cada dos horas |
+| Buzón | Sube o baja la bandera, que se levanta sola cuando hay paquete |
+| Farola | Se enciende y se apaga |
+
+**Sueltos:** una pelota.
+**Pasos:** puerta de la casa, al dormitorio.
+**Ventanas:** se iluminan al abrirse el dormitorio, la cocina, el baño, el salón y la biblioteca.
+
+## Cocina
+
+«Cocina de madrugada» · 6 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Nevera | Se abre y se cierra. Dentro caben figuras |
+| Tostadora | Lanza una tostada. **Con una figura encima**, la lanza a ella |
+| Microondas | Funciona y avisa al terminar. **Con una figura**, la hace girar en miniatura en su plato |
+| Tetera | Hierve, silba y su vapor empuja lo que tiene delante |
+| Grifo | Deja correr el agua |
+| Lámpara de la mesa | Se enciende y se apaga |
+| Luz de las baldas de la izquierda | Se enciende y se apaga (desde 8 figuras) |
+| Luz de la balda de la derecha | Se enciende y se apaga (desde 11 figuras) |
+
+**Sueltos:** dos naranjas, una manzana, una taza y las tostadas que salgan.
+**Pasos:** puertas al dormitorio, el salón y el garaje, y trampilla al lavadero.
+**Decoración:** el reloj de pared marca la hora real, con segundero.
+
+## Baño
+
+«Baño con vapor» · 14 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Bañera | Se llena de agua y espuma, o se vacía. Lo que haya dentro flota |
+| Espejo | Se empaña y un dedo dibuja una cara, una estrella o un corazón |
+| Cisterna | Tira de la cadena y hace temblar la tapa. Encima cabe una figura |
+| Grifo del lavabo | Deja correr el agua |
+| Lámpara del techo | Se enciende y se apaga |
+| Luz de las baldas de la bañera | Se enciende y se apaga (desde 17 figuras) |
+| Luz de las baldas pequeñas | Se enciende y se apaga (desde 20 figuras) |
+
+**Sueltos:** un patito de goma y dos rollos de papel.
+**Pasos:** puerta al dormitorio.
+
+## Lavadero
+
+«Lavadero del sótano» · 24 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Lavadora | Lava y, al centrifugar, sacude lo que tiene cerca. **Con una figura**, le da una vuelta en el tambor |
+| Secadora | Gira y suelta vapor. **Con una figura**, también le da una vuelta |
+| Ropa tendida | Se mueve con una ráfaga de aire |
+| Plancha | Suelta un golpe de vapor |
+| Cesto de la ropa | Los calcetines saltan fuera. Si ya están todos fuera, vuelven |
+| Calentador | Las tuberías golpean y la aguja se dispara |
+| Tubo fluorescente | Se enciende y se apaga |
+| Luz de las baldas de las máquinas | Se enciende y se apaga (desde 27 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 31 figuras) |
+
+**Sueltos:** tres pares de calcetines.
+**Pasos:** puertas a la cocina y a la sala recreativa.
+
+## Salón
+
+«Salón junto al fuego» · 38 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Tocadiscos | Pone o para la música, y las figuras saltan a su ritmo. **Con una figura encima**, le da una vuelta |
+| Discos | Tres para elegir: el rojo es bossa nova; el azul, vals; y el amarillo, boogie |
+| Chimenea | Aviva el fuego y saltan chispas. En la repisa caben tres figuras |
+| Sofá | Lanza por el aire a quien esté sentado |
+| Reloj de péndulo | Da las horas. Marca la hora real |
+| Cuadro | Se balancea en su clavo |
+| Lámpara de techo | Se enciende y se apaga |
+| Luz de las baldas de los discos | Se enciende y se apaga (desde 41 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 45 figuras) |
+
+**Sueltos:** dos cojines.
+**Pasos:** puertas a la cocina y al invernadero.
+
+## Sala recreativa
+
+«Recreativos del sótano» · 55 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Máquina recreativa | Abre «Tejados», un minijuego de saltar con un solo botón que guarda tu récord |
+| Máquina averiada | La imagen salta y chisporrotea, pero no se puede jugar |
+| Gramola | Pone una canción o la para. Cada vez suena la siguiente de tres |
+| Futbolín | Las barras giran y golpean la bola. Un gol toca la campana |
+| Letrero de neón | Se enciende y se apaga |
+| Lámpara del futbolín | Se enciende y se apaga |
+| Luz de las baldas del banco | Se enciende y se apaga (desde 58 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 62 figuras) |
+
+**Sueltos:** la bola del futbolín.
+**Pasos:** puerta al lavadero.
+
+## Garaje
+
+«Garaje de noche» · 75 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Claxon del coche | Pita, da un destello con los faros y hace saltar a quien esté encima |
+| Capó | Se abre de golpe, lanza a las figuras que tenga y enseña el motor tosiendo |
+| Faros | Se encienden y se apagan |
+| Persiana | Sube o baja. Abierta, deja entrar la luz de la luna |
+| Herramientas | Suenan una tras otra, como una escala musical |
+| Radio | Busca una emisora o se apaga. Tiene tres |
+| Neumáticos | El que está suelto sale rodando |
+| Bombilla | Se enciende o se apaga y se balancea, con sus sombras |
+| Luz de la balda de las herramientas | Se enciende y se apaga (desde 78 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 82 figuras) |
+
+**Sueltos:** un neumático.
+**Pasos:** puerta a la cocina.
+
+## Invernadero
+
+«Invernadero bajo la lluvia» · 100 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Regadera | Riega las plantas de la mesa una a una. Al tercer riego florecen y al cuarto vuelven a empezar |
+| Tarro de luciérnagas | Las suelta por el cuarto o las recoge |
+| Ventilador de techo | Gira y mueve las hojas |
+| Plantas colgantes | Se balancean todas |
+| Luz sobre las macetas | Se enciende y se apaga (desde 104 figuras) |
+
+**Sueltos:** dos macetas con cactus.
+**Pasos:** puerta al salón.
+
+## Biblioteca
+
+«Biblioteca a media luz» · 130 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Libro rojo | Con 165 figuras abre el paso al cuarto oscuro. Antes suena hueco y dice cuántas faltan |
+| Escalera de los libros | Rueda hasta el otro extremo de la estantería |
+| Globo terráqueo | Gira hasta que se cansa |
+| Lámpara del escritorio | Se enciende y se apaga |
+| Lámpara del techo | Se enciende y se apaga |
+| Luz de la estantería | Se enciende y se apaga (desde 134 figuras) |
+
+**Pasos:** puertas al dormitorio y al desván, y pasadizo al cuarto oscuro.
+
+## Cuarto oscuro
+
+«Cuarto oscuro» · 165 figuras · secreto
+
+| Objeto | Qué hace |
+|---|---|
+| Cubetas de revelado | Revelan una foto de una de las figuras del cuarto y la cuelgan en la cuerda. Antes se apaga la luz blanca |
+| Cuerda con fotos | Las fotos se balancean. Hay sitio para cuatro: la nueva sustituye a la más antigua |
+| Ampliadora | El cabezal baja, cuenta tres segundos y vuelve a subir |
+| Luz blanca | Se enciende y se apaga. La roja está siempre encendida |
+| Luz sobre las cubetas | Se enciende y se apaga |
+| Luz de la estantería | Se enciende y se apaga |
+
+**Pasos:** puerta a la biblioteca.
+
+## Desván
+
+«Desván de los trastos» · 205 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Baúl | Saltan dos cosas de otros cuartos cada vez. Hay seis fuera como máximo; las más antiguas vuelven dentro |
+| Caja de música | Se abre y la bailarina gira, o se cierra |
+| Tren de juguete | Da dos vueltas a la vía |
+| Telaraña | La araña baja a mirar y vuelve a subir |
+| Lámpara del techo | Se enciende y se apaga |
+| Luz de la estantería | Se enciende y se apaga (desde 209 figuras) |
+| Luz sobre las cajas | Se enciende y se apaga (desde 213 figuras) |
+
+**Sueltos:** lo que salga del baúl (patitos, cartuchos, un cojín y una lata).
+**Pasos:** puertas a la biblioteca y al tejado.
+
+## Tejado
+
+«Tejado sobre la ciudad» · todas las figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Telescopio | Se mira por él: la luna, Saturno y una constelación |
+| Fuegos artificiales | Lanza cohetes. También saltan solos al subir con la colección completa |
+| Antena | Tiembla y capta una emisora lejana |
+| Chimenea | Tose humo |
+| Veleta | Da vueltas |
+| Guirnalda de luces | Se enciende y se apaga |
+
+**Pasos:** puerta al desván.
+
+## Dónde se cambia
+
+- **Figuras, plantas y puertas:** `src/house/plan.ts`.
+- **Objetos de cada cuarto y desde cuándo funcionan sus luces (`litAt`):** `src/house/rooms/<cuarto>/index.ts`.
+- **Nombres:** `house` en `src/i18n/locales/es.ts` y `en.ts`.

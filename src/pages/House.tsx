@@ -1,0 +1,263 @@
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import "@fontsource/dotgothic16/latin.css";
+import { useAmiibo } from "../context/AmiiboContext";
+import { useMotion } from "../context/MotionContext";
+import type { Figure } from "../house/engine/figures/figure";
+import type { Carry } from "../house/engine/HouseEngine";
+import { DOORSTEP } from "../house/plan";
+import { isOpen, isOutdoors, isSecret } from "../house/planQueries";
+import { BUILT_ROOMS } from "../house/rooms";
+import { toFigure } from "../house/state/figures";
+import { DRAWER } from "../house/state/placements";
+import Drawer from "../house/ui/Drawer";
+import GameButtons from "../house/ui/GameButtons";
+import GestureButton from "../house/ui/GestureButton";
+import GiftAction from "../house/ui/GiftAction";
+import Minimap from "../house/ui/Minimap";
+import RoomTools from "../house/ui/RoomTools";
+import { useCarrying } from "../house/ui/useCarrying";
+import { useCatalog } from "../house/ui/useCatalog";
+import { useDelivery } from "../house/ui/useDelivery";
+import { useHouse } from "../house/ui/useHouse";
+import { useHouseEngine } from "../house/ui/useHouseEngine";
+import { useMoving } from "../house/ui/useMoving";
+import { usePanels } from "../house/ui/usePanels";
+import { useGift } from "../logic/useGift";
+import FigureImage from "../modules/FigureImage";
+import { applyHead } from "../seo/head";
+import "../styles/main.css";
+import "../styles/house.css";
+
+const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
+
+/** The 3D house, one room at a time. New figures come in a parcel, at the front door. */
+const House = () => {
+	const { t, i18n } = useTranslation();
+	const { userAmiibos } = useAmiibo();
+	const { reduceMotion } = useMotion();
+	const [samples, setSamples] = useState<Figure[]>([]);
+	const gift = useGift();
+	const container = useRef<HTMLDivElement>(null);
+	const tag = useRef<HTMLDivElement>(null);
+	const gestureButton = useRef<HTMLButtonElement>(null);
+
+	const catalog = useCatalog();
+	const home = useHouse(userAmiibos, samples, catalog?.length);
+	const { room, enter, visited, collected, catalogSize, placements, isSaved, all, figures, inDrawer, passages, move, roomForNew } = home;
+	const house = useHouseEngine({
+		room, figures, passages, collected, placements, isSaved, onRoom: enter, onMove: move,
+		reducedMotion: reduceMotion, container, tag, gestureButton,
+		onOpenParcel: () => void openParcel(),
+		onCarry: (figure) => carry(figure),
+		onDrop: (carry) => dropOnPage(carry),
+		onKeep: (figure) => place(figure, DRAWER),
+	});
+	const { engine, definition, status, gesture, game, revealed, notice, tagged, isPresenting } = house;
+	const isOnShow = isPresenting || game !== null;
+	const panels = usePanels(status === "ready" && !isOnShow);
+	const { isMapOpen, isDrawerOpen, toggle } = panels;
+	const { carried, over, picture, carry, targetAt } = useCarrying(panels);
+	const { place, takeAllOut, canTake } = useMoving(home, engine, house.announce);
+	const title = definition?.title ?? "house.bedroom.title";
+	const delivery = useDelivery(gift, engine, house.receiveParcel);
+	const { isThere, isArriving, sample } = delivery;
+
+	useEffect(() => {
+		applyHead({
+			page: "home",
+			title: `${t("common.appName")}: ${t(title)}`,
+			description: t("seo.home.description"),
+			locale: i18n.resolvedLanguage === "es" ? "es_ES" : "en_US",
+			noindex: true,
+		});
+		engine?.setLabel(t("house.ui.canvas"));
+	}, [t, i18n.resolvedLanguage, engine, title]);
+
+	useEffect(() => {
+		engine?.setGiftReady(isThere);
+		// Also on entering a room, which starts without knowing it
+	}, [engine, isThere, definition]);
+
+	const openParcel = async () => {
+		if (gift.isDrawing || !isThere) return;
+		const amiibo = sample ? null : await gift.draw();
+		const figure = sample ?? (amiibo && toFigure(amiibo));
+		if (!figure) return;
+		const home = roomForNew();
+		const isOpened = await house.openParcel(figure, home, () => {
+			if (amiibo) return void gift.claim(amiibo);
+			addSamples([figure]);
+			delivery.clearSample();
+		});
+		if (!isOpened) return;
+		const opened = BUILT_ROOMS.find(
+			(id) => !isSecret(id) && !isOpen(id, collected, catalogSize) && isOpen(id, collected + 1, catalogSize)
+		);
+		if (opened) house.announce(t("house.say.opened", { room: t(`house.${opened}.name`) }));
+		else if (home) house.announce(t("house.say.movedIn", { name: figure.name, room: t(`house.${home}.name`) }));
+	};
+
+	/** @returns whether a figure was let go over something of the page. */
+	const dropOnPage = (carry: Carry) => {
+		const target = targetAt(carry);
+		if (target && target !== "map" && target !== "mapButton") place(carry.figure, target);
+		return target !== null;
+	};
+
+	const addSamples = (added: Figure[]) => setSamples((samples) => [...samples, ...added]);
+
+	const hasDrawer = collected > 0;
+	const isPictureSeen = carried !== null && (over !== null || isMapOpen || placements.roomOf(carried.id) === DRAWER);
+
+	const count =
+		!isOutdoors(room) && house.shown < collected
+			? t("house.ui.figuresShown", { shown: house.shown, total: collected })
+			: t("house.ui.figures", { count: collected });
+
+	return (
+		<main
+			className="house"
+			data-presenting={isOnShow || undefined}
+			data-map={isMapOpen || undefined}
+			data-drawer={hasDrawer ? (isDrawerOpen ? "open" : "closed") : undefined}
+		>
+			<div className="house-stage" ref={container} />
+			<div className="house-dark" data-on={house.isDark || undefined} />
+			{/* Hidden to screen readers: the name is announced, and the G key does the same as the button */}
+			<div className="house-tag" ref={tag} data-on={tagged !== null || undefined} aria-hidden="true">
+				{tagged && (
+					<>
+						<span>{tagged.name}</span>
+						<button type="button" tabIndex={-1} onClick={() => place(tagged, DRAWER)}>
+							{t("house.drawer.keep")}
+						</button>
+					</>
+				)}
+			</div>
+			<p className="visually-hidden" role="status">
+				{status === "ready" && isThere && t("house.say.delivered")}
+			</p>
+			<p className="visually-hidden" role="status">
+				{revealed ? revealed.name : house.message}
+			</p>
+
+			<header className="house-title">
+				<h1>{t(title)}</h1>
+				{status === "ready" && <p>{count}</p>}
+				<Link to="/">{t("house.ui.back")}</Link>
+			</header>
+
+			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}
+			{status === "failed" && (
+				<div className="house-cover" role="alert">
+					<h2>{t("house.ui.failed.title")}</h2>
+					<p>{t("house.ui.failed.body")}</p>
+					<button type="button" className="house-go" onClick={house.retry}>
+						<span>{t("house.ui.failed.retry")}</span>
+					</button>
+					<Link to="/">{t("house.ui.back")}</Link>
+				</div>
+			)}
+
+			{status === "ready" && engine && definition && (
+				<>
+					<ul className="house-objects" aria-label={t("house.ui.objects")}>
+						{house.objects.map(({ id, label, tap }) => (
+							<li key={`${label} ${id}`}>
+								<button type="button" onClick={tap}>
+									{t("house.ui.useObject", { name: t(label) })}
+								</button>
+							</li>
+						))}
+					</ul>
+					<Minimap
+						isOpen={isMapOpen}
+						onToggle={() => toggle("map")}
+						room={room}
+						collected={collected}
+						catalogSize={catalogSize}
+						visited={visited}
+						livingIn={(id) => all.filter((figure) => placements.roomOf(figure.id) === id)}
+						hasParcel={isThere}
+						over={over}
+						canTake={canTake}
+						onGo={(to) => void house.travel(to)}
+					/>
+					<RoomTools engine={engine} hasFigures={!isOutdoors(room)} />
+					{hasDrawer && (
+						<Drawer
+							figures={inDrawer}
+							isOpen={isDrawerOpen}
+							isSprung={panels.isDrawerSprung}
+							isOver={over === DRAWER}
+							onToggle={() => toggle("drawer")}
+							onTakeOut={(figure) => place(figure, room)}
+							onTakeAllOut={takeAllOut}
+							onCarry={carry}
+							onDrop={(carry) => dropOnPage(carry) || place(carry.figure, room, carry)}
+						/>
+					)}
+					<div className="house-act">
+						{game ? (
+							<GameButtons game={game} />
+						) : gesture ? (
+							<GestureButton engine={engine} gesture={gesture} ref={gestureButton} />
+						) : isMapOpen || isDrawerOpen ? (
+							notice && <p className="house-hint">{notice}</p>
+						) : (
+							!isPresenting && (
+								<>
+									{collected === 0 && isThere && room !== DOORSTEP && <p className="house-hint">{t("house.ui.empty")}</p>}
+									{notice && <p className="house-hint">{notice}</p>}
+									{collected > 0 && house.shown === 0 && !isOutdoors(room) && !notice && (
+										<p className="house-hint">{t("house.ui.emptyRoom")}</p>
+									)}
+									{house.shown > 0 && !house.handled && !revealed && !notice && (
+										<p className="house-hint">
+											{t("house.ui.tip")} <span className="house-tall">{t("house.ui.tipSlide")}</span>
+										</p>
+									)}
+									<GiftAction
+										gift={gift}
+										isThere={isThere}
+										isArriving={isArriving}
+										isAtDoor={room === DOORSTEP}
+										onGo={() => void house.goToDoor()}
+										onOpen={() => void openParcel()}
+									/>
+								</>
+							)
+						)}
+					</div>
+					{DevPanel && (
+						<Suspense fallback={null}>
+							<DevPanel
+								engine={engine}
+								figures={all}
+								catalog={catalog ?? []}
+								onAdd={addSamples}
+								onParcel={delivery.sendSample}
+							/>
+						</Suspense>
+					)}
+				</>
+			)}
+
+			{/* Over the room it is the figure itself that is seen */}
+			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">
+				{carried && <FigureImage amiibo={carried} alt="" loading="eager" />}
+			</div>
+
+			{revealed && (
+				<div className="house-reveal" aria-hidden="true">
+					<strong>{revealed.name}</strong>
+					<span>{revealed.series}</span>
+				</div>
+			)}
+		</main>
+	);
+};
+
+export default House;

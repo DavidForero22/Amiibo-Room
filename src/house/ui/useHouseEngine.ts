@@ -1,0 +1,343 @@
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import i18n from "../../i18n";
+import type { RoomDefinition } from "../engine/defineRoom";
+import type { Figure } from "../engine/figures/figure";
+import { HouseEngine, type Carry } from "../engine/HouseEngine";
+import type { GameControls } from "../engine/input/game";
+import type { GestureRequest } from "../engine/input/Gesture";
+import type { Tappable } from "../engine/LiveRoom";
+import type { Passage, Side } from "../engine/passage";
+import { lowerQuality, type QualityLevel } from "../engine/quality";
+import type { TextKey, TextParams } from "../engine/text";
+import { DOORSTEP } from "../plan";
+import { doorsOf } from "../planQueries";
+import { loadRoom, type BuiltRoomId } from "../rooms";
+import { roomBehind } from "../state/passages";
+import type { Home, Placements } from "../state/placements";
+
+export type HouseStatus = "loading" | "ready" | "failed";
+
+/** A phone that drops the 3D more than this many times will not hold it. */
+const MAX_RECOVERIES = 2;
+const REVEAL_MS = 3200;
+const NOTICE_MS = 4200;
+/** The walk to a door is seen for a moment before going dark. */
+const WALK_MS = 420;
+/** The same as the transition of .house-dark. */
+const DARK_MS = 320;
+
+interface HouseOptions {
+	room: BuiltRoomId;
+	/** The figures of that room. */
+	figures: readonly Figure[];
+	passages: readonly Passage[];
+	/** Figures in the whole house. */
+	collected: number;
+	placements: Placements;
+	/** Only these are saved: test figures leave no trace. */
+	isSaved: (id: string) => boolean;
+	onRoom: (room: BuiltRoomId) => void;
+	/** Moves figures to another room. */
+	onMove: (ids: readonly string[], to: Home) => void;
+	/** A figure is being carried over the page, or null when it is let go. */
+	onCarry: (carry: Carry | null) => void;
+	/** A figure was let go. @returns whether something of the page was there. */
+	onDrop: (carry: Carry) => boolean;
+	/** Someone wants this figure in the drawer. */
+	onKeep: (figure: Figure) => void;
+	reducedMotion: boolean;
+	container: RefObject<HTMLElement | null>;
+	tag: RefObject<HTMLElement | null>;
+	/** Receives `--progress` while a gesture advances. */
+	gestureButton: RefObject<HTMLElement | null>;
+	/** The parcel was tapped. */
+	onOpenParcel: () => void;
+}
+
+const translate = (key: TextKey, params?: TextParams): string => String(i18n.t(key, params ?? {}));
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** Runs the 3D house: opens it, goes from room to room and tells React what happens in it. */
+export const useHouseEngine = (options: HouseOptions) => {
+	const { room, figures, passages, collected, placements, reducedMotion, container, tag, gestureButton } = options;
+	const latest = useRef(options);
+	useEffect(() => {
+		latest.current = options;
+	});
+
+	const [engine, setEngine] = useState<HouseEngine | null>(null);
+	const [definition, setDefinition] = useState<RoomDefinition | null>(null);
+	const [status, setStatus] = useState<HouseStatus>("loading");
+	const [attempt, setAttempt] = useState(0);
+	const recoveries = useRef(0);
+	const quality = useRef<QualityLevel | undefined>(undefined);
+
+	const [objects, setObjects] = useState<readonly Tappable[]>([]);
+	const [shown, setShown] = useState(0);
+	const [message, setMessage] = useState("");
+	const [notice, setNotice] = useState<string | null>(null);
+	const [tagged, setTagged] = useState<Figure | null>(null);
+	const [gesture, setGesture] = useState<GestureRequest | null>(null);
+	const [game, setGame] = useState<GameControls | null>(null);
+	const [revealed, setRevealed] = useState<Figure | null>(null);
+	const [handled, setHandled] = useState(false);
+	const [isDark, setIsDark] = useState(false);
+	const [isPresenting, setIsPresenting] = useState(false);
+
+	/** The room the engine is showing, which during a trip is not yet the one React knows. */
+	const onScreen = useRef<BuiltRoomId>(room);
+	const travelling = useRef(false);
+	const arrival = useRef<{ definition: RoomDefinition; from?: Side } | null>(null);
+
+	const announce = useCallback((text: string) => {
+		setMessage(text);
+		setNotice(text);
+	}, []);
+
+	const record = useCallback((from: HouseEngine | null | undefined) => {
+		if (!from) return;
+		const { placements, isSaved } = latest.current;
+		placements.record(onScreen.current, from.places);
+		placements.save(isSaved);
+	}, []);
+
+	/** Goes to a room, on foot if it is next door or straight from the map. */
+	const travel = useCallback(
+		async (to: BuiltRoomId, side?: Side) => {
+			if (!engine || engine.isBusy || travelling.current || to === onScreen.current) return;
+			travelling.current = true;
+			record(engine);
+			setNotice(null);
+			const walk = engine.walkOut(side);
+			try {
+				const loading = loadRoom(to);
+				await wait(side ? WALK_MS : 0);
+				setIsDark(true);
+				const [definition] = await Promise.all([loading, walk, wait(DARK_MS)]);
+				arrival.current = { definition, from: side && OPPOSITE[side] };
+				latest.current.onRoom(to);
+			} catch (error) {
+				console.error(error);
+				setIsDark(false);
+				travelling.current = false;
+				announce(translate("house.say.unreachable"));
+				await walk;
+				await engine.stay();
+			}
+		},
+		[engine, record, announce]
+	);
+
+	/** Resolves when nothing is going on. @returns false if the house was closed meanwhile. */
+	const untilFree = useCallback(async () => {
+		if (!engine) return false;
+		while (!engine.isDisposed && (engine.isBusy || engine.isHolding || travelling.current)) await wait(100);
+		return !engine.isDisposed;
+	}, [engine]);
+
+	/** Goes to the front of the house, by its door if there is one here. */
+	const goToDoor = useCallback(() => {
+		const door = doorsOf(onScreen.current).find(({ to }) => to === DOORSTEP);
+		return travel(DOORSTEP, door?.side);
+	}, [travel]);
+
+	/** Hides the rest of the page during a scene of the parcel. */
+	const present = useCallback(async (scene: () => Promise<void>) => {
+		setIsPresenting(true);
+		try {
+			await scene();
+		} finally {
+			setIsPresenting(false);
+		}
+	}, []);
+
+	/** Goes out, wherever one is, and shows the van bringing the parcel. */
+	const receiveParcel = useCallback(async () => {
+		if (!engine || !(await untilFree())) return;
+		await goToDoor();
+		if (!(await untilFree()) || onScreen.current !== DOORSTEP) return;
+		await present(() => engine.receiveParcel());
+	}, [engine, untilFree, goToDoor, present]);
+
+	/** Opens the parcel. @returns whether the person got to the end. */
+	const openParcel = useCallback(
+		async (figure: Figure, home: BuiltRoomId | undefined, onOpened: () => void) => {
+			if (!engine || engine.isBusy || travelling.current) return false;
+			let isOpened = false;
+			setNotice(null);
+			try {
+				await present(() =>
+					engine.openParcel(figure, () => {
+						isOpened = true;
+						if (home) latest.current.placements.send(figure.id, home);
+						onOpened();
+					})
+				);
+			} catch (error) {
+				console.error(error);
+			}
+			const { placements, isSaved } = latest.current;
+			placements.save(isSaved);
+			// The button that opened it is gone
+			if (document.activeElement === document.body) engine.focus();
+			return isOpened;
+		},
+		[engine, present]
+	);
+
+	const travelNow = useRef(travel);
+	useEffect(() => {
+		travelNow.current = travel;
+	});
+
+	useEffect(() => {
+		let current: HouseEngine | undefined;
+		let left = false;
+
+		const save = () => record(current);
+		const recover = () => {
+			save();
+			if (recoveries.current++ >= MAX_RECOVERIES) return setStatus("failed");
+			quality.current = lowerQuality(current?.quality ?? "medium");
+			// A gift that was being opened will not end
+			setGesture(null);
+			setGame(null);
+			setIsPresenting(false);
+			setStatus("loading");
+			setAttempt((n) => n + 1);
+		};
+
+		const open = async () => {
+			const { room } = latest.current;
+			const loaded = await loadRoom(room);
+			if (left) return;
+			const { figures, passages, collected, placements, reducedMotion } = latest.current;
+			onScreen.current = room;
+			const opened = await HouseEngine.open(
+				{
+					container: container.current!,
+					tag: tag.current!,
+					label: translate("house.ui.canvas"),
+					text: translate,
+					reducedMotion,
+					quality: quality.current,
+					events: {
+						onObjects: setObjects,
+						onFigures: setShown,
+						onRest: save,
+						onSay: (key, params) => setMessage(translate(key, params)),
+						onNotice: (key, params) => announce(translate(key, params)),
+						onOpenParcel: () => latest.current.onOpenParcel(),
+						onLeave: (side) => {
+							const to = roomBehind(onScreen.current, side);
+							if (to) void travelNow.current(to, side);
+						},
+						onSend: (figure, side) => {
+							const to = roomBehind(onScreen.current, side);
+							if (!to) return;
+							latest.current.onMove([figure.id], to);
+							announce(translate("house.say.sent", { name: figure.name, to: translate(`house.${to}.to`) }));
+						},
+						onCarry: (carry) => latest.current.onCarry(carry),
+						onDrop: (carry) => latest.current.onDrop(carry),
+						onKeep: (figure) => latest.current.onKeep(figure),
+						onTag: setTagged,
+						onGesture: setGesture,
+						onGestureProgress: (progress) =>
+							gestureButton.current?.style.setProperty("--progress", String(progress)),
+						onGame: setGame,
+						onReveal: setRevealed,
+						onHandled: () => setHandled(true),
+						onLost: recover,
+					},
+				},
+				{ room: loaded, figures, places: placements.in(room), progress: { passages, collected } }
+			);
+			if (left) return opened.dispose();
+			current = opened;
+			travelling.current = false;
+			arrival.current = null;
+			setIsDark(false);
+			setDefinition(loaded);
+			setEngine(opened);
+			setStatus("ready");
+		};
+
+		open().catch((error: unknown) => {
+			console.error(error);
+			if (!left) setStatus("failed");
+		});
+		window.addEventListener("pagehide", save);
+
+		return () => {
+			left = true;
+			save();
+			window.removeEventListener("pagehide", save);
+			current?.dispose();
+			setEngine(null);
+		};
+	}, [attempt, container, tag, gestureButton, record, announce]);
+
+	useEffect(() => {
+		if (!engine) return;
+		const places = placements.in(room);
+		const arriving = arrival.current;
+		if (!arriving) {
+			// During a trip the engine is still in the old room
+			if (room === onScreen.current) engine.setFigures(figures, places).catch(console.error);
+			return;
+		}
+		arrival.current = null;
+		onScreen.current = room;
+		const { passages, collected } = latest.current;
+		engine
+			.enterRoom({ room: arriving.definition, figures, places, progress: { passages, collected } }, arriving.from)
+			.then(() => {
+				setDefinition(arriving.definition);
+				setMessage(translate(arriving.definition.title));
+				setIsDark(false);
+				travelling.current = false;
+				// The button used to come here may be gone with the old room
+				if (document.activeElement === document.body) engine.focus();
+			})
+			.catch((error: unknown) => {
+				console.error(error);
+				setStatus("failed");
+			});
+	}, [engine, figures, room, placements]);
+
+	useEffect(() => {
+		engine?.setProgress({ passages, collected });
+	}, [engine, passages, collected]);
+
+	useEffect(() => {
+		engine?.setReducedMotion(reducedMotion);
+	}, [engine, reducedMotion]);
+
+	useEffect(() => {
+		if (!revealed) return;
+		const timer = setTimeout(() => setRevealed(null), REVEAL_MS);
+		return () => clearTimeout(timer);
+	}, [revealed]);
+
+	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => setNotice(null), NOTICE_MS);
+		return () => clearTimeout(timer);
+	}, [notice]);
+
+	const retry = useCallback(() => {
+		recoveries.current = 0;
+		quality.current = "low";
+		setStatus("loading");
+		setAttempt((n) => n + 1);
+	}, []);
+
+	return {
+		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, isDark,
+		objects, shown, message, notice, tagged, gesture, game, revealed, handled,
+	};
+};
+
+const OPPOSITE: Record<Side, Side> = { left: "right", right: "left", up: "down", down: "up", out: "in", in: "out" };

@@ -1,0 +1,253 @@
+import { clamp, randomBetween } from "./math";
+
+/** What a surface is made of, for the noise it makes when something lands on it. */
+export type SoundMaterial = "soft" | "wood" | "plastic" | "floor" | "metal";
+
+interface Tone {
+	frequency: number;
+	volume: number;
+	duration: number;
+	shape?: OscillatorType;
+	/** Frequency at the end, for slides. */
+	to?: number;
+	delay?: number;
+	attack?: number;
+}
+
+interface Hiss {
+	frequency: number;
+	focus: number;
+	volume: number;
+	duration: number;
+	filter?: BiquadFilterType;
+	to?: number;
+	delay?: number;
+	attack?: number;
+}
+
+/** In each knock the softest of the two materials sets the sound. */
+const KNOCK: Record<SoundMaterial, { body: number; shine: number; duration: number; softness: number }> = {
+	soft: { body: 90, shine: 260, duration: 0.12, softness: 4 },
+	wood: { body: 210, shine: 1100, duration: 0.09, softness: 2 },
+	floor: { body: 150, shine: 800, duration: 0.1, softness: 2 },
+	plastic: { body: 420, shine: 2300, duration: 0.06, softness: 1 },
+	metal: { body: 760, shine: 4200, duration: 0.28, softness: 0 },
+};
+
+/** Sounds made on the fly, with no audio files to download. */
+export class Sound {
+	muted = false;
+	private context?: AudioContext;
+	private output?: AudioNode;
+	private noise?: AudioBuffer;
+	private lastKnock = 0;
+
+	/** Browsers only allow audio after a gesture: call it from one. */
+	wake() {
+		if (!this.context) {
+			this.context = new AudioContext();
+			const limiter = this.context.createDynamicsCompressor();
+			const volume = this.context.createGain();
+			volume.gain.value = 0.55;
+			limiter.connect(volume).connect(this.context.destination);
+			this.output = limiter;
+			this.noise = this.context.createBuffer(1, this.context.sampleRate, this.context.sampleRate);
+			const samples = this.noise.getChannelData(0);
+			for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+		}
+		if (this.context.state === "suspended") void this.context.resume();
+	}
+
+	knock(on: SoundMaterial, strength = 2, by: SoundMaterial = "plastic") {
+		const now = performance.now();
+		if (now - this.lastKnock < 28) return;
+		this.lastKnock = now;
+		const softest = KNOCK[on].softness >= KNOCK[by].softness ? KNOCK[on] : KNOCK[by];
+		const volume = clamp(strength / 16, 0.03, 0.6);
+		const pitch = randomBetween(0.88, 1.14);
+		this.tone({
+			frequency: softest.body * pitch, to: softest.body * pitch * 0.6, volume,
+			duration: softest.duration * 1.3, shape: "triangle",
+		});
+		this.hiss({
+			frequency: softest.shine * pitch, focus: 1.4, volume: volume * 0.8, duration: softest.duration * 0.6,
+		});
+	}
+
+	pickUp() {
+		this.tone({ frequency: 520, to: 820, volume: 0.12, duration: 0.06, shape: "triangle" });
+		this.hiss({ frequency: 3000, focus: 2, volume: 0.06, duration: 0.03 });
+	}
+
+	tick() {
+		this.tone({ frequency: 1250, volume: 0.06, duration: 0.03, shape: "square" });
+	}
+
+	swap() {
+		this.tone({ frequency: 500, to: 760, volume: 0.12, duration: 0.09, shape: "triangle" });
+		this.tone({ frequency: 760, to: 500, volume: 0.12, duration: 0.1, shape: "triangle", delay: 0.09 });
+	}
+
+	whoosh(speed: number) {
+		this.hiss({
+			frequency: 400, to: 1700, focus: 0.8, volume: clamp(speed / 60, 0.06, 0.3), duration: 0.28, attack: 0.06,
+		});
+	}
+
+	note(frequency: number, volume = 0.2) {
+		this.tone({ frequency, volume, duration: 0.5, shape: "triangle" });
+		this.tone({ frequency: frequency * 3.01, volume: volume * 0.25, duration: 0.25 });
+	}
+
+	/** A string or a key. `delay` lets a tune be handed over a little early. */
+	pluck(frequency: number, volume: number, seconds: number, delay = 0) {
+		this.tone({ frequency, volume, duration: seconds, shape: "triangle", delay, attack: 0.006 });
+		this.tone({ frequency: frequency * 2, volume: volume * 0.3, duration: seconds * 0.5, delay });
+	}
+
+	/** Brushes on a snare drum. */
+	brush(delay = 0) {
+		this.hiss({ frequency: 5200, focus: 0.7, volume: 0.05, duration: 0.07, delay, attack: 0.01 });
+	}
+
+	/** Burning wood, or a needle on an old record. */
+	crackle() {
+		for (let i = 0; i < 4; i++) {
+			this.hiss({ frequency: randomBetween(1400, 4200), focus: 3, volume: randomBetween(0.05, 0.16), duration: 0.02, delay: randomBetween(0, 0.35) });
+		}
+	}
+
+	/** The strike of a tall clock. */
+	bell() {
+		for (const [ratio, volume] of [[1, 0.22], [2.02, 0.1], [2.98, 0.06]]) {
+			this.tone({ frequency: 233 * ratio, volume, duration: 2.2 / ratio });
+		}
+	}
+
+	/** A heavy switch. */
+	clunk() {
+		this.tone({ frequency: 130, to: 70, volume: 0.45, duration: 0.09, shape: "square" });
+		this.hiss({ frequency: 1800, focus: 1.5, volume: 0.35, duration: 0.05 });
+		this.hiss({ frequency: 900, focus: 2, volume: 0.3, duration: 0.06, delay: 0.07 });
+	}
+
+	/** Old hinges. */
+	creak() {
+		this.tone({ frequency: 190, to: 330, volume: 0.05, duration: 0.45, shape: "sawtooth", attack: 0.08 });
+		this.hiss({ frequency: 900, to: 1500, focus: 6, volume: 0.12, duration: 0.45, attack: 0.05 });
+	}
+
+	drip() {
+		this.tone({ frequency: 1500, to: 700, volume: 0.05, duration: 0.07 });
+	}
+
+	/** Running water, steam or something toasting. */
+	fizz(volume: number, seconds: number) {
+		this.hiss({ frequency: 2600, focus: 0.5, volume, duration: seconds, attack: 0.05 });
+	}
+
+	/** Water going down a drain. */
+	gurgle() {
+		const pitch = randomBetween(170, 260);
+		this.tone({ frequency: pitch, to: pitch * 1.9, volume: 0.13, duration: 0.13 });
+		this.tone({ frequency: pitch * 0.8, to: pitch * 1.5, volume: 0.1, duration: 0.12, delay: 0.14 });
+		this.hiss({ frequency: 700, focus: 1, volume: 0.07, duration: 0.3 });
+	}
+
+	/** An electric motor. */
+	hum(seconds: number) {
+		this.tone({ frequency: 110, volume: 0.09, duration: seconds, attack: 0.1, shape: "triangle" });
+	}
+
+	/** The bell of a microwave. */
+	ding() {
+		this.tone({ frequency: 2093, volume: 0.2, duration: 0.9 });
+		this.tone({ frequency: 4186, volume: 0.05, duration: 0.5 });
+	}
+
+	/** A spring letting go. */
+	pop() {
+		this.tone({ frequency: 240, to: 900, volume: 0.25, duration: 0.12, shape: "triangle" });
+		this.hiss({ frequency: 2400, focus: 1, volume: 0.2, duration: 0.05 });
+	}
+
+	/** A kettle that has started to boil. */
+	whistle(seconds: number) {
+		this.tone({ frequency: 1500, to: 2350, volume: 0.07, duration: seconds, attack: 0.5 });
+		this.fizz(0.08, seconds);
+	}
+
+	/** A van going by. `pitch` is how its revs change: below 1 it is stopping. */
+	motor(seconds: number, pitch: number) {
+		this.tone({ frequency: 62, to: 62 * pitch, volume: 0.16, duration: seconds, attack: 0.6, shape: "sawtooth" });
+		this.hiss({ frequency: 300, to: 300 * pitch, focus: 0.6, volume: 0.22, duration: seconds, attack: 0.8, filter: "lowpass" });
+	}
+
+	/** Two short beeps. */
+	horn() {
+		for (const delay of [0, 0.2]) {
+			this.tone({ frequency: 392, volume: 0.13, duration: 0.16, shape: "square", delay });
+			this.tone({ frequency: 494, volume: 0.13, duration: 0.16, shape: "square", delay });
+		}
+	}
+
+	/** Adhesive tape coming off cardboard. */
+	rip() {
+		this.hiss({ frequency: 2200, to: 4200, focus: 0.7, volume: 0.2, duration: 0.08 });
+	}
+
+	boom() {
+		this.tone({ frequency: 120, to: 32, volume: 0.7, duration: 0.9 });
+		this.hiss({ frequency: 700, to: 90, focus: 0.4, volume: 0.35, duration: 0.6, filter: "lowpass" });
+	}
+
+	fanfare(root = 523) {
+		[0, 4, 7, 12, 16].forEach((semitones, i) => {
+			const frequency = root * 2 ** (semitones / 12);
+			this.tone({ frequency, volume: 0.16, duration: 0.5, shape: "triangle", delay: i * 0.075 });
+			this.tone({ frequency: frequency * 2, volume: 0.05, duration: 0.4, delay: i * 0.075 });
+		});
+	}
+
+	dispose() {
+		void this.context?.close();
+		this.context = undefined;
+	}
+
+	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003 }: Tone) {
+		if (!this.context || this.muted) return;
+		const start = this.context.currentTime + delay;
+		const source = this.context.createOscillator();
+		source.type = shape;
+		source.frequency.setValueAtTime(frequency, start);
+		if (to) source.frequency.exponentialRampToValueAtTime(to, start + duration);
+		source.connect(this.envelope(volume, attack, duration, start));
+		source.start(start);
+		source.stop(start + duration + attack + 0.05);
+	}
+
+	private hiss({ frequency, focus, volume, duration, filter = "bandpass", to, delay = 0, attack = 0.002 }: Hiss) {
+		if (!this.context || this.muted) return;
+		const start = this.context.currentTime + delay;
+		const source = this.context.createBufferSource();
+		source.buffer = this.noise!;
+		source.loop = true;
+		const shaper = this.context.createBiquadFilter();
+		shaper.type = filter;
+		shaper.Q.value = focus;
+		shaper.frequency.setValueAtTime(frequency, start);
+		if (to) shaper.frequency.exponentialRampToValueAtTime(to, start + duration);
+		source.connect(shaper).connect(this.envelope(volume, attack, duration, start));
+		source.start(start, Math.random());
+		source.stop(start + duration + attack + 0.05);
+	}
+
+	private envelope(volume: number, attack: number, decay: number, start: number) {
+		const gain = this.context!.createGain();
+		gain.gain.setValueAtTime(0, start);
+		gain.gain.linearRampToValueAtTime(volume, start + attack);
+		gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+		gain.connect(this.output!);
+		return gain;
+	}
+}

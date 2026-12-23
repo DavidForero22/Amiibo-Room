@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import { AmiiboProvider } from "./context/AmiiboContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -9,11 +10,23 @@ import Unlock from "./pages/Unlock";
 import NotFound from "./pages/NotFound";
 import { ToastProvider } from "./context/ToastContext";
 
+/* The 3D house weighs far more than the rest of the site: download it only on its route */
+const House = lazy(() => import("./pages/House"));
+
 /**
  * Routing configuration. A data router, so links marked `viewTransition`
  * animate between pages (the room glides, the gift fades in and out).
  */
 const router = createBrowserRouter([
+    /* The 3D house, in progress: full screen, without the page chrome, and not linked yet */
+    {
+        path: "/house",
+        element: (
+            <Suspense fallback={null}>
+                <House />
+            </Suspense>
+        ),
+    },
     {
         element: (
             <BaseLayout>

@@ -1,0 +1,58 @@
+[
+	{
+		"version": "1.0",
+		"title": "La casa a medianoche",
+		"status": "in-progress",
+		"date": null,
+		"commit": null,
+		"changes": [
+			"Primera habitación en 3D: el cuarto a medianoche, con luces, objetos y físicas",
+			"Segunda habitación: la cocina de madrugada, con nevera, tostadora, microondas y tetera",
+			"Tercera habitación: el baño, con una bañera que se llena y un espejo que se empaña",
+			"Cuarta habitación: el lavadero, bajo una trampilla, con una lavadora que hace temblar el cuarto",
+			"Quinta habitación: el salón, con chimenea y un tocadiscos que hace bailar a las figuras",
+			"Sexta habitación: la sala recreativa, con un minijuego que guarda tu récord",
+			"Séptima habitación: el garaje, con un coche que abre el capó, enciende los faros y toca el claxon",
+			"Octava habitación: el invernadero, con plantas que crecen al regarlas y luciérnagas",
+			"Novena habitación: la biblioteca, que esconde un cuarto oscuro para revelar fotos",
+			"Desván con un baúl de trastos y un tren de juguete, y tejado con telescopio y fuegos artificiales",
+			"Puertas que se abren al conseguir figuras",
+			"Plano de la casa entera, con botón o con Alt, para moverse y mudar figuras",
+			"Cajón sin límite para llevarse figuras de un cuarto a otro",
+			"Exterior de la casa: un camión deja un paquete en la puerta cada dos horas",
+			"Las luces se encienden según crece la colección",
+			"Las figuras son soportes de acrílico que se colocan, se intercambian y se lanzan"
+		]
+	},
+	{
+		"version": "0.2",
+		"title": "La habitación del coleccionista",
+		"status": "released",
+		"date": "2026-12-20",
+		"commit": "59eb3bbe55bd306ba686b7f157ae1a6abfeb78aa",
+		"changes": [
+			"Rediseño completo: la colección se muestra en una habitación isométrica",
+			"Nombre nuevo: Amiibo Finder pasa a ser Amiibo Room",
+			"Web en español e inglés",
+			"Cambio a la API de la comunidad, tras el cierre de la original",
+			"Mejoras de accesibilidad y opción para reducir las animaciones",
+			"Aviso antes de reemplazar la colección al importar",
+			"Mejoras de SEO, iconos y miniaturas nuevas"
+		]
+	},
+	{
+		"version": "0.1",
+		"title": "Primera versión",
+		"status": "released",
+		"date": "2026-01-03",
+		"commit": "9a3187178afbb8f6859cc57703871b013828ebfc",
+		"changes": [
+			"Regalo sorpresa que desbloquea una figura al azar, con tiempo de espera",
+			"Colección guardada en el navegador, con favoritos, filtros y orden",
+			"Exportar, importar y borrar la colección",
+			"Aviso del navegador cuando hay un regalo listo",
+			"Modo oscuro y confeti",
+			"Paso de Astro a React y TypeScript"
+		]
+	}
+]

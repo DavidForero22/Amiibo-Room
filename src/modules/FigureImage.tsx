@@ -3,7 +3,7 @@ import type { Amiibo } from "../context/AmiiboContext";
 import notFoundImage from "../assets/image_not_found.webp";
 
 interface Props {
-    amiibo: Amiibo;
+    amiibo: Pick<Amiibo, "image" | "imgwebp">;
     /** Pass "" when a visible caption already names the figure. */
     alt: string;
     className?: string;

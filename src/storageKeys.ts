@@ -12,8 +12,12 @@ export const STORAGE_KEYS = {
 	collection: `${NAMESPACE}:collection`,
 	catalog: `${NAMESPACE}:catalog`,
 	lastUnlockTime: `${NAMESPACE}:last-unlock-time`,
+	pendingGift: `${NAMESPACE}:pending-gift`,
 	notificationSent: `${NAMESPACE}:notification-sent`,
 	theme: `${NAMESPACE}:theme`,
 	motion: `${NAMESPACE}:motion`,
 	language: `${NAMESPACE}:language`,
+	housePlacements: `${NAMESPACE}:house-placements`,
+	houseVisited: `${NAMESPACE}:house-visited`,
+	houseRecord: `${NAMESPACE}:house-record`,
 } as const;

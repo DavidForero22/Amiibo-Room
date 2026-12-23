@@ -65,12 +65,16 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	const [userAmiibos, setUserAmiibos] = useState<Amiibo[]>([]);
 	const [isConfettiActive, setIsConfettiActive] = useState(false);
 
-	// Load from Local Storage on mount
+	// Load from Local Storage on mount, and again when another tab changes it:
+	// saving from an outdated list would erase what that tab added
 	useEffect(() => {
-		const stored = localStorage.getItem(STORAGE_KEYS.collection);
-		if (stored) {
-			setUserAmiibos(JSON.parse(stored));
-		}
+		const load = () => setUserAmiibos(JSON.parse(localStorage.getItem(STORAGE_KEYS.collection) ?? "[]"));
+		const onStorage = ({ key }: StorageEvent) => {
+			if (key === STORAGE_KEYS.collection || key === null) load();
+		};
+		load();
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
 	}, []);
 
 	/**
