@@ -1,4 +1,10 @@
 {
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ],
   "redirects": [
     { "source": "/house", "destination": "/", "permanent": true },
     { "source": "/unlock", "destination": "/", "permanent": true }

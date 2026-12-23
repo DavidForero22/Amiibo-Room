@@ -1,6 +1,7 @@
 import '@fontsource-variable/anybody/wdth.css'
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
 import './styles/main.css'
+import { downloadApp } from './download'
 import { advance, playIntro, uncover } from './intro'
 
 /**
@@ -9,10 +10,13 @@ import { advance, playIntro, uncover } from './intro'
  */
 playIntro()
 
-import('./mount')
+/** The rest of the wait is for the first room. */
+const APP_SHARE = 0.85
+
+downloadApp((arrived) => advance(arrived * APP_SHARE))
+  .then(() => import('./mount'))
   .then(({ mount }) => {
-    // Most of the download
-    advance(0.6)
+    advance(APP_SHARE)
     mount()
   })
   .catch((error: unknown) => {

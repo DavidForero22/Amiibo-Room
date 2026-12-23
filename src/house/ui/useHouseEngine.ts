@@ -254,7 +254,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 		const open = async () => {
 			const { room } = latest.current;
 			const loaded = await loadRoom(room);
-			advance(0.75);
+			advance(0.92);
 			if (left) return;
 			const { figures, passages, collected, sky, placements, reducedMotion, quality: choice } = latest.current;
 			drawnFor.current = choice;

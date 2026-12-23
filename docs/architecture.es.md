@@ -74,7 +74,8 @@ Al recargar sale el plano de la casa. El nombre se rellena de amarillo según av
 
 - `index.html` decide cuál toca (`data-intro`: `van` o `plan`) y pinta el fondo. Con las animaciones reducidas sale siempre el plano, que se va con un fundido.
 - `src/main.tsx` solo contiene estas pantallas y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
-- El plano avanza con `advance()`, que se llama en cada paso de la carga. No tiene una duración mínima.
+- El plano avanza con `advance()`: hasta el 85 % sigue los bytes que llegan de la aplicación (`src/download.ts`) y el resto es el primer cuarto. No retrocede ni tiene una duración mínima.
+- `src/download.ts` baja el archivo y el `import()` lo toma de la caché. Por eso `vercel.json` guarda `/assets/` para siempre: sus nombres cambian con el contenido.
 - La página avisa con `uncover()` de que ya se puede ver: la casa, al terminar de prepararse.
 - Lo que deba esperar a que se vea la página usa `useIntroPlaying`.
 - El camión: el dibujo está en `src/intro/art.ts`, el movimiento en `drive.ts` y los tiempos y el final en `scene.ts`.

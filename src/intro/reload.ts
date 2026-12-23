@@ -7,11 +7,8 @@ import "./reload.css";
 
 /** Only a long wait needs words. */
 const PATIENCE_MS = 2500;
-/** The bar reaches what has loaded in this time, and then goes on slowly to show that it is not stuck. */
+/** The bar reaches what has loaded in this time. */
 const STEP_MS = 260;
-const CREEP_MS = 9000;
-/** How much of what is left it can cover by itself. */
-const CREEP = 0.6;
 /** In seconds: the room is seen in its box, and then grows. */
 const APPEAR = 0.14;
 const GROW = { from: 0.1, to: 0.72 };
@@ -34,36 +31,40 @@ const createBar = (cover: HTMLElement) => {
 	const fill = cover.querySelector<HTMLElement>(".reload-fill")!;
 	const text = fill.querySelector("span")!;
 	let running: Animation[] = [];
+	let [from, to] = [0, 0];
+	/** When it began to be seen moving. */
+	let start: number | null = null;
+	let frame = 0;
 
-	const current = () => {
-		const { transform } = getComputedStyle(fill);
-		return transform === "none" ? 0 : 1 + new DOMMatrix(transform).e / fill.offsetWidth;
-	};
-
-	/** The text goes the opposite way to its window, so it stays still. */
-	const run = (stops: { at: number; offset?: number; easing?: string }[], duration: number) => {
-		const move = (element: HTMLElement, sign: number) =>
-			element.animate(
-				stops.map(({ at, ...stop }) => ({ ...stop, transform: `translateX(${sign * (1 - at) * 100}%)` })),
-				{ duration, fill: "forwards" }
-			);
-		const next = [move(fill, -1), move(text, 1)];
-		running.forEach((animation) => animation.cancel());
-		running = next;
-		return next[0].finished;
-	};
+	/**
+	 * How full it is on screen. Asking for its style would not do: while the page
+	 * is busy the bar moves on, but the style is still that of the last frame, and
+	 * the bar would go back.
+	 */
+	const current = () => (start === null ? from : lerp(from, to, progress(performance.now(), start, start + STEP_MS)));
 
 	return {
-		advance: (loaded: number) =>
-			run(
-				[
-					{ at: current(), easing: "linear" },
-					{ at: Math.max(loaded, current()), offset: STEP_MS / (STEP_MS + CREEP_MS), easing: "cubic-bezier(0.1, 0.6, 0.4, 1)" },
-					{ at: Math.max(loaded, current()) + (1 - Math.max(loaded, current())) * CREEP },
-				],
-				STEP_MS + CREEP_MS
-			),
-		complete: () => run([{ at: current() }, { at: 1 }], STEP_MS),
+		/** It never goes back. @returns when it gets there. */
+		fillTo: (loaded: number) => {
+			const now = current();
+			[from, to] = [now, Math.max(now, to, loaded)];
+			start = null;
+			// The text goes the opposite way to its window, so it stays still
+			const next = [{ element: fill, sign: -1 }, { element: text, sign: 1 }].map(({ element, sign }) =>
+				element.animate(
+					[from, to].map((at) => ({ transform: `translateX(${sign * (1 - at) * 100}%)` })),
+					{ duration: STEP_MS, fill: "forwards" }
+				)
+			);
+			running.forEach((animation) => animation.cancel());
+			running = next;
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame((time) => {
+				start = time;
+				next.forEach((animation) => (animation.startTime = time));
+			});
+			return next[0].finished;
+		},
 	};
 };
 
@@ -117,7 +118,6 @@ export const playReload = (onEnd: () => void): Player => {
 	void nameFont().finally(() => (cover.dataset.named = ""));
 
 	const bar = createBar(cover);
-	void bar.advance(0);
 	const waiting = setTimeout(() => (cover.querySelector("p")!.textContent = introText().waiting), PATIENCE_MS);
 	let isReady = false;
 
@@ -145,13 +145,14 @@ export const playReload = (onEnd: () => void): Player => {
 
 	return {
 		advance: (loaded) => {
-			if (!isReady) void bar.advance(loaded);
+			// The next one cancels it
+			if (!isReady) bar.fillTo(loaded).catch(() => {});
 		},
 		uncover: () => {
 			if (isReady) return;
 			isReady = true;
 			clearTimeout(waiting);
-			void bar.complete().then(open);
+			void bar.fillTo(1).then(open);
 		},
 	};
 };

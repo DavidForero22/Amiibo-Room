@@ -2,7 +2,8 @@ import type { Plugin } from "vite";
 
 /**
  * The entry only holds the intro and asks for the application when it runs.
- * This tells the browser to fetch the application at the same time as the entry.
+ * This tells the browser to fetch the application at the same time as the entry,
+ * and gives its size to src/download.ts, which follows the download.
  */
 export default function preloadApp(): Plugin {
 	return {
@@ -14,7 +15,14 @@ export default function preloadApp(): Plugin {
 					(file) => file.type === "chunk" && file.isDynamicEntry && file.name === "mount"
 				);
 				if (!app) return [];
-				return [{ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `/${app.fileName}` }, injectTo: "head" }];
+				const size = app.type === "chunk" ? Buffer.byteLength(app.code) : 0;
+				return [
+					{
+						tag: "link",
+						attrs: { rel: "preload", as: "fetch", crossorigin: true, href: `/${app.fileName}`, "data-size": String(size) },
+						injectTo: "head",
+					},
+				];
 			},
 		},
 	};
