@@ -4,6 +4,8 @@ import { defineObject } from "../../engine/defineObject";
 interface LightsApi {
 	/** Photos only develop in the dark: puts the white one out. */
 	makeDark: () => void;
+	/** The white one is on. */
+	isBright: () => boolean;
 }
 
 /** Red safelight, always on, and a white bulb with a cord. `at` is the white bulb. */
@@ -36,11 +38,11 @@ export const lights = defineObject<{ red: number; white: number }, LightsApi>((r
 	lamp.position.set(x, y - 0.2, z + 1.2);
 	lamp.target.position.set(x, 1, -2);
 	room.scene.add(lamp.target);
-	const power = room.switchable({ lights: [lamp], glows: [glow], on: false });
+	const power = room.lamp({ lights: [lamp], glows: [glow], on: false });
 	return {
 		label: "house.darkroom.objects.whiteLight",
 		touch: [bulb, socket, cord, handle],
 		onTap: () => room.tapLamp(power),
-		api: { makeDark: () => (power.on = false) },
+		api: { makeDark: () => (power.on = false), isBright: () => power.on },
 	};
 });

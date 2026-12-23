@@ -48,7 +48,7 @@ export const neonSign = defineObject<NeonSignOptions>((room, at, { tubes, width,
 
 	const halo = new PointLight(light, 13 * strength, 7, 1.5);
 	halo.position.set(x, y - 0.05, z + 1);
-	const power = room.switchable({ lights: [halo], glows: [...gases.values()], litAt, label });
+	const power = room.lamp({ lights: [halo], glows: [...gases.values()], litAt, label });
 
 	return { label, touch: [touch], onTap: () => room.tapLamp(power) };
 });

@@ -7,6 +7,7 @@ import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
 import { shelf } from "../../objects/shelf";
 import { wallShelf } from "../../objects/wallShelf";
+import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { fireplace } from "./fireplace";
 import { pendulumClock } from "./pendulumClock";
@@ -82,5 +83,6 @@ export default defineRoom({
 
 		place(cushion, { at: [-0.6, 0.4, 2.9], color: COLORS.mustard }),
 		place(cushion, { at: [-6.6, 0.4, 2.9], color: 0x2f6a70 }),
+		place(achievements, {}),
 	],
 });

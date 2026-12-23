@@ -21,8 +21,12 @@ interface WallShelfOptions {
 	label: TextKey;
 }
 
+interface WallShelfApi {
+	isLit: () => boolean;
+}
+
 /** Boards on the wall with a strip of light under them. `at` is the middle of the lowest one, on the wall. */
-export const wallShelf = defineObject<WallShelfOptions>((room, at, { width, boards, perBoard, wood, light, litAt, strength = 1, label }) => {
+export const wallShelf = defineObject<WallShelfOptions, WallShelfApi>((room, at, { width, boards, perBoard, wood, light, litAt, strength = 1, label }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const timber = materials.matte(wood, { roughness: 0.55 });
@@ -42,10 +46,11 @@ export const wallShelf = defineObject<WallShelfOptions>((room, at, { width, boar
 
 	const lamp = new PointLight(light, 13 * strength, 7, 1.5);
 	lamp.position.set(x, y + 0.9, z + 2.5);
-	const power = room.switchable({ lights: [lamp], glows: [strip], litAt, label });
+	const power = room.lamp({ lights: [lamp], glows: [strip], litAt, label });
 	return {
 		label,
 		touch: planks,
 		onTap: () => room.tapLamp(power),
+		api: { isLit: () => power.on },
 	};
 });

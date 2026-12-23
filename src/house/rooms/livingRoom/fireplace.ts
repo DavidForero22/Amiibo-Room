@@ -3,6 +3,7 @@ import { BoxGeometry, LatheGeometry, MeshStandardMaterial, PointLight, Vector2 }
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween, vec } from "../../engine/math";
 import { createSparks } from "../../objects/sparks";
+import type { Item } from "../../engine/Item";
 
 const SIZE = { width: 3.5, height: 2.3, depth: 1.1 };
 const HEARTH = { width: 1.9, height: 1.5 };
@@ -59,6 +60,7 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 
 	const board = y + height + 0.08;
 	room.block([width + 0.5, 0.16, depth + 0.3], materials.matte(mantel, { roughness: 0.55 }), [x, board, middle + 0.12], { surface: "wood", corner: 0.03 });
+	const shelf = room.surfaces.at(-1)!;
 	room.slotRow([x - 1.3, board + 0.09, z + 0.95], [x + 1.3, board + 0.09, z + 0.95], 3);
 	const rest = room.definition.bounds.height - height;
 	room.block([BREAST.width, rest, BREAST.depth], stone, [x, y + height + rest / 2, z + BREAST.depth / 2], { corner: 0.02 });
@@ -84,11 +86,15 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 	/** From 0, burning quietly, to 1, just stirred. */
 	let heat = 0;
 	let crackleAt = 3;
+	/** Right in front of the fire. */
+	const isAtFire = ({ position }: Item) =>
+		Math.abs(position.x - x) < width / 2 && position.y < y + height && position.z < z + depth + 0.85;
 	return {
 		label: "house.livingRoom.objects.fireplace",
 		touch: [...sides, beam, back],
 		onTap: () => {
 			heat = 1;
+			if (room.figuresOn(shelf).length >= 3) room.achieve("hearthWarmth");
 			sound.knock("wood", 5, "wood");
 			sound.fizz(0.12, 1.2);
 			for (const delay of [0.1, 0.25, 0.5]) room.after(delay, () => sound.crackle());
@@ -96,6 +102,7 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 		},
 		onFrame: (dt) => {
 			heat = Math.max(0, heat - dt / 3);
+			if (heat > 0 && room.itemsOf("cushion").some((cushion) => cushion.thrown && isAtFire(cushion))) room.achieve("tooClose");
 			const { time } = room;
 			const sway = tweens.reducedMotion ? 0 : 1;
 			for (const { size, pace, tongues } of flames) {

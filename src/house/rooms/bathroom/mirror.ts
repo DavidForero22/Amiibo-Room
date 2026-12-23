@@ -37,8 +37,12 @@ interface MirrorOptions {
 	litAt: number;
 }
 
+interface MirrorApi {
+	isMisty: () => boolean;
+}
+
 /** It mists up with the bath. Tap it and a finger draws on the mist. `at` is its middle, on the wall. */
-export const mirror = defineObject<MirrorOptions>((room, at, { frame, light, litAt }) => {
+export const mirror = defineObject<MirrorOptions, MirrorApi>((room, at, { frame, light, litAt }) => {
 	const { materials, sound, tweens } = room;
 	const { x, y, z } = at;
 	const { width, height } = SIZE;
@@ -84,7 +88,7 @@ export const mirror = defineObject<MirrorOptions>((room, at, { frame, light, lit
 	}
 	const lamp = new PointLight(light, 5, 8, 1.5);
 	lamp.position.set(x, y, z + 2.6);
-	room.switchable({ lights: [lamp], glows: [bar], litAt, label });
+	room.lamp({ lights: [lamp], glows: [bar], litAt, label });
 
 	let next = 0;
 	let isDrawing = false;
@@ -123,5 +127,6 @@ export const mirror = defineObject<MirrorOptions>((room, at, { frame, light, lit
 			const isMisty = isDrawing || room.time < lastsUntil || room.get(bathtub).isRunning();
 			veil.opacity = approach(veil.opacity, isMisty ? 1 : 0, isMisty ? 2.4 : 0.7, dt);
 		},
+		api: { isMisty: () => veil.opacity > 0.6 },
 	};
 });

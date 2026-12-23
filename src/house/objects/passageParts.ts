@@ -75,7 +75,11 @@ export const passageParts = (
 	return {
 		label: known.label,
 		touch,
-		onTap: () => (room.passage(side).isOpen ? room.leaveBy(side) : refuse()),
+		onTap: () => {
+			if (room.passage(side).isOpen) return room.leaveBy(side);
+			refuse();
+			room.achieve("knockKnock");
+		},
 		dropPoint,
 		onFigureDropped: (figure) => {
 			const { isOpen, isFull } = room.passage(side);

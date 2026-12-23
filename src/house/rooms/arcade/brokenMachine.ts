@@ -20,6 +20,7 @@ export const brokenMachine = defineObject<CabinetColors>((room, at, colors) => {
 		touch,
 		onTap: () => {
 			sound.knock("wood", 6, "wood");
+			room.achieve("outOfService");
 			sound.fizz(0.1, 0.5);
 			void tweens.run(0.6, (t) => (picture.offset.y = t < 1 && !tweens.reducedMotion ? Math.sin(t * 40) * 0.08 * (1 - t) : 0));
 		},

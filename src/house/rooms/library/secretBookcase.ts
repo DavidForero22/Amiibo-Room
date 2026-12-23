@@ -72,6 +72,7 @@ export const secretBookcase = defineObject<SecretBookcaseOptions>((room, at, { s
 		...parts,
 		onTap: () => {
 			void pull();
+			if (room.passage(side).isOpen) room.achieve("secretPassage");
 			parts.onTap?.();
 		},
 	};

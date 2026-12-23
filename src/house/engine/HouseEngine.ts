@@ -16,6 +16,7 @@ import type { Side } from "./passage";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
 import type { Sky } from "./sky";
+import type { Achieve } from "../achievements/catalogue";
 import { Sound } from "./sound";
 import type { TextKey, TextParams } from "./text";
 import { Tweens } from "./tweens";
@@ -81,6 +82,7 @@ export interface EngineEvents {
 	onReveal: (figure: Figure) => void;
 	/** The person has moved a figure. */
 	onHandled: () => void;
+	onAchieve: Achieve;
 	/** The browser took the 3D away, usually for lack of memory. */
 	onLost: () => void;
 }
@@ -92,12 +94,16 @@ export interface EngineOptions {
 	label: string;
 	reducedMotion: boolean;
 	quality?: QualityLevel;
+	/** Called with each room once it is built, to watch what happens in it. */
+	onRoomBuilt?: (room: LiveRoom) => void;
 	/** The element that follows the named figure. */
 	tag: HTMLElement;
 }
 
 /** Long enough to reach the button in the label. */
 const TAG_SECONDS = 4;
+/** Tidying up this soon hides what has happened. */
+const TIDY_AFTER_SHAKE = 10;
 
 /**
  * Runs one room at a time: loads it, moves it and draws it. It knows nothing
@@ -315,6 +321,7 @@ export class HouseEngine {
 				void item.flyTo(position, room.facingFrom(position), { duration: 0.7, arc: 1.2 });
 			})
 		);
+		if (sorted.length && room.time - room.shakenAt < TIDY_AFTER_SHAKE) room.achieve("nothingHappened");
 		this.events.onSay("house.say.tidied");
 	}
 
@@ -324,6 +331,7 @@ export class HouseEngine {
 		this.sound.wake();
 		this.sound.boom();
 		this.camera.shake(1);
+		this.room.shakenAt = this.room.time;
 		for (const { body, isGuided } of this.room.items) {
 			if (isGuided) continue;
 			const mass = body.mass();
@@ -365,6 +373,7 @@ export class HouseEngine {
 	/** Changes to another room, coming in by one of its doors. Ready to be seen once it resolves. */
 	async enterRoom(visit: RoomVisit, from?: Side) {
 		this.tweens.clear();
+		this.room?.sayGoodbye();
 		this.leave();
 		this.enter(visit);
 		await this.setFigures(visit.figures, visit.places);
@@ -453,6 +462,7 @@ export class HouseEngine {
 				this.takeOut(figure.id);
 				this.events.onSend(figure, side);
 			},
+			achieve: this.events.onAchieve,
 		}, progress, sky));
 		this.acrylic = createAcrylic();
 		Object.values(this.acrylic).forEach((material) => room.materials.keep(material));
@@ -478,6 +488,7 @@ export class HouseEngine {
 		});
 		this.inputs = [this.pointer, keyboard];
 
+		this.options.onRoomBuilt?.(room);
 		this.view.show(room);
 		this.camera.enter(definition);
 		this.events.onObjects(room.tappables);
@@ -603,6 +614,7 @@ export class HouseEngine {
 
 	private showTag(item: Item | null) {
 		this.tagged = item && { item, left: TAG_SECONDS };
+		if (item?.figure) this.room!.achieve("firstContact");
 		this.events.onTag(item?.figure ?? null);
 	}
 

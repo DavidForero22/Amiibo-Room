@@ -44,6 +44,7 @@ export const radio = defineObject<{ color: number; light: number; stations: read
 			const goal = x + 0.1 + (next / Math.max(1, stations.length - 1)) * 0.28;
 			await tweens.run(0.8, (t) => (needle.position.x = from + (goal - from) * t + Math.sin(t * Math.PI * 3) * 0.06 * (1 - t)), linear);
 			player.start(stations[next]);
+			room.achieve("fineTuning", stations[next]);
 			next = (next + 1) % stations.length;
 			isTuning = false;
 		},

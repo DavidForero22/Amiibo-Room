@@ -8,6 +8,7 @@ import { rain } from "../../objects/weather/rain";
 import { skyline } from "../../objects/weather/skyline";
 import { snow } from "../../objects/weather/snow";
 import { weather } from "../../objects/weather/weather";
+import { achievements } from "./achievements";
 import { antenna } from "./antenna";
 import { chimney } from "./chimney";
 import { fireworks } from "./fireworks";
@@ -86,5 +87,6 @@ export default defineRoom({
 		place(fireworks, { at: [6.8, 0, 3], box: COLORS.wood, paper: COLORS.red }),
 		place(stringLights, { from: [-7.6, 5.6, -3.4], to: [3.7, 5.6, -3.4], bulbs: 14, light: COLORS.warmLight, pole: COLORS.iron }),
 		place(door, { at: [DOOR_X, 0, -4], side: "down", wood: COLORS.wood, leaf: 0x7a5a38, light: 0xffc675 }),
+		place(achievements, {}),
 	],
 });

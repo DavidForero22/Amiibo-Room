@@ -4,6 +4,7 @@ import { defineObject } from "../../engine/defineObject";
 import type { Item } from "../../engine/Item";
 import { randomBetween, vec } from "../../engine/math";
 import { createSteam } from "../../objects/steam";
+import type { Appliance } from "./appliance";
 
 const SIZE = { width: 1.2, height: 0.78, depth: 0.66 };
 const TOASTING = 1.3;
@@ -11,7 +12,7 @@ const TOASTING = 1.3;
 const MAX_TOASTS = 3;
 
 /** Let a figure go over it and it comes out flying. Empty, it makes toast. */
-export const toaster = defineObject<{ color: number }>((room, at, { color }) => {
+export const toaster = defineObject<{ color: number }, Appliance>((room, at, { color }) => {
 	const { materials, sound, tweens } = room;
 	const { x, y, z } = at;
 	const { width, height, depth } = SIZE;
@@ -58,10 +59,11 @@ export const toaster = defineObject<{ color: number }>((room, at, { color }) => 
 			const rattling = figure.guideAlong(TOASTING + 0.15, () =>
 				figure.put(slot.clone().add(vec(randomBetween(-0.01, 0.01), 0, 0)), upright)
 			);
+			room.achieve("surpriseBreakfast");
 			await toast();
 			if (await rattling) {
 				figure.put(vec(x, top + 0.1, z), upright);
-				figure.launch(flyingOut(), spinning());
+				figure.launch(flyingOut(), spinning(), "toaster");
 			}
 		}
 		isBusy = false;
@@ -73,10 +75,11 @@ export const toaster = defineObject<{ color: number }>((room, at, { color }) => 
 		const slice = new Mesh(materials.box(0.52, 0.55, 0.12, 0.05), materials.matte(0xc98a45, { roughness: 1 }));
 		const item = room.loose(
 			slice, [ColliderDesc.cuboid(0.26, 0.27, 0.06).setDensity(0.5).setFriction(0.8)],
-			vec(x, top + 0.2, z), { radius: 0.3, height: 0.12, material: "soft" }
+			vec(x, top + 0.2, z), { kind: "toast", radius: 0.3, height: 0.12, material: "soft" }
 		);
 		item.launch(flyingOut(), spinning());
 		toasts.push(item);
+		room.achieve("rainOfBread");
 		isBusy = false;
 	};
 
@@ -92,5 +95,6 @@ export const toaster = defineObject<{ color: number }>((room, at, { color }) => 
 			void launchFigure(figure);
 			return true;
 		},
+		api: { isBusy: () => isBusy },
 	};
 });

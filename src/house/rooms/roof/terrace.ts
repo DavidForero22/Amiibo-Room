@@ -52,11 +52,10 @@ export const terrace = defineObject<TerraceOptions>((room, _at, { wall, coping, 
 	}
 	room.block([HUT.width + 0.6, 0.18, HUT.depth + 0.9], materials.matte(roof), [door, HUT.height + 0.09, back - HUT.depth / 2 + 0.1], { corner: 0.02 });
 
-	// Nothing falls into the street: the low walls go on up, unseen
+	// The low walls go on up, unseen, except at the sides: what is thrown over those comes back on its own
 	const guard = (size: [number, number, number], at: [number, number, number]) => room.collider(ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2), at);
 	guard([width, height, 0.4], [middle, height / 2, back - 0.2]);
 	guard([width, height, 0.4], [middle, height / 2, front + 0.2]);
-	for (const x of [left - 0.2, right + 0.2]) guard([0.4, height, front - back], [x, height / 2, (front + back) / 2]);
 	guard([width, 0.4, front - back], [middle, height + 0.2, (front + back) / 2]);
 	return {};
 });

@@ -27,11 +27,16 @@ interface DrumMachineOptions {
 	label: TextKey;
 }
 
+interface DrumMachineApi {
+	/** It is going round with a figure in it. */
+	isWashingFigure: () => boolean;
+}
+
 /**
  * Washing machine or dryer. Tap it to run it, or let a figure go over its door
  * to give it a ride. The washer shakes whatever is around when it spins.
  */
-export const drumMachine = defineObject<DrumMachineOptions>((room, at, { kind, color, trim, laundry, label }) => {
+export const drumMachine = defineObject<DrumMachineOptions, DrumMachineApi>((room, at, { kind, color, trim, laundry, label }) => {
 	const { materials, sound, tweens } = room;
 	const { width, height, depth } = SIZE;
 	const isWasher = kind === "washer";
@@ -93,6 +98,7 @@ export const drumMachine = defineObject<DrumMachineOptions>((room, at, { kind, c
 
 	const steam = createSteam(room);
 	let isBusy = false;
+	let isRidden = false;
 	let untilSound = 0;
 	const swing = async (open: boolean) => {
 		const from = hinge.rotation.y;
@@ -158,7 +164,10 @@ export const drumMachine = defineObject<DrumMachineOptions>((room, at, { kind, c
 				const { spot, turn } = ride();
 				figure.put(spot, turn);
 			}, linear);
+			isRidden = true;
 			await run();
+			isRidden = false;
+			if (isWasher) room.achieve("delicateCycle");
 			if (await riding) {
 				await swing(true);
 				sound.pop();
@@ -190,5 +199,6 @@ export const drumMachine = defineObject<DrumMachineOptions>((room, at, { kind, c
 			void washFigure(figure);
 			return true;
 		},
+		api: { isWashingFigure: () => isRidden },
 	};
 });

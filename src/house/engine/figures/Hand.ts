@@ -6,7 +6,9 @@ import { findPlace, type Surface } from "../surfaces";
 import type { TextKey, TextParams } from "../text";
 
 const MAX_THROW = 19;
-const RING = { place: 0xffffff, swap: 0xffc21a };
+const RING = { place: 0xffffff, swap: 0xffc21a, stack: 0x8ff0c8 };
+/** Held this long over another figure, it goes on its head instead of taking its place. */
+const STACK_SECONDS = 1.3;
 
 export interface HandEvents {
 	/** Lights up a figure, or none. */
@@ -26,6 +28,10 @@ interface Hold {
 	target: Vector3;
 	surface?: Surface;
 	swap?: Item;
+	/** Since when it is over that figure. */
+	swapSince: number;
+	/** Something flat it will be left on. */
+	base?: Item;
 	/** The object that will take it, such as a door. */
 	receiver?: Receiver;
 }
@@ -66,12 +72,14 @@ export class Hand {
 		if (this.hold || item.isRemoved) return;
 		item.cancelFlight();
 		item.isHeld = true;
+		item.wasCarried = true;
 		item.guide(true);
 		this.hold = {
 			item,
 			from: item.position.clone(),
 			facing: item.isUpright ? item.facing : this.room.facingFrom(item.position),
 			turn: 0,
+			swapSince: 0,
 			target: item.position.clone(),
 			surface: this.room.surfaceBelow(item.position, 0.1),
 		};
@@ -90,11 +98,13 @@ export class Hand {
 		if (!hold) return;
 		const obstacle = ray.intersectObjects(room.obstacles, false)[0];
 		const others = room.items.filter((other) => other !== hold.item && !other.isGuided);
-		const hit = hold.item.figure ? ray.intersectObjects(others.map(({ mesh }) => mesh), true)[0] : undefined;
-		const over = hit?.object.userData.item as Item | undefined;
+		const hit = ray.intersectObjects(others.map(({ mesh }) => mesh), true)[0];
+		const over = hit && (!obstacle || hit.distance < obstacle.distance + 0.2) ? (hit.object.userData.item as Item) : undefined;
 
-		if (over?.figure && (!obstacle || hit!.distance < obstacle.distance + 0.2)) return this.aimSwap(over);
+		if (over?.figure && hold.item.figure) return this.aimSwap(over);
+		if (over?.isFlat) return this.aimAtBase(over);
 		this.setSwap(undefined);
+		hold.base = undefined;
 		const receiver = hold.item.figure && (obstacle?.object.userData.receiver as Receiver | undefined);
 		if (receiver) return this.aimAtReceiver(receiver);
 		hold.receiver = undefined;
@@ -121,6 +131,7 @@ export class Hand {
 		if (!hold) return;
 		if (hold.receiver !== receiver) this.room.sound.tick();
 		this.setSwap(undefined);
+		hold.base = undefined;
 		hold.receiver = receiver;
 		hold.surface = undefined;
 		hold.target = receiver.point.clone();
@@ -132,10 +143,12 @@ export class Hand {
 		if (!hold) return;
 		hold.surface = surface;
 		hold.receiver = undefined;
-		const over = room.figures.find(
-			(other) => other !== hold.item && Math.abs(other.position.y - surface.y) < 0.3 &&
+		hold.base = undefined;
+		const over = room.items.find(
+			(other) => (other.figure || other.isFlat) && other !== hold.item && Math.abs(other.position.y - surface.y) < 0.3 &&
 				Math.hypot(other.position.x - point.x, other.position.z - point.z) < 0.42
 		);
+		if (over?.isFlat) return this.aimAtBase(over);
 		if (over && hold.item.figure) return this.aimSwap(over);
 		this.setSwap(undefined);
 		hold.target = point.clone().setY(surface.y);
@@ -145,14 +158,15 @@ export class Hand {
 	release() {
 		const hold = this.letGo();
 		if (!hold) return;
-		const { item, swap, surface, target, receiver } = hold;
+		const { item, swap, base, surface, target, receiver } = hold;
 		if (receiver) {
 			if (!receiver.take(item)) void item.flyTo(hold.from, hold.facing);
 			return;
 		}
-		if (swap && !swap.isRemoved) return this.swapPlaces(hold, swap);
+		if (base && !base.isRemoved) return void (base.kind === "cushion" && item.figure ? this.layDown(hold, base) : this.stack(hold, base));
+		if (swap && !swap.isRemoved) return this.isStacking(hold) ? void this.stack(hold, swap) : this.swapPlaces(hold, swap);
 		if (surface) {
-			const spot = target.clone().setY(surface.y + 0.01);
+			const spot = target.clone().setY(surface.y + item.below + 0.01);
 			void item.flyTo(spot, this.facingAt(spot, hold), { duration: 0.13, arc: 0 });
 		}
 	}
@@ -166,6 +180,7 @@ export class Hand {
 		const spin = vec(velocity.z, (Math.random() * 2 - 1) * speed, -velocity.x).multiplyScalar(0.55);
 		hold.item.body.setAngvel(spin, true);
 		hold.item.wasThrown = true;
+		hold.item.thrown = { by: "hand", from: hold.item.position.clone() };
 		this.room.sound.whoosh(speed);
 	}
 
@@ -178,11 +193,11 @@ export class Hand {
 	update(dt: number) {
 		const { hold, room } = this;
 		if (!hold) return;
-		const { item, target, surface, swap } = hold;
+		const { item, target, surface, swap, base } = hold;
 
 		// Follows the pointer with a little delay, leaning as it moves
 		const goal = target.clone();
-		if (surface && !swap) goal.y += 0.18;
+		if (surface && !swap) goal.y += item.below + 0.18;
 		const before = item.position.clone();
 		const position = before.clone().lerp(goal, 1 - Math.exp(-22 * dt));
 		const speed = position.clone().sub(before).divideScalar(Math.max(dt, 0.004));
@@ -192,11 +207,16 @@ export class Hand {
 		const facing = new Quaternion().setFromAxisAngle(UP, this.facingAt(position, hold));
 		item.put(position, item.rotation.clone().slerp(lean.multiply(facing), 1 - Math.exp(-14 * dt)));
 
-		const below = swap ? undefined : surface ?? room.surfaceBelow(position);
-		this.ring.visible = Boolean(swap || below);
+		const below = swap || base ? undefined : surface ?? room.surfaceBelow(position);
+		this.ring.visible = Boolean(swap || base || below);
 		if (swap) {
 			const size = swap.foot * (1.5 + Math.sin(room.time * 9) * 0.1);
-			this.drawRing(swap.position, swap.position.y, size, RING.swap, 1);
+			const isStacking = this.isStacking(hold);
+			if (isStacking && !this.isStacking(hold, room.time - dt)) room.sound.tick();
+			const { y } = swap.position;
+			this.drawRing(swap.position, isStacking ? y + swap.above : y, size, isStacking ? RING.stack : RING.swap, 1);
+		} else if (base) {
+			this.drawRing(base.position, base.position.y + base.above, base.foot * 1.1, RING.stack, 1);
 		} else if (below) {
 			this.drawRing(position, below.y, item.foot * 1.1, RING.place, surface ? 0.95 : 0.4);
 		}
@@ -226,9 +246,43 @@ export class Hand {
 		return hold;
 	}
 
+	/** It has been over that figure long enough. */
+	private isStacking({ swapSince }: Hold, now = this.room.time) {
+		return now - swapSince > STACK_SECONDS;
+	}
+
+	/** Leaves it on top of another. On a head it stays like a house of cards: until something moves it. */
+	private async stack({ item, turn }: Hold, base: Item) {
+		const { x, y, z } = base.position;
+		const facing = base.figure ? base.facing : this.room.facingFrom(base.position) + turn;
+		const steady = this.room.figures.filter((figure) => figure !== item && figure.isResting);
+		await item.flyTo(vec(x, y + base.above + item.below + 0.01, z), facing, { duration: 0.16, arc: 0.05 });
+		if (!base.isUpright || !steady.includes(base)) return;
+		for (const figure of [item, ...steady]) if (!figure.isGuided && !figure.isRemoved) figure.sleep();
+	}
+
+	/** Puts a figure to bed, with its feet towards the person. */
+	private layDown({ item }: Hold, bed: Item) {
+		const { x, y, z } = bed.position;
+		const facing = this.room.facingFrom(bed.position);
+		const feet = vec(x, y + bed.above + item.foot, z).add(vec(Math.sin(facing), 0, Math.cos(facing)).multiplyScalar(0.2));
+		return item.flyTo(feet, facing, { duration: 0.3, arc: 0.2, isLying: true });
+	}
+
+	/** Aims at something flat, to leave it there. */
+	private aimAtBase(over: Item) {
+		const hold = this.hold!;
+		this.setSwap(undefined);
+		hold.receiver = undefined;
+		hold.surface = undefined;
+		hold.base = over;
+		hold.target = over.position.clone().setY(over.position.y + over.above + hold.item.below + 0.2);
+	}
+
 	private aimSwap(over: Item) {
 		const hold = this.hold!;
 		hold.receiver = undefined;
+		hold.base = undefined;
 		this.setSwap(over);
 		hold.target = over.position.clone().setY(over.position.y + over.height + 0.25);
 	}
@@ -237,6 +291,7 @@ export class Hand {
 		const hold = this.hold!;
 		if (hold.swap === over) return;
 		hold.swap = over;
+		hold.swapSince = this.room.time;
 		this.events.highlight(over ?? null);
 		if (over) this.room.sound.tick();
 	}

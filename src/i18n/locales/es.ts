@@ -1,3 +1,4 @@
+import achievements from "./achievements.es";
 import type { Catalog } from "./en";
 
 /** Spanish catalog. Informal "tú", as the app speaks to a single collector. */
@@ -488,6 +489,17 @@ const es: Catalog = {
 			},
 			denied: "El navegador no ha dado permiso. Puedes cambiarlo en los ajustes del sitio.",
 			failed: "No se ha podido saber el tiempo. Inténtalo más tarde.",
+		},
+		achievements: {
+			title: "Logros",
+			anywhere: "Toda la casa",
+			close: "Cerrar",
+			won: "Logro conseguido",
+			progress: "{{won}} de {{total}}",
+			missing_one: "Queda {{count}} por descubrir",
+			missing_other: "Quedan {{count}} por descubrir",
+			rarity: { bronze: "Bronce", silver: "Plata", gold: "Oro", platinum: "Platino" },
+			list: achievements,
 		},
 		drawer: {
 			title: "Cajón",

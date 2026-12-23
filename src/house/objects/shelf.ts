@@ -1,6 +1,7 @@
 import { PointLight } from "three";
 import { defineObject } from "../engine/defineObject";
 import { buildBooks } from "./books";
+import type { Surface } from "../engine/surfaces";
 
 const DEPTH = 1.15;
 const BOARD = 0.14;
@@ -22,8 +23,13 @@ interface ShelfOptions {
 	books?: readonly number[];
 }
 
+interface ShelfApi {
+	/** Its boards, from bottom to top. */
+	boards: readonly Surface[];
+}
+
 /** Bookcase with a strip of light under each board. Tap it to switch the light. */
-export const shelf = defineObject<ShelfOptions>((room, at, { width, boards, perBoard, wood, backing, light, litAt, strength = 1, books }) => {
+export const shelf = defineObject<ShelfOptions, ShelfApi>((room, at, { width, boards, perBoard, wood, backing, light, litAt, strength = 1, books }) => {
 	const { materials } = room;
 	const timber = materials.matte(wood, { roughness: 0.55 });
 	const strip = materials.glow(light, 2.4);
@@ -36,8 +42,9 @@ export const shelf = defineObject<ShelfOptions>((room, at, { width, boards, perB
 	for (const side of [-1, 1]) {
 		room.block([0.14, height, DEPTH], timber, [x + (side * width) / 2, y + height / 2, z]);
 	}
-	boards.forEach((board, i) => {
+	const tops = boards.map((board, i) => {
 		room.block([width, BOARD, DEPTH], timber, [x, y + board, z], { surface: "wood" });
+		const surface = room.surfaces.at(-1)!;
 		const top = y + board + BOARD / 2 + 0.01;
 		const reach = width / 2 - 0.62;
 		room.slotRow([x - reach, top, z + 0.05], [x + reach, top, z + 0.05], perBoard);
@@ -46,6 +53,7 @@ export const shelf = defineObject<ShelfOptions>((room, at, { width, boards, perB
 				castShadow: false,
 			});
 		}
+		return surface;
 	});
 
 	if (books) {
@@ -57,11 +65,12 @@ export const shelf = defineObject<ShelfOptions>((room, at, { width, boards, perB
 	const lamp = new PointLight(light, 30 * strength, 9, 1.5);
 	lamp.position.set(x, y + height * 0.56, z + 3.6);
 	const label = "house.objects.shelfLight";
-	const power = room.switchable({ lights: [lamp], glows: [strip], litAt, label });
+	const power = room.lamp({ lights: [lamp], glows: [strip], litAt, label });
 
 	return {
 		label,
 		touch: [back],
 		onTap: () => room.tapLamp(power),
+		api: { boards: tops },
 	};
 });

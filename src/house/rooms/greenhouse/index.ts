@@ -6,6 +6,7 @@ import { bench, stool } from "../../objects/seats";
 import { steps } from "../../objects/steps";
 import { wallShelf } from "../../objects/wallShelf";
 import { weather } from "../../objects/weather/weather";
+import { achievements } from "./achievements";
 import { bigPlant } from "./bigPlant";
 import { ceilingFan } from "./ceilingFan";
 import { fireflyJar } from "./fireflyJar";
@@ -90,5 +91,6 @@ export default defineRoom({
 
 		place(flowerPot, { at: [3, 0.3, 2.6], pot: COLORS.clay, cactus: COLORS.darkLeaf, flower: COLORS.pink }),
 		place(flowerPot, { at: [-6, 0.3, 4], pot: 0x4f8f9a, cactus: COLORS.leaf, flower: COLORS.mustard }),
+		place(achievements, {}),
 	],
 });

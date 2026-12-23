@@ -17,7 +17,7 @@ export const cartridge = defineObject<CartridgeOptions>((room, at, { shell, stic
 	mesh.add(new Mesh(materials.box(0.62, 0.13, 0.56, 0.03), materials.plastic(shell)), label);
 	room.loose(
 		mesh, [ColliderDesc.cuboid(0.31, 0.065, 0.28).setDensity(1.1).setFriction(0.8)],
-		at, { radius: 0.36, height: 0.13 }, randomBetween(-0.3, 0.3)
+		at, { kind: "cartridge", isFlat: true, radius: 0.36, height: 0.13 }, randomBetween(-0.3, 0.3)
 	);
 	return {};
 });

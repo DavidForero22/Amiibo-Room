@@ -18,7 +18,7 @@ export const ball = defineObject<{ colors: readonly [string, string] }>((room, a
 	);
 	room.loose(
 		mesh, [ColliderDesc.ball(RADIUS).setDensity(0.35).setRestitution(0.75)], at,
-		{ radius: RADIUS, foot: 0.1, height: RADIUS * 2, material: "soft" }
+		{ kind: "ball", radius: RADIUS, foot: 0.1, height: RADIUS * 2, material: "soft" }
 	);
 	return {};
 });

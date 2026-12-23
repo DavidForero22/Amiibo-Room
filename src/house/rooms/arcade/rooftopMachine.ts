@@ -6,6 +6,7 @@ import { readRecord, saveRecord } from "../../state/record";
 import { buildCabinet, SCREEN, type CabinetColors } from "./cabinetBody";
 import { RooftopGame, WORLD, type GameEvent } from "./rooftopGame";
 import { drawGame, type Caption } from "./rooftopPicture";
+import { jukebox } from "./jukebox";
 
 /** After a crash, presses are ignored for a moment: nobody means to start again yet. */
 const REST = 0.7;
@@ -72,6 +73,8 @@ export const rooftopMachine = defineObject<CabinetColors>((room, at, colors) => 
 		game = new RooftopGame();
 		isPlaying = true;
 		sound.ding();
+		room.achieve("firstToken");
+		if (room.get(jukebox).isOn()) room.achieve("soundtrack");
 		await left;
 		isPlaying = false;
 		game = new RooftopGame();
@@ -92,8 +95,12 @@ export const rooftopMachine = defineObject<CabinetColors>((room, at, colors) => 
 			}, play),
 		onFrame: (dt) => {
 			sinceDrawn += dt;
-			if (isPlaying) for (const event of game.step(dt)) react[event]();
-			else {
+			if (isPlaying) {
+				for (const event of game.step(dt)) react[event]();
+				if (game.score >= 100) room.achieve("hopper");
+				if (game.score >= 500) room.achieve("rooftopKing");
+				if (game.caught >= 10) room.achieve("starCatcher");
+			} else {
 				// Nobody at the controls: it plays by itself, in silence
 				if (sinceDrawn < IDLE_PACE) return;
 				if (!tweens.reducedMotion) {

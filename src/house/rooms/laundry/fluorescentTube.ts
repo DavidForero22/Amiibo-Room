@@ -26,7 +26,7 @@ export const fluorescentTube = defineObject<{ casing: number; light: number }>((
 	beam.shadow.camera.near = 0.6;
 	room.scene.add(beam.target);
 	room.shadowLight = beam;
-	const power = room.switchable({ lights: [beam], glows: [glow] });
+	const power = room.lamp({ lights: [beam], glows: [glow] });
 
 	let next = 5;
 	return {

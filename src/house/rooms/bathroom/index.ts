@@ -6,6 +6,7 @@ import { faucet } from "../../objects/faucet";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { wallShelf } from "../../objects/wallShelf";
+import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { bathMat } from "./bathMat";
 import { bathtub } from "./bathtub";
@@ -84,5 +85,6 @@ export default defineRoom({
 		place(duck, { at: [4.6, 0.8, -1.6], color: COLORS.mustard, beak: COLORS.coral }),
 		place(paperRoll, { at: [-3.75, 0.3, -2.9], paper: 0xe6dfd2, core: 0x8f6f55 }),
 		place(paperRoll, { at: [-3.75, 0.8, -2.9], paper: 0xe6dfd2, core: 0x8f6f55 }),
+		place(achievements, {}),
 	],
 });

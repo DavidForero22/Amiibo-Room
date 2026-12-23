@@ -7,8 +7,10 @@ import type { Placements } from "./placements";
 export const toFigure = (amiibo: Amiibo): Figure => ({
 	id: amiiboId(amiibo),
 	name: amiibo.name,
+	character: amiibo.character,
 	series: amiibo.gameSeries,
 	image: amiibo.imgwebp ?? amiibo.image,
+	isFavorite: amiibo.isFavorite,
 });
 
 /** The collection as figures: first the favorites, then the newest. */

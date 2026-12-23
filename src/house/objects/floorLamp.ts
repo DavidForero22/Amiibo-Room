@@ -28,7 +28,7 @@ export const floorLamp = defineObject<FloorLampOptions>((room, at, { pole, shade
 
 	const bulb = new PointLight(light, 30, 10, 1.6);
 	bulb.position.set(x - 0.15, y + 3.4, z + 0.2);
-	const power = room.switchable({ lights: [bulb], glows: [fabric] });
+	const power = room.lamp({ lights: [bulb], glows: [fabric] });
 
 	return {
 		label: "house.objects.lamp",

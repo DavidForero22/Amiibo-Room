@@ -1,4 +1,4 @@
-import { ColliderDesc, RigidBodyDesc, World, type Collider } from "@dimforge/rapier3d-compat";
+import { ColliderDesc, Ray, RigidBodyDesc, World, type Collider } from "@dimforge/rapier3d-compat";
 import {
 	Color,
 	Euler,
@@ -15,7 +15,7 @@ import {
 } from "three";
 import type { ObjectDefinition, ObjectParts } from "./defineObject";
 import type { RoomDefinition, RoomLook } from "./defineRoom";
-import { Item, type ItemOptions } from "./Item";
+import { Item, type ItemKind, type ItemOptions, type Thrower } from "./Item";
 import type { Doorway, Passage, Side } from "./passage";
 import { LightSwitch } from "./lights";
 import { Materials } from "./Materials";
@@ -30,6 +30,7 @@ import { isDark, type Sky } from "./sky";
 import type { GameControls } from "./input/game";
 import type { GestureRequest } from "./input/Gesture";
 import type { Figure } from "./figures/figure";
+import type { Achieve } from "../achievements/catalogue";
 
 const STEP = 1 / 60;
 const GRAVITY = 19;
@@ -65,6 +66,17 @@ export interface RoomServices {
 	leaveBy: (side: Side) => void;
 	/** Moves a figure to the room behind a door. */
 	sendFigure: (figure: Item, side: Side) => void;
+	/** Something that counts for an achievement has happened. */
+	achieve: Achieve;
+}
+
+/** Something thrown has come to a stop. */
+export interface Landing {
+	item: Item;
+	by: Thrower;
+	from: Vector3;
+	/** It left the room, and will come back on its own. */
+	isLost: boolean;
 }
 
 interface DecorOptions {
@@ -133,6 +145,10 @@ export class LiveRoom implements RoomServices {
 	giftReady = false;
 	/** Seconds since the room was opened. */
 	time = 0;
+	/** When somebody last shook it. */
+	shakenAt = -Infinity;
+	/** What gives light and can be switched, unlike the glow of a toaster. */
+	readonly lamps: LightSwitch[] = [];
 
 	readonly camera: RoomCamera;
 	readonly tweens: Tweens;
@@ -147,10 +163,13 @@ export class LiveRoom implements RoomServices {
 	readonly openParcel: RoomServices["openParcel"];
 	readonly leaveBy: RoomServices["leaveBy"];
 	readonly sendFigure: RoomServices["sendFigure"];
+	readonly achieve: Achieve;
 
 	private readonly world = new World({ x: 0, y: -GRAVITY, z: 0 });
-	private readonly built = new Map<unknown, ObjectParts<unknown>>();
+	private readonly built = new Map<unknown, ObjectParts<unknown>[]>();
 	private readonly frameTasks = new Set<(dt: number) => void>();
+	private readonly landingTasks: ((landing: Landing) => void)[] = [];
+	private readonly leaveTasks: (() => void)[] = [];
 	private readonly switches: LightSwitch[] = [];
 	private statics: Mesh[] = [];
 	private timers = new Set<ReturnType<typeof setTimeout>>();
@@ -175,6 +194,7 @@ export class LiveRoom implements RoomServices {
 		this.openParcel = services.openParcel;
 		this.leaveBy = services.leaveBy;
 		this.sendFigure = services.sendFigure;
+		this.achieve = services.achieve;
 		this.look = definition.look;
 		this.world.timestep = STEP;
 		this.scene.background = new Color(definition.background);
@@ -183,7 +203,7 @@ export class LiveRoom implements RoomServices {
 
 		for (const placement of definition.objects) {
 			const parts = placement.build(this);
-			this.built.set(placement.definition, parts);
+			this.built.set(placement.definition, [...(this.built.get(placement.definition) ?? []), parts]);
 			this.wire(parts);
 		}
 		mergeStatics(this.statics).forEach((made) => this.materials.keep(made));
@@ -274,11 +294,23 @@ export class LiveRoom implements RoomServices {
 		return created;
 	}
 
+	/** Like `switchable`, for what is there to give light. */
+	lamp(parts: ConstructorParameters<typeof LightSwitch>[0]) {
+		const lamp = this.switchable(parts);
+		this.lamps.push(lamp);
+		return lamp;
+	}
+
 	/** Another object of this room, to ask it for something. */
 	get<Options, Api>(definition: ObjectDefinition<Options, Api>): Api {
-		const parts = this.built.get(definition);
-		if (!parts) throw new Error("That object is not in this room");
-		return parts.api as Api;
+		const api = this.getAll(definition).at(-1);
+		if (!api) throw new Error("That object is not in this room");
+		return api;
+	}
+
+	/** All the objects of a kind, when there are several. */
+	getAll<Options, Api>(definition: ObjectDefinition<Options, Api>): Api[] {
+		return (this.built.get(definition) ?? []).map(({ api }) => api as Api);
 	}
 
 	/** The door on one side, as it is now. */
@@ -325,6 +357,7 @@ export class LiveRoom implements RoomServices {
 	tapLamp(lamp: LightSwitch) {
 		if (lamp.works) {
 			lamp.toggle();
+			this.achieve("electrician");
 			this.sound.clunk();
 			return;
 		}
@@ -338,6 +371,32 @@ export class LiveRoom implements RoomServices {
 		return () => this.frameTasks.delete(task);
 	}
 
+	/** Runs every so often. */
+	every(seconds: number, task: () => void) {
+		let left = seconds;
+		this.onFrame((dt) => {
+			left -= dt;
+			if (left > 0) return;
+			left = seconds;
+			task();
+		});
+	}
+
+	/** Runs when what was thrown stops, unless somebody touches it before. */
+	onLanding(task: (landing: Landing) => void) {
+		this.landingTasks.push(task);
+	}
+
+	/** Runs when going to another room, but not when closing the page. */
+	onLeave(task: () => void) {
+		this.leaveTasks.push(task);
+	}
+
+	/** Somebody is going to another room. */
+	sayGoodbye() {
+		this.leaveTasks.forEach((task) => task());
+	}
+
 	/** Runs once, unless the room is left before. */
 	after(seconds: number, task: () => void) {
 		const timer = setTimeout(() => {
@@ -349,6 +408,21 @@ export class LiveRoom implements RoomServices {
 
 	get figures() {
 		return this.items.filter((item) => item.figure);
+	}
+
+	itemsOf(kind: ItemKind) {
+		return this.items.filter((item) => item.kind === kind);
+	}
+
+	/** Something that does not move holds it, such as a shelf, and not another loose thing. */
+	standsOnFixed({ position: { x, y, z }, below, body }: Item) {
+		const down = new Ray({ x, y: y - below + 0.05, z }, { x: 0, y: -1, z: 0 });
+		const hit = this.world.castRay(down, 0.25, true, undefined, undefined, undefined, body);
+		return hit !== null && hit.collider.parent()?.isDynamic() !== true;
+	}
+
+	figuresOn(surface: Surface) {
+		return this.figures.filter((figure) => figure.isOn(surface));
 	}
 
 	get isMoving() {
@@ -428,6 +502,7 @@ export class LiveRoom implements RoomServices {
 				this.sound.knock(this.materialAt(item.position), jolt, item.material);
 				if (item.wasThrown && jolt > 6) this.camera.shake(Math.min(jolt / 70, 0.25));
 			}
+			if (item.thrown && !item.isGuided && (item.isStill || item.body.isSleeping())) this.land(item, false);
 			if (!item.isGuided && this.isLost(item)) this.recover(item);
 		}
 		// All at once: two that touch would keep waking each other up
@@ -441,7 +516,15 @@ export class LiveRoom implements RoomServices {
 		return y < -2 || x < left - 6 || x > right + 6 || z < back - 6 || z > front + 6;
 	}
 
+	private land(item: Item, isLost: boolean) {
+		if (!item.thrown) return;
+		const landing = { item, ...item.thrown, isLost };
+		item.thrown = undefined;
+		this.landingTasks.forEach((task) => task(landing));
+	}
+
 	private recover(item: Item) {
+		this.land(item, true);
 		const spot = this.floorSpot();
 		spot.y = this.definition.bounds.height - 1;
 		item.put(spot);

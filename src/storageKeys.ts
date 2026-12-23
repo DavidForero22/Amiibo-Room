@@ -21,4 +21,5 @@ export const STORAGE_KEYS = {
 	houseVisited: `${NAMESPACE}:house-visited`,
 	houseRecord: `${NAMESPACE}:house-record`,
 	houseWeather: `${NAMESPACE}:house-weather`,
+	houseAchievements: `${NAMESPACE}:house-achievements`,
 } as const;

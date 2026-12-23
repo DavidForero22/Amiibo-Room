@@ -5,6 +5,7 @@ import {
 	PlaneGeometry,
 	PointLight,
 	SRGBColorSpace,
+	type Vector3,
 } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { drawScreen, SCREEN_SIZE } from "./televisionPicture";
@@ -17,8 +18,14 @@ interface TelevisionOptions {
 	doors: number;
 }
 
+interface TelevisionApi {
+	isOn: () => boolean;
+	/** Next to the set, on its cabinet or on the floor. */
+	isBeside: (point: Vector3) => boolean;
+}
+
 /** Old television on its cabinet, with a test card that tells the time. */
-export const television = defineObject<TelevisionOptions>((room, at, { cabinet, doors }) => {
+export const television = defineObject<TelevisionOptions, TelevisionApi>((room, at, { cabinet, doors }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const wood = materials.matte(cabinet, { roughness: 0.55 });
@@ -94,6 +101,7 @@ export const television = defineObject<TelevisionOptions>((room, at, { cabinet, 
 			untilNextDraw = 0.4;
 			draw();
 		},
+		api: { isOn: () => power.on, isBeside: (point) => Math.hypot(point.x - x, point.z - z) < CABINET.width / 2 + 0.3 },
 	};
 });
 

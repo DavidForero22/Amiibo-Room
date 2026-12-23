@@ -2,6 +2,7 @@ import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { CylinderGeometry, DoubleSide, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, TorusGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween, UP, vec } from "../../engine/math";
+import type { Item } from "../../engine/Item";
 
 const SIZE = { radius: 0.85, base: 0.68, height: 1 };
 const SIDES = 10;
@@ -14,8 +15,12 @@ interface BasketOptions {
 	socks: readonly number[];
 }
 
+interface BasketApi {
+	holds: (item: Item) => boolean;
+}
+
 /** Wicker basket to throw things into. Tap it: the socks jump out, or come back if they are all out. */
-export const basket = defineObject<BasketOptions>((room, at, { wicker, rim, socks }) => {
+export const basket = defineObject<BasketOptions, BasketApi>((room, at, { wicker, rim, socks }) => {
 	const { materials, sound } = room;
 	const { x, y, z } = at;
 	const { radius, base, height } = SIZE;
@@ -42,6 +47,7 @@ export const basket = defineObject<BasketOptions>((room, at, { wicker, rim, sock
 		);
 	}
 
+	const holds = ({ position, isGuided }: Item) => !isGuided && Math.hypot(position.x - x, position.z - z) < radius && position.y < y + height;
 	const inside = () => vec(x + randomBetween(-0.25, 0.25), y + 0.4, z + randomBetween(-0.25, 0.25));
 	const pairs = socks.map((color, i) => {
 		const ball = new Mesh(materials.keep(new SphereGeometry(SOCK, 18, 12)), materials.matte(color, { roughness: 1 }));
@@ -51,7 +57,7 @@ export const basket = defineObject<BasketOptions>((room, at, { wicker, rim, sock
 		ball.add(cuff);
 		return room.loose(
 			ball, [ColliderDesc.ball(SOCK).setDensity(0.3).setFriction(1)], vec(x + (i - 1) * 0.25, y + 0.4 + i * 0.1, z),
-			{ radius: SOCK, foot: 0.08, height: SOCK * 2, material: "soft" }
+			{ radius: SOCK, foot: 0.08, height: SOCK * 2, kind: "socks", material: "soft" }
 		);
 	});
 
@@ -61,12 +67,13 @@ export const basket = defineObject<BasketOptions>((room, at, { wicker, rim, sock
 		onTap: () => {
 			sound.pop();
 			const free = pairs.filter((pair) => !pair.isGuided);
-			const kept = free.filter(({ position }) => Math.hypot(position.x - x, position.z - z) < radius && position.y < y + height);
+			const kept = free.filter(holds);
 			if (kept.length) {
 				for (const pair of kept) {
 					pair.launch(vec(randomBetween(-2.2, 2.2), randomBetween(9, 11), randomBetween(-0.5, 2)), vec(randomBetween(-6, 6), 0, randomBetween(-6, 6)));
 				}
 			} else free.forEach((pair) => void pair.flyTo(inside(), 0, { arc: 1.6, duration: 0.7 }));
 		},
+		api: { holds },
 	};
 });

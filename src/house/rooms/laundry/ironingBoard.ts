@@ -6,6 +6,9 @@ import { createSteam } from "../../objects/steam";
 
 const SIZE = { width: 3.7, depth: 1.05, height: 1.45 };
 
+/** How far its steam goes. */
+const REACH = 2.4;
+
 interface IroningBoardOptions {
 	cover: number;
 	legs: number;
@@ -27,6 +30,7 @@ export const ironingBoard = defineObject<IroningBoardOptions>((room, at, { cover
 	);
 	room.collider(ColliderDesc.cuboid(end, 0.07, half), [x, y + height - 0.07, z]);
 	room.surfaces.push({ y: y + height, left: x - end + 0.35, right: x + end, back: z - half, front: z + half, material: "soft" });
+	const top = room.surfaces.at(-1)!;
 	room.slotRow([x - 0.95, y + height + 0.01, z], [x + 0.2, y + height + 0.01, z], 2);
 	const steel = materials.plastic(legs);
 	const lean = Math.atan2(2.2, height - 0.1);
@@ -59,6 +63,7 @@ export const ironingBoard = defineObject<IroningBoardOptions>((room, at, { cover
 		touch: [body, handle],
 		onTap: () => {
 			sound.fizz(0.16, 0.9);
+			if (room.figuresOn(top).some(({ position }) => tool.position.x - position.x < REACH)) room.achieve("perfectPressing");
 			steam.puff(vec(tool.position.x - 0.3, y + height + 0.1, z + 0.1), { direction: vec(-0.8, 0.9, 0.3), amount: 9, size: 0.6 });
 			void tweens.run(0.5, (t) => (tool.position.y = y + height + Math.sin(t * Math.PI) * 0.18));
 		},

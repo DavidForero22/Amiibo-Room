@@ -3,6 +3,7 @@ import { defineObject } from "../../engine/defineObject";
 import { vec } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
 import { createSteam } from "../../objects/steam";
+import type { Item } from "../../engine/Item";
 
 const LAPS = 2;
 const SPEED = 3.4;
@@ -82,6 +83,13 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 	let way = lap * 0.12;
 	let left = 0;
 	let puffAt = 0;
+	/** Figures inside the track since the last lap started. */
+	let circled: Item[] = [];
+	const isCircled = ({ isResting, position }: Item) =>
+		isResting && Math.hypot(position.x - Math.min(Math.max(position.x, x - straight), x + straight), position.z - z) < radius - 0.2;
+	const isInTheWay = (figure: Item) =>
+		figure.isResting && figure.isUpright && figure.position.y < y + 0.3 &&
+		cars.some((car) => Math.hypot(car.position.x - figure.position.x, car.position.z - figure.position.z) < 0.35);
 	const pose = () => {
 		cars.forEach((car, i) => {
 			const spot = along(way - i * LINK);
@@ -96,7 +104,9 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 		onTap: () => {
 			sound.whistle(0.7);
 			// Another tap while it runs only blows the whistle
-			if (left <= 0) left = lap * LAPS;
+			if (left > 0) return;
+			left = lap * LAPS;
+			circled = room.figures.filter(isCircled);
 		},
 		onFrame: (dt) => {
 			if (left <= 0) return;
@@ -106,6 +116,11 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 			left -= step;
 			if (left < 0.001) left = 0;
 			pose();
+			if (room.figures.some(isInTheWay)) room.achieve("levelCrossing");
+			if (Math.floor((lap * LAPS - left) / lap) > Math.floor(gone / lap)) {
+				if (circled.some((figure) => !figure.isRemoved && isCircled(figure))) room.achieve("stationMaster");
+				circled = room.figures.filter(isCircled);
+			}
 			if (room.time < puffAt) return;
 			puffAt = room.time + 0.24;
 			sound.knock("wood", 1, "metal");

@@ -11,16 +11,20 @@ import { showsSky, isOpen, isOutdoors, isSecret } from "../house/planQueries";
 import { BUILT_ROOMS } from "../house/rooms";
 import { toFigure } from "../house/state/figures";
 import { DRAWER } from "../house/state/placements";
+import AchievementNotice from "../house/ui/AchievementNotice";
+import Achievements from "../house/ui/Achievements";
 import Drawer from "../house/ui/Drawer";
 import GameButtons from "../house/ui/GameButtons";
 import GestureButton from "../house/ui/GestureButton";
 import GiftAction from "../house/ui/GiftAction";
 import Minimap from "../house/ui/Minimap";
 import RoomTools from "../house/ui/RoomTools";
+import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
 import { useCatalog } from "../house/ui/useCatalog";
 import { useDelivery } from "../house/ui/useDelivery";
 import { useHouse } from "../house/ui/useHouse";
+import { useHouseAchievements } from "../house/ui/useHouseAchievements";
 import { useHouseEngine } from "../house/ui/useHouseEngine";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
@@ -32,6 +36,7 @@ import FigureImage from "../modules/FigureImage";
 import { applyHead } from "../seo/head";
 import "../styles/main.css";
 import "../styles/house.css";
+import "../styles/house-achievements.css";
 
 const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
 
@@ -41,6 +46,7 @@ const House = () => {
 	const { userAmiibos } = useAmiibo();
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
+	const [isListOpen, setIsListOpen] = useState(false);
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
 	const tag = useRef<HTMLDivElement>(null);
@@ -48,22 +54,26 @@ const House = () => {
 
 	const catalog = useCatalog();
 	const home = useHouse(userAmiibos, samples, catalog?.length);
-	const { room, enter, visited, collected, catalogSize, placements, isSaved, all, figures, inDrawer, passages, move, roomForNew } = home;
+	const { room, enter, visited, collected, catalogSize, placements, isSaved, all, figures, inDrawer, passages, roomForNew } = home;
+	const [isTesting, setIsTesting] = useState(false);
+	const { won, news, dismiss, achieve, winSample } = useAchievements(isTesting);
+	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
 	const house = useHouseEngine({
-		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: move,
+		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: moveByDoor,
 		reducedMotion: reduceMotion, container, tag, gestureButton,
 		onOpenParcel: () => void openParcel(),
 		onCarry: (figure) => carry(figure),
 		onDrop: (carry) => dropOnPage(carry),
 		onKeep: (figure) => place(figure, DRAWER),
+		onAchieve: achieve,
 	});
 	const { engine, definition, status, gesture, game, revealed, notice, tagged, isPresenting } = house;
 	const isOnShow = isPresenting || game !== null;
 	const panels = usePanels(status === "ready" && !isOnShow);
 	const { isMapOpen, isDrawerOpen, toggle } = panels;
 	const { carried, over, picture, carry, targetAt } = useCarrying(panels);
-	const { place, takeAllOut, canTake } = useMoving(home, engine, house.announce);
+	const { place, takeAllOut, canTake } = useMoving({ ...home, move }, engine, house.announce, achieve);
 	const title = definition?.title ?? "house.bedroom.title";
 	const delivery = useDelivery(gift, engine, house.receiveParcel);
 	const { isThere, isArriving, sample } = delivery;
@@ -110,7 +120,14 @@ const House = () => {
 		return target !== null;
 	};
 
-	const addSamples = (added: Figure[]) => setSamples((samples) => [...samples, ...added]);
+	const addSamples = (added: Figure[]) => {
+		setIsTesting(true);
+		setSamples((samples) => [...samples, ...added]);
+	};
+	const sendSample = (sample: Figure) => {
+		setIsTesting(true);
+		delivery.sendSample(sample);
+	};
 
 	const hasDrawer = collected > 0;
 	const isPictureSeen = carried !== null && (over !== null || isMapOpen || placements.roomOf(carried.id) === DRAWER);
@@ -191,7 +208,7 @@ const House = () => {
 						canTake={canTake}
 						onGo={(to) => void house.travel(to)}
 					/>
-					<RoomTools engine={engine} hasFigures={!isOutdoors(room)} />
+					<RoomTools engine={engine} hasFigures={!isOutdoors(room)} onAchievements={() => setIsListOpen(true)} />
 					{hasDrawer && (
 						<Drawer
 							figures={inDrawer}
@@ -244,13 +261,17 @@ const House = () => {
 								figures={all}
 								catalog={catalog ?? []}
 								onAdd={addSamples}
-								onParcel={delivery.sendSample}
+								onParcel={sendSample}
 								onSky={weather.setSample}
+								onAchievement={winSample}
 							/>
 						</Suspense>
 					)}
 				</>
 			)}
+
+			{isListOpen && <Achievements won={won} visited={visited} onClose={() => setIsListOpen(false)} />}
+			<AchievementNotice id={status === "ready" && !isOnShow && !isListOpen ? news[0] : undefined} onDone={dismiss} />
 
 			{/* Over the room it is the figure itself that is seen */}
 			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">

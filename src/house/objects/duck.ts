@@ -31,6 +31,6 @@ export const duck = defineObject<{ color: number; beak: number }>((room, at, { c
 		ColliderDesc.ball(0.31).setDensity(0.6),
 		ColliderDesc.ball(0.24).setTranslation(0.2, 0.42, 0).setDensity(0.1),
 	];
-	room.loose(whole, shapes, at, { radius: 0.45, foot: 0.25, height: 0.7, material: "soft" }, -0.6);
+	room.loose(whole, shapes, at, { kind: "duck", radius: 0.45, foot: 0.25, height: 0.7, material: "soft" }, -0.6);
 	return {};
 });

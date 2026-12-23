@@ -105,6 +105,8 @@ export const delivery: Delivery = {
 			return false;
 		}
 
+		room.achieve("urgentMail");
+		room.achieve("regularCustomer");
 		const sparks = createSparks(room, SPARKS);
 		const start = box.home.clone().add(vec(0, 0.2, 0));
 		const item = await room.addFigure(figure, start);

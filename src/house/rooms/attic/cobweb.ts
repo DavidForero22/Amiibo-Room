@@ -66,6 +66,7 @@ export const cobweb = defineObject<CobwebOptions>((room, { x, y, z }, { size, dr
 		onTap: async () => {
 			if (isDown) return;
 			isDown = true;
+			room.achieve("upstairsNeighbour");
 			[784, 740, 698, 659].forEach((note, i) => room.after(i * 0.14, () => sound.note(note, 0.07)));
 			await lower(from.y - drop, 1);
 			await tweens.run(1.6, (t) => (spider.rotation.z = Math.sin(t * Math.PI * 6) * 0.25 * (1 - t)));

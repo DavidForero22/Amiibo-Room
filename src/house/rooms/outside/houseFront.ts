@@ -24,8 +24,14 @@ interface HouseFrontOptions {
 	windows: readonly FrontWindow[];
 }
 
+interface HouseFrontApi {
+	areAllLit: () => boolean;
+	/** There is a lit window behind that point of the wall. */
+	isLitAt: (point: { x: number; y: number }) => boolean;
+}
+
 /** The front of the house. Its windows light up as rooms open. */
-export const houseFront = defineObject<HouseFrontOptions>((room, _at, { siding, trim, roof, hedge, door, windows }) => {
+export const houseFront = defineObject<HouseFrontOptions, HouseFrontApi>((room, _at, { siding, trim, roof, hedge, door, windows }) => {
 	const { materials } = room;
 	const { left, right, back, height } = room.definition.bounds;
 	const boards = materials.paint(64, 256, drawSiding(siding), [1, 1]);
@@ -54,7 +60,7 @@ export const houseFront = defineObject<HouseFrontOptions>((room, _at, { siding, 
 	room.decor(new BoxGeometry(width + 1.8, 0.3, 6), tiles, [middle, height + 1.9, back - 1.6], { rotation: [0.68, 0, 0] });
 	room.decor(new BoxGeometry(1.3, 3, 1.3), materials.matte(0x553334), [left + 3.4, height + 3, back - 2.4]);
 
-	windows.forEach((window) => buildWindow(room, window, paint));
+	const panes = windows.map((window) => ({ ...window, power: buildWindow(room, window, paint) }));
 
 	// Either side of the porch
 	const leaves = materials.matte(hedge, { roughness: 0.95 });
@@ -62,7 +68,14 @@ export const houseFront = defineObject<HouseFrontOptions>((room, _at, { siding, 
 		room.block([4.6, 1, 0.9], leaves, [x, 0.5, back + 0.75], { corner: 0.28 });
 		room.block([1.3, 1.35, 1.1], leaves, [x + Math.sign(x) * 1.7, 0.67, back + 0.85], { corner: 0.4 });
 	}
-	return {};
+	return {
+		api: {
+			areAllLit: () => panes.every(({ power }) => power.on),
+			isLitAt: ({ x, y }) => panes.some(({ at, size, power }) =>
+				power.on && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(y - at[1]) < size[1] / 2
+			),
+		},
+	};
 });
 
 const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt }: FrontWindow, paint: MeshStandardMaterial) => {
@@ -73,7 +86,7 @@ const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt 
 		color: 0x1b2233, roughness: 0.25, emissive: 0xffffff, emissiveMap: inside, emissiveIntensity: 1.15,
 	});
 	room.decor(new PlaneGeometry(width, height), glass, [x, y, back + 0.03], { castShadow: false });
-	room.switchable({ glows: [glass], litAt, afterDark: true });
+	const power = room.switchable({ glows: [glass], litAt, afterDark: true });
 
 	const edge = 0.16;
 	for (const side of [-1, 1]) {
@@ -83,6 +96,7 @@ const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt 
 	room.decor(materials.box(width + 0.5, edge, 0.34, 0.02), paint, [x, y - height / 2, back + 0.14]);
 	room.decor(materials.box(0.08, height, 0.08, 0.02), paint, [x, y, back + 0.05]);
 	room.decor(materials.box(width, 0.08, 0.08, 0.02), paint, [x, y + height * 0.12, back + 0.05]);
+	return power;
 };
 
 /** Overlapping boards, darker under each edge. */

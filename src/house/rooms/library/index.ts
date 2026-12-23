@@ -5,6 +5,7 @@ import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { shelf } from "../../objects/shelf";
+import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { desk } from "./desk";
 import { globe } from "./globe";
@@ -70,5 +71,6 @@ export default defineRoom({
 		place(pendantLamp, { at: [0.9, 5.3, 1.9], shade: 0x2f7a55, light: 0xffd29a, strength: 0.95, label: "house.library.objects.lamp" }),
 		place(door, { at: [ATTIC_DOOR_X, 0, -4], side: "up", wood: COLORS.mahogany, leaf: 0x7a5a38, light: 0xffc675 }),
 		place(door, { at: [BEDROOM_DOOR_X, 0, -4], side: "right", wood: COLORS.mahogany, leaf: 0x7a4540, light: 0xffb566 }),
+		place(achievements, {}),
 	],
 });

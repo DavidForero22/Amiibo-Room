@@ -2,6 +2,7 @@ import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { Group, Mesh, SphereGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { easeOut, randomBetween, randomPick, vec } from "../../engine/math";
+import type { Surface } from "../../engine/surfaces";
 
 const SIZE = { width: 3.3, depth: 1.75, field: 0.95, rim: 1.25 };
 const WALL = 0.1;
@@ -27,6 +28,11 @@ export const footballTable = defineObject<FootballTableOptions>((room, at, { woo
 	const middle = SIZE.rim - rim / 2;
 
 	const ground = room.solid(materials.box(width - 0.1, 0.1, depth - 0.1, 0.01), materials.matte(field, { roughness: 1 }), [x, y + SIZE.field - 0.05, z]);
+	const pitch: Surface = {
+		y: y + SIZE.field, left: x - width / 2 + WALL, right: x + width / 2 - WALL,
+		back: z - depth / 2 + WALL, front: z + depth / 2 - WALL, material: "plastic",
+	};
+	room.surfaces.push(pitch);
 	const sides = [-1, 1].flatMap((side) => [
 		room.block([width, rim, WALL], timber, [x, y + middle, z + side * (depth / 2 - WALL / 2)], { corner: 0.02 }),
 		room.block([WALL, rim, depth], timber, [x + side * (width / 2 - WALL / 2), y + middle, z], { corner: 0.02 }),
@@ -82,12 +88,14 @@ export const footballTable = defineObject<FootballTableOptions>((room, at, { woo
 			ball.launch(vec(randomPick([-1, 1]) * randomBetween(5, 8), 0.4, randomBetween(-1.6, 1.6)), vec());
 		},
 		onFrame: () => {
+			if (room.figuresOn(pitch).length) room.achieve("humanGoalkeeper");
 			if (!isShot || ball.isGuided) return;
 			if (!isOnField()) return void (isShot = false);
 			const isGoal = Math.abs(ball.position.x - x) > width / 2 - WALL - BALL - 0.04 && Math.abs(ball.position.z - z) < GOAL;
 			if (!isGoal) return;
 			isShot = false;
 			sound.ding();
+			room.achieve("goal");
 			void ball.flyTo(center, 0, { arc: 0.8, duration: 0.6 });
 		},
 	};

@@ -16,13 +16,15 @@ interface Props {
 	onParcel: (sample: Figure) => void;
 	/** Shows any sky in the street, or the real one with null. */
 	onSky: (sample: Sky | null) => void;
+	/** Wins an achievement without saving it. */
+	onAchievement: () => void;
 }
 
 /** Limits for a room at rest, from docs/propuesta-casa.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */
-const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, onSky }) => {
+const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, onSky, onAchievement }) => {
 	const [cost, setCost] = useState(engine.cost);
 	const [quality, setQuality] = useState(engine.quality);
 	const [sky, setSky] = useState<Sky>({ sunHeight: 30, sunSide: 0.3, weather: "clear", strength: 0.7 });
@@ -52,13 +54,14 @@ const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, 
 	return (
 		<details className="house-dev">
 			<summary>Pruebas</summary>
-			<p>Solo se ve en desarrollo. No toca tu colección.</p>
+			<p>Solo se ve en desarrollo. No toca tu colección y, tras usarlo, los logros no se guardan hasta recargar.</p>
 			<div>
 				<button type="button" onClick={() => fillUpTo(figures.length + 1)}>Añadir 1 figura</button>
 				<button type="button" onClick={() => fillUpTo(figures.length + 6)}>Añadir 6</button>
 				<button type="button" onClick={() => fillUpTo(24)}>Llenar con 24</button>
 				<button type="button" onClick={() => fillUpTo(catalog.length)}>Tenerlas todas</button>
 				<button type="button" disabled={!missing.length} onClick={() => onParcel(missing[0])}>Traer un paquete</button>
+				<button type="button" onClick={onAchievement}>Conseguir un logro</button>
 			</div>
 			<label>
 				Calidad{" "}

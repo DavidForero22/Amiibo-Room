@@ -15,7 +15,7 @@ export const mug = defineObject<{ color: number }>((room, at, { color }) => {
 	mesh.add(cup, handle);
 	room.loose(
 		mesh, [ColliderDesc.cylinder(0.21, 0.19).setDensity(1).setRestitution(0.2)],
-		at, { radius: 0.26, foot: 0.19, height: 0.44, material: "plastic" }, 0.7
+		at, { kind: "mug", radius: 0.26, foot: 0.19, height: 0.44, material: "plastic" }, 0.7
 	);
 	return {};
 });

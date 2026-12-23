@@ -2,6 +2,9 @@
 export interface Figure {
 	id: string;
 	name: string;
+	/** Who it is, whatever it wears. */
+	character: string;
 	series: string;
 	image: string;
+	isFavorite?: boolean;
 }

@@ -27,11 +27,6 @@ export const trays = defineObject<{ gap: number; colors: readonly number[]; liqu
 		return [base, water];
 	});
 
-	/** A figure that is standing here, as its photo. */
-	const chooseSubject = (): Subject | null => {
-		const figure = room.figures.length ? randomPick(room.figures) : undefined;
-		return figure ? photoOf(figure.mesh) : null;
-	};
 	let isBusy = false;
 	return {
 		label: "house.darkroom.objects.trays",
@@ -40,7 +35,9 @@ export const trays = defineObject<{ gap: number; colors: readonly number[]; liqu
 			if (isBusy) return;
 			isBusy = true;
 			room.get(lights).makeDark();
-			const subject = chooseSubject();
+			const sitter = room.figures.length ? randomPick(room.figures) : undefined;
+			const figure = sitter?.figure;
+			const subject: Subject | null = sitter ? photoOf(sitter.mesh) : null;
 			const { photo, peg, hang } = room.get(photoLine).take();
 			const { mesh, develop } = photo;
 			const flat = -Math.PI / 2;
@@ -72,7 +69,10 @@ export const trays = defineObject<{ gap: number; colors: readonly number[]; liqu
 				await tweens.wait(0.35);
 			}
 			await slide(vec(0, -0.45, 0.02), 0, 0.8, 0.2);
-			hang();
+			hang(figure?.id);
+			room.achieve("firstPhoto");
+			if (figure?.isFavorite) room.achieve("favouritePortrait");
+			if (room.get(photoLine).subjects().size >= 4) room.achieve("familyAlbum");
 			sound.ding();
 			isBusy = false;
 		},

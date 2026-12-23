@@ -13,7 +13,7 @@ export const cushion = defineObject<{ color: number }>((room, at, { color }) => 
 	room.loose(
 		mesh,
 		[ColliderDesc.roundCuboid(0.45, 0.08, 0.45, 0.13).setDensity(0.35).setRestitution(0.05).setFriction(1)],
-		at, { radius: 0.6, height: 0.45, material: "soft" }, randomBetween(0, 6)
+		at, { kind: "cushion", isFlat: true, radius: 0.6, height: 0.45, material: "soft" }, randomBetween(0, 6)
 	);
 	return {};
 });

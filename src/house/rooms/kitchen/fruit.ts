@@ -17,7 +17,7 @@ export const fruit = defineObject<{ kind: keyof typeof KINDS }>((room, at, { kin
 	mesh.add(new Mesh(materials.keep(new SphereGeometry(radius, 24, 16)), materials.plastic(color, { roughness })), stem);
 	room.loose(
 		mesh, [ColliderDesc.ball(radius).setDensity(0.9).setRestitution(0.35).setFriction(0.8)],
-		at, { radius, height: radius * 2, material: "soft" }
+		at, { kind, radius, height: radius * 2, material: "soft" }
 	);
 	return {};
 });

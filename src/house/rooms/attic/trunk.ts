@@ -76,6 +76,7 @@ export const trunk = defineObject<TrunkOptions>((room, at, { color, wood, brass 
 			isBusy = true;
 			sound.creak();
 			await turn(OPEN, 0.45, easeOutBack);
+			room.achieve("whatsInside");
 			dust.puff(vec(x, y + height + 0.3, z + 0.3), { direction: vec(0, 0.8, 0.4), amount: 7, size: 0.8, rise: 0.1 });
 			for (let i = 0; i < 2; i++) {
 				if (out.length >= MAX_OUT) {
@@ -90,6 +91,7 @@ export const trunk = defineObject<TrunkOptions>((room, at, { color, wood, brass 
 					vec(randomBetween(-5, 5), randomBetween(-4, 4), randomBetween(-5, 5))
 				);
 				out.push(item);
+				if (out.length >= MAX_OUT) room.achieve("hoarder");
 				sound.pop();
 				await tweens.wait(0.28);
 			}

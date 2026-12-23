@@ -1,3 +1,5 @@
+import achievements from "./achievements.en";
+
 /**
  * English catalog: the source of truth for keys. `es` must match its shape.
  * Figure names and series come from the API and are never translated.
@@ -489,6 +491,17 @@ const en = {
 			},
 			denied: "The browser did not give permission. You can change it in the site settings.",
 			failed: "The weather could not be found out. Try again later.",
+		},
+		achievements: {
+			title: "Achievements",
+			anywhere: "Anywhere in the house",
+			close: "Close",
+			won: "Achievement won",
+			progress: "{{won}} of {{total}}",
+			missing_one: "{{count}} still to discover",
+			missing_other: "{{count}} still to discover",
+			rarity: { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum" },
+			list: achievements,
 		},
 		drawer: {
 			title: "Drawer",

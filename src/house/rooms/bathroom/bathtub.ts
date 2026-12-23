@@ -28,6 +28,11 @@ interface BathtubOptions {
 export interface Bathtub {
 	/** Hot water is coming out. */
 	isRunning: () => boolean;
+	/** Its tap is open, although it stops by itself when full. */
+	isOpen: () => boolean;
+	/** From 0, empty, to 1, full. */
+	fill: () => number;
+	holds: (item: Item) => boolean;
 }
 
 /** Tap it to fill it or to pull the plug. Whatever is inside floats. `at` is the middle of its base. */
@@ -126,7 +131,12 @@ export const bathtub = defineObject<BathtubOptions, Bathtub>((room, at, { enamel
 				if (!item.body.isSleeping()) float(item, level(), dt);
 			}
 		},
-		api: { isRunning: () => isFilling && fill < 1 },
+		api: {
+			isRunning: () => isFilling && fill < 1,
+			isOpen: () => isFilling,
+			fill: () => fill,
+			holds: (item) => !item.isGuided && isInside(item.position),
+		},
 	};
 });
 

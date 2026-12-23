@@ -36,11 +36,15 @@ export const hood = defineObject<{ color: number; chrome: number }>((room, { x, 
 		return tweens.run(seconds, (t) => (hinge.rotation.x = lerp(from, goal, t)));
 	};
 	const throwOff = () => {
+		let passengers = 0;
 		for (const item of room.items) {
 			const { x: across, y: up, z: along } = item.position;
 			const isOnIt = Math.abs(across - x) < width / 2 && along > z + back && along < z + front && up > top - 0.2 && up < top + 1;
-			if (isOnIt && !item.isGuided) item.launch(vec(randomBetween(-1.5, 1.5), randomBetween(6, 8), randomBetween(2.5, 4)), vec(randomBetween(-3, 3), 0, randomBetween(-3, 3)));
+			if (!isOnIt || item.isGuided) continue;
+			if (item.figure) passengers++;
+			item.launch(vec(randomBetween(-1.5, 1.5), randomBetween(6, 8), randomBetween(2.5, 4)), vec(randomBetween(-3, 3), 0, randomBetween(-3, 3)));
 		}
+		if (passengers >= 2) room.achieve("ejectorSeat");
 	};
 	return {
 		label: "house.garage.objects.hood",

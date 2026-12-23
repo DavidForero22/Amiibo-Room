@@ -3,6 +3,7 @@ import { Group, Mesh, Quaternion, TorusGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
 import type { LiveRoom } from "../../engine/LiveRoom";
 import { randomBetween, vec } from "../../engine/math";
+import type { Item } from "../../engine/Item";
 
 const RADIUS = 0.58;
 const WIDTH = 0.4;
@@ -29,12 +30,19 @@ export const tyres = defineObject<TyresOptions>((room, { x, y, z }, { rubber, ri
 	room.surfaces.push({ y: top, left: x - RADIUS, right: x + RADIUS, back: z - RADIUS, front: z + RADIUS, material: "soft", radius: RADIUS });
 	room.slotRow([x, top + 0.01, z], [x, top + 0.01, z], 1);
 
+	// Neither lying nor standing does it look like the pile's own
+	const isOnPile = ({ isResting, position }: Item) =>
+		isResting && position.y > top + 0.1 && Math.hypot(position.x - x, position.z - z) < RADIUS;
+
 	const lying = new Quaternion().setFromAxisAngle(vec(1, 0, 0), Math.PI / 2);
 	const roller = room.loose(
 		buildTyre(room, rubber, rim),
 		[ColliderDesc.cylinder(WIDTH / 2, RADIUS).setRotation(lying).setDensity(0.8).setFriction(1).setRestitution(0.4)],
-		vec(x + loose[0], y + RADIUS + 0.01, z + loose[1]), { radius: RADIUS, height: RADIUS * 2, material: "soft" }
+		vec(x + loose[0], y + RADIUS + 0.01, z + loose[1]), { kind: "tyre", radius: RADIUS, height: RADIUS * 2, material: "soft" }
 	);
+	room.every(0.5, () => {
+		if (isOnPile(roller)) room.achieve("backOnThePile");
+	});
 	return {
 		label: "house.garage.objects.tyres",
 		touch: pile,

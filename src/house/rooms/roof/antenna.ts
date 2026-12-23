@@ -2,6 +2,7 @@ import { SphereGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { linear } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
+import { stringLights } from "./stringLights";
 
 /** Television aerial with a red light. Tap it: it shakes and catches some far-off station. */
 export const antenna = defineObject<{ metal: number; height: number }>((room, { x, y, z }, { metal, height }) => {
@@ -21,6 +22,7 @@ export const antenna = defineObject<{ metal: number; height: number }>((room, { 
 		touch: pieces,
 		onTap: () => {
 			sound.fizz(0.1, 0.9);
+			if (room.get(stringLights).isOn()) room.achieve("distantSignal");
 			beacon.flicker(1.4);
 			[0.2, 0.42, 0.55, 0.8].forEach((delay, i) => room.after(delay, () => sound.note([988, 1319, 988, 1568][i], 0.05)));
 			void tweens.run(1.8, (t) => (mast.rotation.z = Math.sin(t * Math.PI * 9) * 0.07 * (1 - t) ** 2), linear);

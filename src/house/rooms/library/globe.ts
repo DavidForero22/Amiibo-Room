@@ -3,6 +3,8 @@ import { defineObject } from "../../engine/defineObject";
 import { randomBetween } from "../../engine/math";
 
 const RADIUS = 0.62;
+/** In radians per second: two quick taps. */
+const TOP_SPEED = 16;
 
 /** Old globe on a stand. Tap it and it spins until it tires. */
 export const globe = defineObject<{ wood: number; brass: number }>((room, { x, y, z }, { wood, brass }) => {
@@ -26,7 +28,8 @@ export const globe = defineObject<{ wood: number; brass: number }>((room, { x, y
 		label: "house.library.objects.globe",
 		touch: [ball, ring],
 		onTap: () => {
-			speed = Math.min(16, speed + 9);
+			speed = Math.min(TOP_SPEED, speed + 9);
+			if (speed === TOP_SPEED) room.achieve("aroundTheWorld");
 			sound.whoosh(8);
 		},
 		onFrame: (dt) => {

@@ -1,6 +1,7 @@
 import { Group } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { approach } from "../../engine/math";
+import { createStreak } from "../../achievements/scene";
 
 interface MailboxOptions {
 	post: number;
@@ -26,11 +27,14 @@ export const mailbox = defineObject<MailboxOptions>((room, at, { post, box, flag
 	room.decor(materials.box(0.05, 0.22, 0.34, 0.02), paint, [0, 0.52, -0.16], { parent: arm });
 
 	let isTurned = false;
+	// Up and down five times
+	const isRestless = createStreak(room, 10, 3);
 	return {
 		label: "house.outside.objects.mailbox",
 		touch: [body],
 		onTap: () => {
 			isTurned = !isTurned;
+			if (isRestless()) room.achieve("flagUp");
 			sound.creak();
 			// The lid shakes, and the tween keeps the shadow up to date
 			void tweens.run(0.6, (t) => (body.rotation.z = Math.sin(t * Math.PI * 4) * 0.02 * (1 - t)));

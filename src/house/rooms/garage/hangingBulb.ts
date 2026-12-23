@@ -1,6 +1,7 @@
 import { Group, SphereGeometry, SpotLight, Vector3 } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { linear } from "../../engine/math";
+import { createStreak } from "../../achievements/scene";
 
 /** Bare bulb on a long cable. Tap it and it swings as it switches, shadows and all. `at` is the bulb. */
 export const hangingBulb = defineObject<{ light: number }>((room, at, { light }) => {
@@ -25,7 +26,7 @@ export const hangingBulb = defineObject<{ light: number }>((room, at, { light })
 	beam.target.position.set(at.x + 0.3, 0, at.z - 1.9);
 	room.scene.add(beam.target);
 	room.shadowLight = beam;
-	const power = room.switchable({ lights: [beam], glows: [glow] });
+	const power = room.lamp({ lights: [beam], glows: [glow] });
 
 	const end = new Vector3();
 	const swing = (angle: number) => {
@@ -34,11 +35,14 @@ export const hangingBulb = defineObject<{ light: number }>((room, at, { light })
 		beam.position.copy(cable.localToWorld(end.set(0, -drop - 0.25, 0)));
 	};
 	swing(0);
+	// On and off five times
+	const isDancing = createStreak(room, 10, 2);
 	return {
 		label: "house.garage.objects.bulb",
 		touch: [bulb, holder],
 		onTap: () => {
 			room.tapLamp(power);
+			if (isDancing()) room.achieve("pendulum");
 			if (!tweens.reducedMotion) void tweens.run(4.5, (t) => swing(Math.sin(t * Math.PI * 7) * 0.34 * (1 - t) ** 2), linear);
 		},
 	};

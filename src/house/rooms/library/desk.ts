@@ -1,5 +1,6 @@
 import { CylinderGeometry, PointLight } from "three";
 import { defineObject } from "../../engine/defineObject";
+import type { LightSwitch } from "../../engine/lights";
 
 const TOP = 1.3;
 
@@ -12,8 +13,12 @@ interface DeskOptions {
 	light: number;
 }
 
+interface DeskApi {
+	lamp: LightSwitch;
+}
+
 /** Writing desk with a green lamp and room for two. Tap the lamp to switch it. */
-export const desk = defineObject<DeskOptions>((room, { x, y, z }, { width, wood, leather, brass, shade, light }) => {
+export const desk = defineObject<DeskOptions, DeskApi>((room, { x, y, z }, { width, wood, leather, brass, shade, light }) => {
 	const { materials } = room;
 	const timber = materials.matte(wood, { roughness: 0.55 });
 	const metal = materials.matte(brass, { roughness: 0.55 });
@@ -40,12 +45,13 @@ export const desk = defineObject<DeskOptions>((room, { x, y, z }, { width, wood,
 	room.decor(materials.box(0.8, 0.05, 0.1, 0.02), strip, [lampX, y + TOP + 0.81, back + 0.08], { castShadow: false });
 	const lamp = new PointLight(light, 7, 6, 1.6);
 	lamp.position.set(lampX, y + TOP + 0.7, back + 1.1);
-	const power = room.switchable({ lights: [lamp], glows: [glass, strip] });
+	const power = room.lamp({ lights: [lamp], glows: [glass, strip] });
 
 	room.slotRow([x - width / 2 + 0.65, y + TOP + 0.02, z], [x + width / 2 - 0.65, y + TOP + 0.02, z], 2);
 	return {
 		label: "house.library.objects.deskLamp",
 		touch: [hood, stem],
 		onTap: () => room.tapLamp(power),
+		api: { lamp: power },
 	};
 });

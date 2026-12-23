@@ -66,7 +66,11 @@ export const wateringCan = defineObject<{ color: number }>((room, at, { color })
 				isPouring = false;
 				await tilt(0);
 			}
-			if (bloomed) sound.fanfare(523);
+			if (bloomed) {
+				sound.fanfare(523);
+				room.achieve("spring");
+				room.achieve("constantGardener");
+			}
 			await moveTo(at, 0.8);
 			sound.knock("metal", 3, "metal");
 			isBusy = false;

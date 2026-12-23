@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import i18n from "../../i18n";
+import type { Achieve } from "../achievements/catalogue";
+import { watchRoom } from "../achievements/everywhere";
 import type { RoomDefinition } from "../engine/defineRoom";
 import type { Figure } from "../engine/figures/figure";
 import { HouseEngine, type Carry } from "../engine/HouseEngine";
@@ -39,7 +41,7 @@ interface HouseOptions {
 	/** Only these are saved: test figures leave no trace. */
 	isSaved: (id: string) => boolean;
 	onRoom: (room: BuiltRoomId) => void;
-	/** Moves figures to another room. */
+	/** Figures have gone through a door. */
 	onMove: (ids: readonly string[], to: Home) => void;
 	/** A figure is being carried over the page, or null when it is let go. */
 	onCarry: (carry: Carry | null) => void;
@@ -54,6 +56,7 @@ interface HouseOptions {
 	gestureButton: RefObject<HTMLElement | null>;
 	/** The parcel was tapped. */
 	onOpenParcel: () => void;
+	onAchieve: Achieve;
 }
 
 const translate = (key: TextKey, params?: TextParams): string => String(i18n.t(key, params ?? {}));
@@ -157,8 +160,10 @@ export const useHouseEngine = (options: HouseOptions) => {
 	/** Goes out, wherever one is, and shows the van bringing the parcel. */
 	const receiveParcel = useCallback(async () => {
 		if (!engine || !(await untilFree())) return;
+		const wasWaiting = onScreen.current === DOORSTEP;
 		await goToDoor();
 		if (!(await untilFree()) || onScreen.current !== DOORSTEP) return;
+		if (wasWaiting) latest.current.onAchieve("sawTheVan");
 		await present(() => engine.receiveParcel());
 	}, [engine, untilFree, goToDoor, present]);
 
@@ -224,6 +229,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 					text: translate,
 					reducedMotion,
 					quality: quality.current,
+					onRoomBuilt: watchRoom,
 					events: {
 						onObjects: setObjects,
 						onFigures: setShown,
@@ -251,6 +257,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 						onGame: setGame,
 						onReveal: setRevealed,
 						onHandled: () => setHandled(true),
+						onAchieve: (id, step) => latest.current.onAchieve(id, step),
 						onLost: recover,
 					},
 				},

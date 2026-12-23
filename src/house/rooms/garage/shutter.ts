@@ -51,6 +51,9 @@ export const shutter = defineObject<ShutterOptions>((room, _at, { opening, color
 	followDaylight(room, moon, 34, () => (1 - roll.scale.y) / (1 - ROLLED));
 	let isOpen = false;
 	let isMoving = false;
+	room.every(0.5, () => {
+		if (isOpen && !isMoving && room.lamps.every((lamp) => !lamp.on)) room.achieve("moonlight");
+	});
 	return {
 		label: "house.garage.objects.shutter",
 		touch: slats,

@@ -64,7 +64,10 @@ export const fireworks = defineObject<{ box: number; paper: number }>((room, { x
 	return {
 		label: "house.roof.objects.fireworks",
 		touch: [crate, ...sticks],
-		onTap: fire,
+		onTap: () => {
+			if (!isBusy) room.achieve("grandFinale");
+			fire();
+		},
 		onFrame: (dt) => {
 			if (!mesh.visible) return;
 			sparks.forEach((spark, i) => {

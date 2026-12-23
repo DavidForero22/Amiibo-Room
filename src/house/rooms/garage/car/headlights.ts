@@ -26,7 +26,7 @@ export const headlights = defineObject<{ chrome: number; light: number }, Headli
 
 	const pool = new PointLight(light, 7, 8, 1.4);
 	pool.position.set(x, y + 1.5, face + 2.6);
-	const power = room.switchable({ lights: [pool], glows: [glass], on: false });
+	const power = room.lamp({ lights: [pool], glows: [glass], on: false });
 	let isFlashing = false;
 	return {
 		label: "house.garage.objects.headlights",

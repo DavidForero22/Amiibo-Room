@@ -2,6 +2,7 @@ import { ConeGeometry, DoubleSide, MeshBasicMaterial, PointLight } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { lerp } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
+import { lights } from "./lights";
 
 const REACH = 1.75;
 
@@ -42,6 +43,7 @@ export const enlarger = defineObject<{ body: number; metal: number; light: numbe
 		onTap: async () => {
 			if (isBusy) return;
 			isBusy = true;
+			if (!room.get(lights).isBright()) room.achieve("backlight");
 			sound.hum(0.6);
 			await lift(y + REACH - 0.4);
 			cone.scale.y = REACH - 0.4 - 0.36;

@@ -15,7 +15,7 @@ export const flowerPot = defineObject<{ pot: number; cactus: number; flower: num
 	add(new Mesh(materials.keep(new SphereGeometry(0.2, 14, 10).scale(1, 1.25, 1)), materials.matte(cactus)), 0.38);
 	add(new Mesh(materials.keep(new SphereGeometry(0.07, 8, 6)), materials.matte(flower)), 0.65);
 	room.loose(whole, [ColliderDesc.cylinder(0.2, 0.25).setDensity(1), ColliderDesc.ball(0.2).setTranslation(0, 0.4, 0).setDensity(0.2)], at, {
-		radius: 0.3, foot: 0.18, height: 0.85, material: "floor",
+		kind: "cactus", radius: 0.3, foot: 0.18, height: 0.85, material: "floor",
 	});
 	return {};
 });

@@ -10,8 +10,12 @@ interface FaucetOptions {
 	label: TextKey;
 }
 
+interface FaucetApi {
+	isRunning: () => boolean;
+}
+
 /** It drips all night. Tap it to run the water. */
-export const faucet = defineObject<FaucetOptions>((room, at, { fall, label }) => {
+export const faucet = defineObject<FaucetOptions, FaucetApi>((room, at, { fall, label }) => {
 	const { materials, sound } = room;
 	const { x, y, z } = at;
 	const steel = materials.plastic(0xc9c9c4, { metalness: 0.75, roughness: 0.2 });
@@ -62,5 +66,6 @@ export const faucet = defineObject<FaucetOptions>((room, at, { fall, label }) =>
 			drop.position.y = mouth.y - 9.5 * falling ** 2;
 			if (drip < before) sound.drip();
 		},
+		api: { isRunning: () => stream.visible },
 	};
 });

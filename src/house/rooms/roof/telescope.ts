@@ -38,6 +38,7 @@ export const telescope = defineObject<{ tube: number; brass: number; legs: numbe
 	];
 
 	const sights = buildSights(room);
+	const CONSTELLATION = sights.length - 1;
 	const eye = vec(x, top + 0.6, z + 1.6);
 	const aim = (index: number) => {
 		mount.lookAt(mount.position.clone().multiplyScalar(2).sub(sights[index].at));
@@ -56,6 +57,8 @@ export const telescope = defineObject<{ tube: number; brass: number; legs: numbe
 		const from = eye.clone().sub(goal).setLength(distance).add(goal);
 		await camera.moveTo(from, goal, 1.5);
 		sound.note([523, 659, 784][index % 3], 0.12);
+		room.achieve("astronomer", String(index));
+		if (index === CONSTELLATION) room.achieve("lostConstellation");
 		isMoving = false;
 	};
 	return {

@@ -1,8 +1,9 @@
 import { RigidBodyType, type Collider, type RigidBody } from "@dimforge/rapier3d-compat";
-import { Quaternion, Vector3, type Object3D } from "three";
+import { Box3, Quaternion, Vector3, type Object3D } from "three";
 import { clamp, easeInOutSoft, linear, UP, vec, type Easing } from "./math";
 import type { LiveRoom } from "./LiveRoom";
 import type { SoundMaterial } from "./sound";
+import { isOver, type Surface } from "./surfaces";
 import type { Figure } from "./figures/figure";
 
 const COLLIDES_WITH_ALL = 0xffffffff;
@@ -11,9 +12,20 @@ const COLLIDES_WITH_NOTHING = 0;
  * Staying this close to one pose, for this long, counts as still. Speed is not
  * enough: a leaning figure can tremble forever without going anywhere.
  */
+const ON_ITS_BACK = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 const REST = { distance: 0.06, angle: 0.1, seconds: 1.2 };
 
+/** What a loose thing is, for those who look for it in the room. */
+export type ItemKind =
+	| "apple" | "ball" | "cactus" | "cartridge" | "cushion" | "duck" | "mug" | "orange" | "paper" | "socks" | "toast" | "tyre";
+
+/** Who sent it flying. */
+export type Thrower = "hand" | "toaster";
+
 export interface ItemOptions {
+	kind?: ItemKind;
+	/** Things can be left on it. */
+	isFlat?: boolean;
 	/** Room it needs around it, seen from above. */
 	radius: number;
 	/** Radius of the part that touches the surface. */
@@ -30,6 +42,8 @@ export interface ItemOptions {
 const SPIN_DAMPING = { free: 0.7, slow: 5, slowBelow: 0.9 };
 
 interface Flight {
+	/** Lands lying on its back instead of standing. */
+	isLying?: boolean;
 	duration?: number;
 	arc?: number;
 	ease?: Easing;
@@ -44,6 +58,11 @@ export class Item {
 	readonly height: number;
 	readonly material: SoundMaterial;
 	readonly figure?: Figure;
+	readonly kind?: ItemKind;
+	readonly isFlat: boolean;
+	/** From its middle down to its base and up to its top. */
+	readonly below: number;
+	readonly above: number;
 	readonly position = new Vector3();
 	readonly rotation = new Quaternion();
 	/** Carried or flying: moves by hand and collides with nothing. */
@@ -51,6 +70,10 @@ export class Item {
 	isHeld = false;
 	isRemoved = false;
 	wasThrown = false;
+	/** Somebody has picked it up since the room was opened. */
+	wasCarried = false;
+	/** On its way since it was thrown, until it lands or somebody touches it. */
+	thrown?: { by: Thrower; from: Vector3 };
 	private readonly previousPosition = new Vector3();
 	private readonly previousRotation = new Quaternion();
 	private readonly velocity = new Vector3();
@@ -68,7 +91,7 @@ export class Item {
 		mesh: Object3D,
 		body: RigidBody,
 		colliders: Collider[],
-		{ radius, foot = radius, height, material = "plastic", figure, onRemove }: ItemOptions
+		{ radius, foot = radius, height, material = "plastic", figure, kind, isFlat = false, onRemove }: ItemOptions
 	) {
 		this.room = room;
 		this.mesh = mesh;
@@ -79,6 +102,12 @@ export class Item {
 		this.height = height;
 		this.material = material;
 		this.figure = figure;
+		this.kind = kind;
+		this.isFlat = isFlat;
+		// The middle of a figure is at its feet
+		const box = figure ? undefined : new Box3().setFromObject(mesh);
+		this.below = box ? -box.min.y : 0;
+		this.above = box ? box.max.y : height;
 		this.onRemove = onRemove;
 		mesh.traverse((part) => (part.userData.item = this));
 	}
@@ -87,8 +116,28 @@ export class Item {
 		return this.isGuided || this.squash > 0 || !this.body.isSleeping();
 	}
 
+	/** 1 standing, 0 lying down, -1 head down. */
+	get uprightness() {
+		return UP.clone().applyQuaternion(this.rotation).y;
+	}
+
 	get isUpright() {
-		return UP.clone().applyQuaternion(this.rotation).y > 0.93;
+		return this.uprightness > 0.93;
+	}
+
+	/** Lying down, or nearly. */
+	get isFallen() {
+		return this.uprightness < 0.5;
+	}
+
+	/** Standing still somewhere, and nobody is moving it. */
+	get isResting() {
+		return !this.isGuided && (this.body.isSleeping() || this.stillFor > 0.5);
+	}
+
+	/** It rests on a surface. */
+	isOn(surface: Surface) {
+		return this.isResting && isOver(surface, this.position) && Math.abs(this.position.y - this.below - surface.y) < 0.2;
 	}
 
 	/** It has not gone anywhere for a while. */
@@ -113,6 +162,7 @@ export class Item {
 		this.previousRotation.copy(this.rotation);
 		this.velocity.set(0, 0, 0);
 		this.stillFor = 0;
+		this.thrown = undefined;
 		return this;
 	}
 
@@ -141,18 +191,20 @@ export class Item {
 	}
 
 	/** Lets it go with some speed. */
-	launch(velocity: Vector3, spin: Vector3) {
+	launch(velocity: Vector3, spin: Vector3, by?: Thrower) {
 		this.flight = undefined;
 		this.guide(false);
 		this.body.setLinvel(velocity, true);
 		this.body.setAngvel(spin, true);
 		this.wasThrown = true;
+		this.thrown = by && { by, from: this.position.clone() };
 	}
 
 	/** Jumps in an arc to a point and lands standing, then physics takes over again. */
-	async flyTo(goal: Vector3, facing: number, { duration, arc, ease = easeInOutSoft }: Flight = {}) {
+	async flyTo(goal: Vector3, facing: number, { duration, arc, ease = easeInOutSoft, isLying = false }: Flight = {}) {
 		const from = { position: this.position.clone(), rotation: this.rotation.clone() };
 		const to = { position: goal.clone(), rotation: new Quaternion().setFromAxisAngle(UP, facing) };
+		if (isLying) to.rotation.multiply(ON_ITS_BACK);
 		const distance = from.position.distanceTo(to.position);
 		const height = arc ?? 0.5 + distance * 0.16;
 		const landed = await this.guideAlong(duration ?? clamp(0.3 + distance * 0.045, 0.34, 0.8), (t) => {

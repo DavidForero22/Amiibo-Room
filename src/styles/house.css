@@ -192,6 +192,8 @@
     color: var(--house-ink);
     line-height: 1.5;
     pointer-events: auto;
+    /* Even if a scene hides what opened it */
+    visibility: visible;
 }
 
 .house-dialog::backdrop {

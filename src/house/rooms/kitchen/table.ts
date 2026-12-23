@@ -1,5 +1,6 @@
 import { MeshStandardMaterial, PlaneGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
+import type { Surface } from "../../engine/surfaces";
 
 const SIZE = { width: 4.5, height: 1, depth: 2 };
 
@@ -9,13 +10,18 @@ interface TableOptions {
 	check: string;
 }
 
+interface TableApi {
+	top: Surface;
+}
+
 /** Kitchen table with a chequered runner. New figures land here first. */
-export const table = defineObject<TableOptions>((room, at, { wood, check }) => {
+export const table = defineObject<TableOptions, TableApi>((room, at, { wood, check }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const { width, height, depth } = SIZE;
 	const timber = materials.matte(wood, { roughness: 0.55 });
 	room.block([width, 0.14, depth], timber, [x, y + height - 0.07, z], { surface: "wood" });
+	const surface = room.surfaces.at(-1)!;
 	for (const side of [-1, 1]) {
 		for (const end of [-1, 1]) {
 			room.solid(materials.cylinder(0.09, 0.06, height - 0.12, 14), timber, [
@@ -40,5 +46,5 @@ export const table = defineObject<TableOptions>((room, at, { wood, check }) => {
 	const top = y + height + 0.01;
 	room.slotRow([x - 1.45, top, z + 0.45], [x + 1.15, top, z + 0.45], 3);
 	room.slotRow([x - 1.45, top, z - 0.55], [x + 1.15, top, z - 0.55], 3);
-	return {};
+	return { api: { top: surface } };
 });

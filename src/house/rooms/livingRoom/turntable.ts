@@ -23,6 +23,7 @@ interface TurntableOptions {
 interface TurntableApi {
 	/** Puts a record on, which flies in from its sleeve. */
 	play: (song: SongId, from: Vector3) => void;
+	isOn: () => boolean;
 }
 
 /**
@@ -91,6 +92,8 @@ export const turntable = defineObject<TurntableOptions, TurntableApi>((room, at,
 		sound.crackle();
 		isChanging = false;
 		player.start(id);
+		room.achieve("musicLover", id);
+		if (id === "waltz") room.achieve("waltz");
 	};
 	const change = async (next: SongId, from: Vector3) => {
 		if (isChanging || isRidden) return;
@@ -115,6 +118,7 @@ export const turntable = defineObject<TurntableOptions, TurntableApi>((room, at,
 		const seat = resting.clone().setY(top + 0.09);
 		const facing = room.facingFrom(seat);
 		await figure.flyTo(seat, facing, { duration: 0.4 });
+		if (!figure.isGuided && !figure.isRemoved) room.achieve("humanRecord");
 		if (!player.isOn && !isChanging) await start();
 		const turn = new Quaternion();
 		let angle = facing;
@@ -149,6 +153,6 @@ export const turntable = defineObject<TurntableOptions, TurntableApi>((room, at,
 			speed = approach(speed, player.isOn ? SPEED : 0, 3, dt);
 			record.rotation.y -= speed * dt;
 		},
-		api: { play: (next, from) => void change(next, from) },
+		api: { play: (next, from) => void change(next, from), isOn: () => player.isOn },
 	};
 });

@@ -2,6 +2,7 @@ import { Group, MeshPhysicalMaterial, PointLight, Quaternion } from "three";
 import { defineObject } from "../../engine/defineObject";
 import type { Item } from "../../engine/Item";
 import { lerp, UP, vec } from "../../engine/math";
+import type { Appliance } from "./appliance";
 
 const SIZE = { width: 1.75, height: 1.05, depth: 1.1 };
 const WALL = 0.07;
@@ -11,7 +12,7 @@ const COOKING = 4;
 const FIT = 0.55;
 
 /** The figure turns on the plate as if in a shop window, and comes out with a ding. */
-export const microwave = defineObject((room, at) => {
+export const microwave = defineObject<object, Appliance>((room, at) => {
 	const { materials, sound, tweens } = room;
 	const { x, y, z } = at;
 	const { width, height, depth } = SIZE;
@@ -69,6 +70,7 @@ export const microwave = defineObject((room, at) => {
 		sound.hum(COOKING);
 		await tweens.wait(COOKING);
 		sound.ding();
+		room.achieve("ding");
 		power.on = false;
 	};
 	const heatFigure = async (figure: Item) => {
@@ -84,6 +86,7 @@ export const microwave = defineObject((room, at) => {
 		]);
 		if (isIn) {
 			void swing(false);
+			room.achieve("spinningPlate");
 			const start = room.time;
 			let isCooking = true;
 			const turning = room.onFrame(() => {
@@ -122,5 +125,6 @@ export const microwave = defineObject((room, at) => {
 			void heatFigure(figure);
 			return true;
 		},
+		api: { isBusy: () => isBusy },
 	};
 });

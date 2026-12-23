@@ -13,8 +13,12 @@ interface StringLightsOptions {
 	pole: number;
 }
 
+interface StringLightsApi {
+	isOn: () => boolean;
+}
+
 /** Garland of bulbs from pole to pole. At night it lights the terrace, shadows included. */
-export const stringLights = defineObject<StringLightsOptions>((room, _at, { from, to, bulbs, light, pole }) => {
+export const stringLights = defineObject<StringLightsOptions, StringLightsApi>((room, _at, { from, to, bulbs, light, pole }) => {
 	const { materials } = room;
 	const dark = materials.matte(pole);
 	const glow = materials.glow(light, 3.2);
@@ -48,7 +52,7 @@ export const stringLights = defineObject<StringLightsOptions>((room, _at, { from
 	beam.shadow.camera.near = 1;
 	room.scene.add(beam.target);
 	room.shadowLight = beam;
-	const power = room.switchable({ glows: [glow], afterDark: true });
+	const power = room.lamp({ glows: [glow], afterDark: true });
 	// By day the bulbs can be on, but they add nothing to the sun
 	const lighting = room.switchable({ lights: [beam], afterDark: true });
 	return {
@@ -60,5 +64,6 @@ export const stringLights = defineObject<StringLightsOptions>((room, _at, { from
 			lighting.on = power.on && isNight;
 			if (isNight) room.castShadowsFrom(beam);
 		},
+		api: { isOn: () => power.on },
 	};
 });

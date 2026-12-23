@@ -42,10 +42,11 @@ export class RooftopGame {
 	private pressed = 0;
 	private speed = SPEED.start;
 	private untilNext = 1.4;
-	private bonus = 0;
+	/** Stars it has picked up. */
+	caught = 0;
 
 	get score() {
-		return Math.floor(this.distance / 20) + this.bonus;
+		return Math.floor(this.distance / 20) + this.caught * STAR_POINTS;
 	}
 
 	get isJumping() {
@@ -86,7 +87,7 @@ export class RooftopGame {
 
 		const caught = this.stars.filter((star) => this.touchesStar(star));
 		this.stars = this.stars.filter((star) => star.x > -8 && !caught.includes(star));
-		this.bonus += caught.length * STAR_POINTS;
+		this.caught += caught.length;
 		if (caught.length) events.push("star");
 
 		if (this.chimneys.some((chimney) => this.hits(chimney))) {

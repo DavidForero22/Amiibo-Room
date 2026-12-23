@@ -32,7 +32,7 @@ export const streetLamp = defineObject<StreetLampOptions>((room, at, { pole, lig
 	lamp.shadow.camera.near = 1;
 	room.scene.add(lamp.target);
 	room.shadowLight = lamp;
-	const power = room.switchable({ lights: [lamp], glows: [shine], afterDark: true });
+	const power = room.lamp({ lights: [lamp], glows: [shine], afterDark: true });
 
 	return {
 		label: "house.outside.objects.streetLamp",

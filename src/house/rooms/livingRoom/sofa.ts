@@ -48,8 +48,9 @@ export const sofa = defineObject<{ color: number; legs: number }>((room, at, { c
 		onTap: () => {
 			sound.pop();
 			void tweens.run(0.7, (t) => (springs.scale.y = 1 + Math.sin(t * Math.PI * 4) * 0.3 * (1 - t)));
-			for (const item of room.items) {
-				if (item.isGuided || !isSitting(item.position)) continue;
+			const sitting = room.items.filter((item) => !item.isGuided && isSitting(item.position));
+			if (sitting.filter(({ figure }) => figure).length >= 3) room.achieve("springs");
+			for (const item of sitting) {
 				item.launch(vec(0, randomBetween(6.5, 8.5), 0), vec(0, randomBetween(-1, 1), 0));
 			}
 		},

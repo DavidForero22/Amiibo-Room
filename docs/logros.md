@@ -2,7 +2,36 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md) y los iconos, en [mockups/logros.html](mockups/logros.html).
 
-**102 logros** y 12 ideas a futuro con figuras concretas. Es una propuesta: todavía no hay nada programado ni probado en el juego.
+**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
+
+## Cómo funciona
+
+- **Menú:** el botón «Logros», junto a «Sacudir». De los que faltan solo se ve el lugar y cuántos quedan.
+- **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. No forma parte de la exportación de la colección, y borrar la colección no los borra.
+- **Pruebas:** al usar figuras del panel de desarrollo, los logros se ven pero no se guardan hasta recargar.
+
+### Dónde está cada cosa
+
+| Qué | Archivo |
+|---|---|
+| Lista, rareza y cuántas veces hace falta | `src/house/achievements/catalogue.ts` |
+| Nombres y descripciones | `src/i18n/locales/achievements.es.ts` y `achievements.en.ts` |
+| Los que pueden salir en cualquier cuarto | `src/house/achievements/everywhere.ts` |
+| Los de un cuarto | El propio objeto o `achievements.ts` en la carpeta del cuarto |
+| Los de la casa (días, mudanzas, puertas) | `src/house/ui/useHouseAchievements.ts` |
+| Icono, aviso y menú (provisionales) | `AchievementIcon.tsx`, `AchievementNotice.tsx` y `Achievements.tsx` en `src/house/ui/`, con `src/styles/house-achievements.css` |
+
+Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas y llama a `room.achieve("id")` donde ocurra.
+
+### Cómo se han interpretado
+
+- **Descartados** por ser casi imposibles: «Efecto dominó», «Terremoto» y «Centrifugado sísmico», porque la peana de las figuras pesa tanto que casi nunca caen varias a la vez, y «Encestada», porque la lata nunca queda de pie al lanzarla.
+- **Huracán de vapor** vale si la figura se cae o si sale de la encimera.
+- **Que se haga la luz** se consigue cuarto a cuarto: hay que haber visto encendidas todas las lámparas de cada uno, no todas a la vez.
+- **Te estás haciendo mayor** cuenta los cuartos de dentro, así que llega con el salón.
+- **Nómada** cuenta también el cuarto del que sale la figura la primera vez.
+- **Última partida** pide sacar antes los cartuchos, porque empiezan junto a la televisión.
+- **Mudanza** vale por una puerta, por el plano o con el cajón.
 
 ## Toda la casa
 
@@ -12,8 +41,6 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 | Aterrizaje perfecto | Lanza una figura desde lejos y que caiga de pie. | Plata |
 | Castillo de naipes | Consigue que una figura quede de pie sobre la cabeza de otra. | Oro |
 | Pirámide | Apila tres figuras, una encima de otra. | Oro |
-| Efecto dominó | Tira cinco figuras de un solo lanzamiento. | Oro |
-| Terremoto | Pulsa «Sacudir» y que todas las figuras acaben tumbadas. | Plata |
 | Aquí no ha pasado nada | Sacude el cuarto y ordénalo justo después. | Bronce |
 | Mudanza | Envía una figura a vivir a otro cuarto. | Bronce |
 | Nómada | Muda una misma figura (soltándola en las puertas) hasta que haya vivido en cinco cuartos distintos. | Plata |
@@ -48,7 +75,6 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 | Última partida | Mete los cuatro cartuchos junto a la televisión encendida. | Plata |
 | Fuerte de cojines | Apila los tres cojines uno sobre otro. | Plata |
 | Fiesta de pijamas | Acuesta tres figuras sobre los cojines. | Plata |
-| Encestada | Lanza la lata y que se quede de pie en una balda. | Oro |
 
 ## Cocina
 
@@ -83,7 +109,6 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 |---|---|---|
 | Ciclo delicado | Dale una vuelta a una figura en la lavadora. | Bronce |
 | Colada a dúo | Lavadora y secadora girando a la vez, cada una con una figura. | Plata |
-| Centrifugado sísmico | Que el centrifugado tire tres figuras. | Plata |
 | Triple | Encesta los tres pares de calcetines lanzándolos. | Plata |
 | Escondite | Mete una figura en el cesto de la ropa. | Bronce |
 | Plancha perfecta | Deja una figura ante el vapor de la plancha. | Bronce |

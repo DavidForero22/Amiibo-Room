@@ -7,6 +7,7 @@ import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { wallShelf } from "../../objects/wallShelf";
 import { weather } from "../../objects/weather/weather";
+import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { backWindow } from "./backWindow";
 import { counter } from "./counter";
@@ -100,5 +101,6 @@ export default defineRoom({
 		place(fruit, { at: [4.6, 1.3, 2.4], kind: "orange" }),
 		place(fruit, { at: [4.35, 1.3, 2.1], kind: "apple" }),
 		place(mug, { at: [0.75, 1.3, 2.1], color: 0x6fa8a0 }),
+		place(achievements, {}),
 	],
 });

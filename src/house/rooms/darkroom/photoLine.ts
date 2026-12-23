@@ -8,7 +8,9 @@ const SAG = 0.16;
 
 interface PhotoLineApi {
 	/** Takes the oldest photo down for a new one. @returns the sheet and what hangs it back. */
-	take: () => { photo: Photo; peg: Group; hang: () => void };
+	take: () => { photo: Photo; peg: Group; hang: (subject?: string) => void };
+	/** Whose photos are hanging, without repeating. */
+	subjects: () => ReadonlySet<string>;
 }
 
 /** Photos drying on a string. Tap them and they swing. */
@@ -33,6 +35,7 @@ export const photoLine = defineObject<{ width: number; count: number; peg: numbe
 		room.decor(materials.box(0.06, 0.16, 0.05, 0.01), materials.matte(peg), [nail.position.x, nail.position.y, z + 0.04], { castShadow: false });
 		return { nail, photo };
 	});
+	const hung: (string | undefined)[] = sheets.map(() => undefined);
 	let oldest = 0;
 	let wind = 0;
 	return {
@@ -52,17 +55,21 @@ export const photoLine = defineObject<{ width: number; count: number; peg: numbe
 		api: {
 			take: () => {
 				const { nail, photo } = sheets[oldest];
+				const at = oldest;
+				hung[at] = undefined;
 				oldest = (oldest + 1) % count;
 				return {
 					photo,
 					peg: nail,
-					hang: () => {
+					hang: (subject) => {
+						hung[at] = subject;
 						photo.mesh.position.copy(vec(0, -PHOTO.height / 2, 0));
 						photo.mesh.rotation.set(0, 0, 0);
 						wind = 0.7;
 					},
 				};
 			},
+			subjects: () => new Set(hung.filter((subject) => subject !== undefined)),
 		},
 	};
 });

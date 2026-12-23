@@ -49,6 +49,7 @@ export const ladder = defineObject<LadderOptions>((room, { y, z }, { height, fro
 			await tweens.run(1.3, (t) => (frame.position.x = lerp(start, goal, t)));
 			sound.knock("wood", 6, "wood");
 			isRolling = false;
+			room.achieve("bookworm");
 		},
 	};
 });

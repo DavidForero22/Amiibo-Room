@@ -73,7 +73,12 @@ export const fridge = defineObject<{ color: number }>((room, at, { color }) => {
 		power.on = open;
 		lid.setEnabled(!open);
 		if (open) room.surfaces.push(...floors);
-		else for (const floor of floors) room.surfaces.splice(room.surfaces.indexOf(floor), 1);
+		else {
+			const shutIn = floors.flatMap((floor) => room.figuresOn(floor)).length;
+			if (shutIn) room.achieve("coldHead");
+			if (shutIn >= 5) room.achieve("iceAge");
+			for (const floor of floors) room.surfaces.splice(room.surfaces.indexOf(floor), 1);
+		}
 		sound.creak();
 		const from = hinge.rotation.y;
 		await tweens.run(0.7, (t) => (hinge.rotation.y = lerp(from, open ? OPEN_ANGLE : 0, t)));

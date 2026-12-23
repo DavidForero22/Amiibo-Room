@@ -11,6 +11,7 @@ import { roomShell } from "../../objects/roomShell";
 import { shelf } from "../../objects/shelf";
 import { sodaCan } from "../../objects/sodaCan";
 import { weather } from "../../objects/weather/weather";
+import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { GAMEPAD_TUBES } from "./gamepadTubes";
 import { television } from "./television";
@@ -79,5 +80,6 @@ export default defineRoom({
 		place(cartridge, { at: [4.95, 1.48, -2.85], shell: 0xd8a13a, sticker: 0x222222 }),
 		place(cartridge, { at: [4.95, 1.62, -2.85], shell: 0x3d6f9e, sticker: COLORS.mustard }),
 		place(sodaCan, { at: [-0.9, 1.1, 3.2], color: 0xd9382a }),
+		place(achievements, {}),
 	],
 });

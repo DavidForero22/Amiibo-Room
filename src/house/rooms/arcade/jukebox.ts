@@ -15,8 +15,12 @@ interface JukeboxOptions {
 	songs: readonly SongId[];
 }
 
+interface JukeboxApi {
+	isOn: () => boolean;
+}
+
 /** Jukebox. Tap it for the next song and again to stop it. */
-export const jukebox = defineObject<JukeboxOptions>((room, at, { wood, metal, lights, songs }) => {
+export const jukebox = defineObject<JukeboxOptions, JukeboxApi>((room, at, { wood, metal, lights, songs }) => {
 	const { materials, sound } = room;
 	const { x, y, z } = at;
 	const { width, straight, depth } = SIZE;
@@ -69,8 +73,10 @@ export const jukebox = defineObject<JukeboxOptions>((room, at, { wood, metal, li
 			sound.clunk();
 			if (player.isOn) return player.stop();
 			player.start(songs[next]);
+			room.achieve("fullJukebox", songs[next]);
 			power.flicker(0.4);
 			next = (next + 1) % songs.length;
 		},
+		api: { isOn: () => player.isOn },
 	};
 });

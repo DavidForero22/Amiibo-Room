@@ -6,6 +6,7 @@ import { skyline } from "../../objects/weather/skyline";
 import { snow } from "../../objects/weather/snow";
 import { weather } from "../../objects/weather/weather";
 import { PLAN } from "../../plan";
+import { achievements } from "./achievements";
 import { ball } from "./ball";
 import { delivery } from "./delivery";
 import { doorHole, frontDoor } from "./frontDoor";
@@ -92,6 +93,7 @@ export default defineRoom({
 		place(parcel, { at: [0, PORCH_FLOOR, -2.45], cardboard: 0xc48d55, tape: COLORS.teal }),
 		place(van, { at: [2.6, -0.18, 8.3], body: COLORS.cream, cab: COLORS.red, stripe: COLORS.mustard, trousers: 0x2f5f8a }),
 		place(ball, { at: [3.4, 0.5, 2.4], colors: ["#e6d3ab", "#c8452c"] }),
+		place(achievements, {}),
 	],
 
 	delivery,

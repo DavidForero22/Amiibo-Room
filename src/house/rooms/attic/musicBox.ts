@@ -41,7 +41,10 @@ export const musicBox = defineObject<{ wood: number; legs: number; lining: numbe
 		onTap: () => {
 			sound.tick();
 			if (player.isOn) player.stop();
-			else player.start("lullaby");
+			else {
+				player.start("lullaby");
+				room.achieve("ballerina");
+			}
 		},
 		onFrame: (dt) => {
 			const isOpen = player.isOn;

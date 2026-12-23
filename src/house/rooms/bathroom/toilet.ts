@@ -22,6 +22,7 @@ export const toilet = defineObject<ToiletOptions>((room, at, { porcelain, lid, m
 	const top = y + CISTERN.bottom + CISTERN.height;
 	const tank = room.block([CISTERN.width, CISTERN.height, CISTERN.depth], white, [x, top - CISTERN.height / 2, z + CISTERN.depth / 2], { corner: 0.1 });
 	room.block([CISTERN.width + 0.1, 0.1, CISTERN.depth + 0.2], white, [x, top, z + CISTERN.depth / 2 + 0.1], { surface: "floor", corner: 0.04 });
+	const cistern = room.surfaces.at(-1)!;
 	room.slotRow([x - 0.25, top + 0.06, z + 0.42], [x - 0.25, top + 0.06, z + 0.42], 1);
 	const button = room.decor(materials.cylinder(0.11, 0.11, 0.1, 18), materials.plastic(metal, { metalness: 0.7 }), [x + 0.48, top + 0.07, z + 0.4], { moves: true });
 
@@ -29,6 +30,7 @@ export const toilet = defineObject<ToiletOptions>((room, at, { porcelain, lid, m
 	const bowl = room.decor(materials.cylinder(0.66, 0.44, 0.36, 32), white, [x, y + SEAT - 0.22, z + 1.15]);
 	room.collider(ColliderDesc.cylinder(SEAT / 2, 0.62), [x, y + SEAT / 2, z + 1.15]);
 	room.surfaces.push({ y: y + SEAT + 0.05, left: x - 0.6, right: x + 0.6, back: z + 0.55, front: z + 1.75, material: "wood", radius: 0.6 });
+	const seat = room.surfaces.at(-1)!;
 
 	const hinge = new Group();
 	hinge.position.set(x, y + SEAT, z + 0.58);
@@ -38,6 +40,8 @@ export const toilet = defineObject<ToiletOptions>((room, at, { porcelain, lid, m
 	let isFlushing = false;
 	const flush = async () => {
 		isFlushing = true;
+		if (room.figuresOn(cistern).length) room.achieve("brave");
+		if (room.itemsOf("paper").some((roll) => roll.isOn(seat))) room.achieve("paperAtHand");
 		sound.clunk();
 		const rest = button.position.y;
 		await tweens.run(0.12, (t) => (button.position.y = rest - 0.05 * t));
