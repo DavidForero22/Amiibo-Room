@@ -1,7 +1,6 @@
 /** Names of the achievements and how each one is won, by the order of docs/logros.md. */
 const achievements = {
 	firstContact: { name: "Primer contacto", how: "Toca una figura y descubre su nombre." },
-	perfectLanding: { name: "Aterrizaje perfecto", how: "Lanza una figura desde lejos y que caiga de pie." },
 	houseOfCards: { name: "Castillo de naipes", how: "Consigue que una figura quede de pie sobre la cabeza de otra." },
 	pyramid: { name: "Pirámide", how: "Apila tres figuras, una encima de otra." },
 	nothingHappened: { name: "Aquí no ha pasado nada", how: "Sacude el cuarto y ordénalo justo después." },

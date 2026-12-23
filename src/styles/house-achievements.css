@@ -59,7 +59,7 @@
     background: var(--house-panel);
 }
 
-.house-achievements :is(h2, h3, p) {
+.house-achievements :is(h2, p) {
     margin: 0;
 }
 
@@ -88,16 +88,6 @@
     accent-color: var(--house-go);
 }
 
-.house-achievements section {
-    margin-top: 24px;
-}
-
-.house-achievements h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0;
-}
-
 .house-achievements small {
     color: var(--house-ink-soft);
     font-size: 0.85rem;
@@ -107,7 +97,7 @@
 .house-achievements ul {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 14px 24px;
-    margin-top: 12px;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
 }
@@ -123,7 +113,7 @@
     line-height: 1.35;
 }
 
-.house-achievements-missing {
+.house-achievements li[data-locked] {
     color: var(--house-ink-soft);
 }
 

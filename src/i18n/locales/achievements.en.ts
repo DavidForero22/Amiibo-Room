@@ -1,7 +1,6 @@
 /** Names of the achievements and how each one is won, by the order of docs/logros.md. */
 const achievements = {
 	firstContact: { name: "First contact", how: "Tap a figure and find out its name." },
-	perfectLanding: { name: "Perfect landing", how: "Throw a figure from afar and have it land on its feet." },
 	houseOfCards: { name: "House of cards", how: "Get a figure to stand on another one's head." },
 	pyramid: { name: "Pyramid", how: "Stack three figures, one on top of the other." },
 	nothingHappened: { name: "Nothing to see here", how: "Shake the room and tidy it up right after." },

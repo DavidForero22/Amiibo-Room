@@ -2,11 +2,11 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**99 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
+**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. El diseño del menú, del aviso y de los iconos es provisional.
 
 ## Cómo funciona
 
-- **Menú:** el botón «Logros», junto a «Sacudir». De los que faltan solo se ve el lugar y cuántos quedan.
+- **Menú:** el botón «Logros», junto a «Sacudir». Es una sola lista: primero los conseguidos, del más reciente al más antiguo, y después los bloqueados, de los que solo se ve el lugar.
 - **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. No forma parte de la exportación de la colección, y borrar la colección no los borra.
 - **Pruebas:** al usar figuras del panel de desarrollo, los logros se ven pero no se guardan hasta recargar.
 
@@ -25,7 +25,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas y
 
 ### Cómo se han interpretado
 
-- **Descartados** por ser casi imposibles: «Efecto dominó», «Terremoto» y «Centrifugado sísmico», porque la peana de las figuras pesa tanto que casi nunca caen varias a la vez, y «Encestada», porque la lata nunca queda de pie al lanzarla.
+- **Descartados** por ser casi imposibles: «Efecto dominó», «Terremoto» y «Centrifugado sísmico», porque la peana de las figuras pesa tanto que casi nunca caen varias a la vez, y «Encestada», porque la lata nunca queda de pie al lanzarla. «Aterrizaje perfecto», por lo contrario: salía casi siempre.
 - **Huracán de vapor** vale si la figura se cae o si sale de la encimera.
 - **Que se haga la luz** se consigue cuarto a cuarto: hay que haber visto encendidas todas las lámparas de cada uno, no todas a la vez.
 - **Te estás haciendo mayor** cuenta los cuartos de dentro, así que llega con el salón.
@@ -38,7 +38,6 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas y
 | Logro | Cómo se consigue | Rareza |
 |---|---|---|
 | Primer contacto | Toca una figura y descubre su nombre. | Bronce |
-| Aterrizaje perfecto | Lanza una figura desde lejos y que caiga de pie. | Plata |
 | Castillo de naipes | Consigue que una figura quede de pie sobre la cabeza de otra. | Oro |
 | Pirámide | Apila tres figuras, una encima de otra. | Oro |
 | Aquí no ha pasado nada | Sacude el cuarto y ordénalo justo después. | Bronce |

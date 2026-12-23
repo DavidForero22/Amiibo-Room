@@ -1,18 +1,11 @@
 import type { LiveRoom } from "../engine/LiveRoom";
 import { distanceOnFloor, isOnTopOf, tallestPile } from "./scene";
 
-/** Less than this is letting go, not throwing. */
-const FAR_AWAY = 4;
 const NEXT_TO = 1;
 
 /** Watches a room for what can happen in any of them. */
 export const watchRoom = (room: LiveRoom) => {
 	const { achieve } = room;
-	room.onLanding(({ item, by, from, isLost }) => {
-		if (by !== "hand" || isLost || !item.figure || !item.isUpright) return;
-		if (distanceOnFloor(from, item.position) >= FAR_AWAY) achieve("perfectLanding");
-	});
-
 	room.every(0.3, () => {
 		const { figures } = room;
 		if (figures.length >= 30) achieve("fullHouse");

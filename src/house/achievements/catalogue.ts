@@ -21,7 +21,6 @@ const gold = (goal = 1): Achievement => ({ rarity: "gold", goal });
 export const CATALOGUE = {
 	house: {
 		firstContact: bronze(),
-		perfectLanding: silver(),
 		houseOfCards: gold(),
 		pyramid: gold(),
 		nothingHappened: bronze(),
@@ -153,10 +152,7 @@ export type Place = keyof typeof CATALOGUE;
 
 export type AchievementId = { [P in Place]: keyof (typeof CATALOGUE)[P] }[Place];
 
-export const PLACES = Object.keys(CATALOGUE) as Place[];
-
-/** The achievements of a place, in order. */
-export const achievementsOf = (place: Place) => Object.keys(CATALOGUE[place]) as AchievementId[];
+const PLACES = Object.keys(CATALOGUE) as Place[];
 
 export const placeOf = (id: AchievementId) => PLACES.find((place) => id in CATALOGUE[place])!;
 

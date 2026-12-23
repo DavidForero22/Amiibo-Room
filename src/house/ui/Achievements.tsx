@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS, achievementsOf, PLACES, type Place } from "../achievements/catalogue";
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS, placeOf, type Place } from "../achievements/catalogue";
 import { isSecret } from "../planQueries";
 import type { BuiltRoomId } from "../rooms";
 import type { Won } from "../state/achievements";
@@ -13,7 +13,7 @@ interface Props {
 	onClose: () => void;
 }
 
-/** All the achievements by place. Of those still to be won, only the place is known. */
+/** All the achievements, the latest won first. Of those still to be won, only the place is known. */
 const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 	const { t, i18n } = useTranslation();
 	const titleId = useId();
@@ -28,8 +28,9 @@ const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 		if (place === "house") return t("house.achievements.anywhere");
 		return isSecret(place) && !visited.includes(place) ? "???" : t(`house.${place}.title`);
 	};
-	const countWon = (ids: typeof ACHIEVEMENT_IDS) => ids.filter((id) => won[id]).length;
-	const total = countWon(ACHIEVEMENT_IDS);
+	// Those still to be won have no date and stay in the order of the catalogue
+	const ids = [...ACHIEVEMENT_IDS].sort((a, b) => (won[b] ?? "").localeCompare(won[a] ?? ""));
+	const total = ids.filter((id) => won[id]).length;
 
 	return (
 		<dialog
@@ -48,41 +49,32 @@ const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 					<p>{t("house.achievements.progress", { won: total, total: ACHIEVEMENT_IDS.length })}</p>
 					<progress value={total} max={ACHIEVEMENT_IDS.length} aria-labelledby={titleId} />
 				</header>
-				{PLACES.map((place) => {
-					const ids = achievementsOf(place);
-					const missing = ids.length - countWon(ids);
-					return (
-						<section key={place}>
-							<h3>
-								{nameOf(place)}{" "}
-								<small>{t("house.achievements.progress", { won: ids.length - missing, total: ids.length })}</small>
-							</h3>
-							<ul>
-								{ids.map((id) => {
-									const date = won[id];
-									if (!date) return null;
-									const { rarity } = ACHIEVEMENTS[id];
-									return (
-										<li key={id}>
-											<AchievementIcon place={place} rarity={rarity} />
-											<p>
-												<strong>{t(`house.achievements.list.${id}.name`)}</strong>
-												<span>{t(`house.achievements.list.${id}.how`)}</span>
-												<small>{t(`house.achievements.rarity.${rarity}`)} · {day.format(new Date(date))}</small>
-											</p>
-										</li>
-									);
-								})}
-								{missing > 0 && (
-									<li className="house-achievements-missing">
-										<AchievementIcon place={place} />
-										<p>{t("house.achievements.missing", { count: missing })}</p>
-									</li>
-								)}
-							</ul>
-						</section>
-					);
-				})}
+				<ul>
+					{ids.map((id) => {
+						const date = won[id];
+						const place = placeOf(id);
+						const { rarity } = ACHIEVEMENTS[id];
+						if (!date) return (
+							<li key={id} data-locked>
+								<AchievementIcon place={place} />
+								<p>
+									<strong><span aria-hidden="true">???</span><span className="visually-hidden">{t("house.achievements.locked")}</span></strong>
+									<small>{nameOf(place)}</small>
+								</p>
+							</li>
+						);
+						return (
+							<li key={id}>
+								<AchievementIcon place={place} rarity={rarity} />
+								<p>
+									<strong>{t(`house.achievements.list.${id}.name`)}</strong>
+									<span>{t(`house.achievements.list.${id}.how`)}</span>
+									<small>{t(`house.achievements.rarity.${rarity}`)} · {nameOf(place)} · {day.format(new Date(date))}</small>
+								</p>
+							</li>
+						);
+					})}
+				</ul>
 			</div>
 		</dialog>
 	);

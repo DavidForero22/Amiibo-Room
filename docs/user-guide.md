@@ -24,7 +24,7 @@ There are thirteen places. They open as your collection grows, and a closed door
 - **Things in the room:** almost everything reacts when tapped.
 - **House plan:** its button, `M` or `Alt` shows the whole house, to move around it.
 - **Drawer:** its handle or `C` opens it. It takes figures from one room to another and has no limit. With "Quick put away", every figure you tap goes in.
-- **Achievements:** they are secret. You only see the place where each one is won.
+- **Achievements:** the list shows them all, those you have won first. Of the locked ones you only see the place where they are won.
 
 ## Buttons
 
