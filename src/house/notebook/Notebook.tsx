@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { Sound } from "../engine/sound";
 import type { Discoveries } from "../state/discoveries";
 import { SIGHTS, type Sight, type SightId } from "../telescope/sights";
+import { ARRIVAL, enter, leave, type NotebookParts } from "./entrance";
 import { PageTurner } from "./PageTurner";
 import SightSketch from "./SightSketch";
 
@@ -37,7 +38,18 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 	const dialog = useRef<HTMLDialogElement>(null);
 	const pad = useRef<HTMLDivElement>(null);
 	const shadow = useRef<HTMLDivElement>(null);
+	const tab = useRef<HTMLButtonElement>(null);
+	const bar = useRef<HTMLDivElement>(null);
+	const closer = useRef<HTMLButtonElement>(null);
 	const turner = useRef<PageTurner>(null);
+	const [isLeaving, setIsLeaving] = useState(false);
+
+	const partsOf = (): NotebookParts => ({
+		dialog: dialog.current!,
+		pad: pad.current!,
+		tab: tab.current!,
+		controls: [closer.current!, bar.current!],
+	});
 
 	const latest = useRef({ onRead });
 	useEffect(() => {
@@ -51,6 +63,21 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 		pad.current!.focus({ preventScroll: true });
 		return () => opened.close();
 	}, []);
+
+	useLayoutEffect(() => {
+		if (!reducedMotion) enter(partsOf());
+	}, [reducedMotion]);
+
+	/** Puts the pad away, and then does what it was closed for. */
+	const leaveTo = async (next: () => void) => {
+		if (isLeaving) return;
+		setIsLeaving(true);
+		if (!reducedMotion) await leave(partsOf());
+		next();
+	};
+
+	/** What was pressed may go away with its page, and the keys would have nowhere to go. */
+	const holdPad = () => pad.current!.focus({ preventScroll: true });
 
 	useEffect(() => {
 		const created = new PageTurner({
@@ -85,15 +112,18 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 		<dialog
 			ref={dialog}
 			className="notebook"
+			data-leaving={isLeaving || undefined}
 			aria-label={t("house.telescope.notebook")}
 			onCancel={(event) => {
 				event.preventDefault();
-				onClose();
+				leaveTo(onClose);
 			}}
 			onKeyDown={(event) => {
 				// The telescope below has nothing to do with it
 				event.stopPropagation();
-				if (KEYS[event.key]) turner.current?.turn(KEYS[event.key]);
+				if (!KEYS[event.key]) return;
+				holdPad();
+				turner.current?.turn(KEYS[event.key]);
 			}}
 		>
 			<div className="notebook-desk">
@@ -110,9 +140,12 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 											key={sight.id}
 											type="button"
 											aria-label={found.has(sight.id) ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.undiscovered")}
-											onClick={() => turner.current?.open(pageOf(sight.id))}
+											onClick={() => {
+												holdPad();
+												turner.current?.open(pageOf(sight.id));
+											}}
 										>
-											{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : "?"}
+											{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : <span>?</span>}
 										</button>
 									))}
 								</div>
@@ -120,7 +153,11 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 						)}
 					</div>
 					{SIGHTS.map((sight, i) => (
-						<div key={sight.id} className={`notebook-sheet ${inkOf(sight.id)}`}>
+						<div
+							key={sight.id}
+							className={`notebook-sheet ${inkOf(sight.id)}`}
+							style={{ "--arrival": i + 1 === firstPage ? `${ARRIVAL}ms` : undefined } as React.CSSProperties}
+						>
 							{written.includes(i + 1) && (found.has(sight.id)
 								? <Notes sight={sight} foundOn={found.get(sight.id)!} />
 								: <p className="notebook-missing" aria-label={t("house.telescope.undiscovered")}>?</p>)}
@@ -128,15 +165,25 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 					))}
 					<div ref={shadow} className="notebook-cast" />
 					<div className="notebook-wire" />
+					<button
+						ref={tab}
+						type="button"
+						className="notebook-tab"
+						data-out={isFound || undefined}
+						onClick={() => sight && leaveTo(() => onGo(sight.id))}
+					>
+						{t("house.telescope.seeInSky")}
+					</button>
 				</div>
 			</div>
-			<div className="notebook-bar">
+			<div ref={bar} className="notebook-bar">
 				<button type="button" disabled={page === 0} onClick={() => turner.current?.turn(-1)}>{t("house.telescope.previous")}</button>
 				<button type="button" disabled={page === 0} onClick={() => turner.current?.open(0)}>{t("house.telescope.index")}</button>
 				<button type="button" disabled={page === LAST_PAGE} onClick={() => turner.current?.turn(1)}>{t("house.telescope.next")}</button>
-				<button type="button" disabled={!isFound} onClick={() => sight && onGo(sight.id)}>{t("house.telescope.seeInSky")}</button>
-				<button type="button" onClick={onClose}>{t("house.telescope.close")}</button>
 			</div>
+			<button ref={closer} type="button" className="notebook-close" onClick={() => leaveTo(onClose)}>
+				{t("house.telescope.close")}
+			</button>
 			<p className="visually-hidden" role="status">
 				{t("house.telescope.page", { page, pages: LAST_PAGE })}
 			</p>

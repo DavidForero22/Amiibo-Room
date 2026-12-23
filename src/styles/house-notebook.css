@@ -22,18 +22,14 @@
     overflow: hidden;
     background: rgb(7 7 13 / 0.78);
     color: var(--telescope-ink);
-    animation: notebook 260ms var(--ease-out);
+}
+
+.notebook[data-leaving] {
+    pointer-events: none;
 }
 
 .notebook::backdrop {
     background: none;
-}
-
-@keyframes notebook {
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-    }
 }
 
 .notebook-desk {
@@ -58,8 +54,19 @@
     cursor: default;
 }
 
+/* Where the button that opened it was */
+.notebook-close {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: 14px;
+}
+
+.telescope > :is(button, .telescope-zoom) {
+    transition: opacity 200ms;
+}
+
 /* What is behind would show between the buttons */
-.telescope:has(> .notebook) > :is(button, .telescope-here, .telescope-zoom) {
+.telescope:has(> .notebook:not([data-leaving])) > :is(button, .telescope-zoom) {
     opacity: 0;
 }
 
@@ -83,6 +90,36 @@
 
 .notebook-pad:active {
     cursor: grabbing;
+}
+
+/* A paper marker between the sheets and the board. Without anything to go to, it stays under them */
+.telescope .notebook-tab {
+    --tucked: -100% 0;
+
+    position: absolute;
+    top: 3.4em;
+    left: calc(100% - 0.8em);
+    padding: 0 1em 0 1.5em;
+    border: 0;
+    border-radius: 0 8px 8px 0;
+    background: linear-gradient(90deg, #b9852a, #f0bf52 1.5em);
+    box-shadow: 0 5px 12px rgb(0 0 0 / 0.5);
+    color: #33240c;
+    font: inherit;
+    font-size: max(1.1em, 17px);
+    white-space: nowrap;
+    transform: translateZ(-7.5px);
+    transition: translate 320ms var(--ease-out), visibility 320ms, filter var(--dur-fast);
+}
+
+.telescope .notebook-tab:not([data-out]) {
+    translate: var(--tucked);
+    visibility: hidden;
+}
+
+.telescope .notebook-tab:hover {
+    filter: brightness(1.1);
+    translate: 5px 0;
 }
 
 .notebook-board,
@@ -281,6 +318,39 @@
     font-size: 1em;
 }
 
+/* A stroke of highlighter */
+.notebook-index button::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 94%;
+    height: 74%;
+    border-radius: 45% 12% 40% 15% / 20% 45% 15% 50%;
+    background: rgb(255 208 56 / 0.6);
+    transform: rotate(-4deg) scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 240ms var(--ease-out);
+}
+
+.notebook-index button > * {
+    grid-area: 1 / 1;
+    transition: transform 240ms var(--ease-out);
+}
+
+.notebook-index button:focus-visible::before {
+    transform: rotate(-4deg);
+}
+
+/* A finger would leave it marked */
+@media (hover: hover) {
+    .notebook-index button:hover::before {
+        transform: rotate(-4deg);
+    }
+
+    .notebook-index button:hover > * {
+        transform: scale(1.16) rotate(4deg);
+    }
+}
+
 .notebook-sketch {
     display: block;
     width: 100%;
@@ -325,16 +395,16 @@
 
 .is-writing path {
     stroke-dasharray: 1;
-    animation: notebook-draw 550ms calc(var(--order) * 70ms) ease-out backwards;
+    animation: notebook-draw 550ms calc(var(--arrival, 0ms) + var(--order) * 70ms) ease-out backwards;
 }
 
 .is-writing circle,
 .is-writing text {
-    animation: notebook-show 500ms 1.1s backwards;
+    animation: notebook-show 500ms calc(var(--arrival, 0ms) + 1.1s) backwards;
 }
 
 .is-writing span {
-    animation: notebook-write 700ms calc(900ms + var(--line, 0) * 500ms) linear backwards;
+    animation: notebook-write 700ms calc(var(--arrival, 0ms) + 900ms + var(--line, 0) * 500ms) linear backwards;
 }
 
 .is-writing p:nth-of-type(1) {
@@ -375,6 +445,33 @@
     }
 }
 
+/* Standing up there is no room at the sides: the marker comes out from the bottom */
+@media (max-aspect-ratio: 1) {
+    .notebook {
+        --notebook-bar: 230px;
+    }
+
+    .notebook-desk {
+        padding-top: 62px;
+    }
+
+    .telescope .notebook-tab {
+        --tucked: 0 -100%;
+
+        top: calc(100% - 0.6em);
+        right: 1.4em;
+        left: auto;
+        min-height: 56px;
+        padding: 0.6em 1em 0;
+        border-radius: 0 0 8px 8px;
+        background: linear-gradient(#b9852a, #f0bf52 1em);
+    }
+
+    .telescope .notebook-tab:hover {
+        translate: 0 4px;
+    }
+}
+
 /* Lying down there is no height to spare: the buttons go to the side */
 @media (max-height: 560px) and (min-aspect-ratio: 1) {
     .notebook {
@@ -390,6 +487,7 @@
     .notebook-bar {
         flex-direction: column;
         flex-wrap: nowrap;
+        justify-content: end;
     }
 }
 
