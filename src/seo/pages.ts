@@ -11,5 +11,5 @@ export const HOME_URL = `${SITE_URL}/`;
 
 export type PageKey = "home" | "notFound";
 
-/** The link-preview image: a screenshot of the house. */
+/** The link-preview image: the road of the intro opening onto the bedroom. */
 export const SOCIAL_IMAGE = { url: `${SITE_URL}/home_social_thumb.webp`, width: 1200, height: 630, type: "image/webp" } as const;
