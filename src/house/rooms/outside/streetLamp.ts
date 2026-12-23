@@ -1,5 +1,6 @@
 import { SpotLight } from "three";
 import { defineObject } from "../../engine/defineObject";
+import { isDark } from "../../engine/sky";
 
 const HEIGHT = 8.2;
 const ARM = 1.5;
@@ -9,7 +10,7 @@ interface StreetLampOptions {
 	light: number;
 }
 
-/** Street lamp over the pavement. Its light is the only one out here with shadows. */
+/** Street lamp over the pavement. At night, its light is the one with shadows. */
 export const streetLamp = defineObject<StreetLampOptions>((room, at, { pole, light }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
@@ -31,11 +32,12 @@ export const streetLamp = defineObject<StreetLampOptions>((room, at, { pole, lig
 	lamp.shadow.camera.near = 1;
 	room.scene.add(lamp.target);
 	room.shadowLight = lamp;
-	const power = room.switchable({ lights: [lamp], glows: [shine] });
+	const power = room.switchable({ lights: [lamp], glows: [shine], afterDark: true });
 
 	return {
 		label: "house.outside.objects.streetLamp",
 		touch: [post, foot, head],
 		onTap: () => room.tapLamp(power),
+		onFrame: () => isDark(room.sky) && room.castShadowsFrom(lamp),
 	};
 });

@@ -6,11 +6,14 @@ import { ball } from "./ball";
 import { delivery } from "./delivery";
 import { doorHole, frontDoor } from "./frontDoor";
 import { houseFront } from "./houseFront";
+import { lightning } from "./lightning";
 import { mailbox } from "./mailbox";
 import { parcel } from "./parcel";
 import { porch, PORCH_FLOOR } from "./porch";
 import { rain } from "./rain";
-import { street } from "./street";
+import { skyline } from "./skyline";
+import { snow } from "./snow";
+import { snowyGround, street } from "./street";
 import { streetLamp } from "./streetLamp";
 import { van } from "./van";
 
@@ -37,7 +40,18 @@ const WINDOWS = [
 	{ at: [-5.7, 7.1], size: [1.9, 1.9], litAt: PLAN.library.unlockAt },
 ] as const;
 
-/** In front of the house, on the street: where the van leaves the parcels. */
+/** Where snow lies: the two parts of the roof, the one of the porch and the hedges. */
+const SNOW_LAYERS = [
+	{ at: [0, 9.7, -3.8], size: [19.5, 0.14, 1.9] },
+	{ at: [0, 11.46, -5.47], size: [19.7, 0.16, 5.9], tilt: 0.68 },
+	{ at: [0, 5.42, -2.43], size: [6.2, 0.13, 3.5], tilt: 0.13 },
+	{ at: [-5.8, 1.03, -3.25], size: [4.3, 0.1, 0.75] },
+	{ at: [5.8, 1.03, -3.25], size: [4.3, 0.1, 0.75] },
+	{ at: [-7.5, 1.37, -3.15], size: [1, 0.1, 0.85] },
+	{ at: [7.5, 1.37, -3.15], size: [1, 0.1, 0.85] },
+] as const;
+
+/** In front of the house, on the street: where the van leaves the parcels. It follows the time and the weather. */
 export default defineRoom({
 	title: "house.outside.title",
 	bounds: { left: -9, right: 9, back: -4, front: 6.2, height: 9.4 },
@@ -55,9 +69,13 @@ export default defineRoom({
 	firstStop: "door",
 
 	objects: [
+		// First: the rest take the light from it
 		place(ambience, {}),
+		place(skyline, {}),
 		place(street, {}),
 		place(rain, {}),
+		place(snow, { layers: SNOW_LAYERS, ground: snowyGround(-4) }),
+		place(lightning, {}),
 
 		place(houseFront, {
 			siding: COLORS.siding, trim: COLORS.trim, roof: COLORS.roof, door: doorHole(0), windows: WINDOWS,

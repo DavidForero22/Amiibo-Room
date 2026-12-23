@@ -8,6 +8,7 @@ import type { GestureRequest } from "../engine/input/Gesture";
 import type { Tappable } from "../engine/LiveRoom";
 import type { Passage, Side } from "../engine/passage";
 import { lowerQuality, type QualityLevel } from "../engine/quality";
+import type { Sky } from "../engine/sky";
 import type { TextKey, TextParams } from "../engine/text";
 import { DOORSTEP } from "../plan";
 import { doorsOf } from "../planQueries";
@@ -33,6 +34,7 @@ interface HouseOptions {
 	passages: readonly Passage[];
 	/** Figures in the whole house. */
 	collected: number;
+	sky: Sky;
 	placements: Placements;
 	/** Only these are saved: test figures leave no trace. */
 	isSaved: (id: string) => boolean;
@@ -60,7 +62,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Runs the 3D house: opens it, goes from room to room and tells React what happens in it. */
 export const useHouseEngine = (options: HouseOptions) => {
-	const { room, figures, passages, collected, placements, reducedMotion, container, tag, gestureButton } = options;
+	const { room, figures, passages, collected, sky, placements, reducedMotion, container, tag, gestureButton } = options;
 	const latest = useRef(options);
 	useEffect(() => {
 		latest.current = options;
@@ -212,7 +214,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			const { room } = latest.current;
 			const loaded = await loadRoom(room);
 			if (left) return;
-			const { figures, passages, collected, placements, reducedMotion } = latest.current;
+			const { figures, passages, collected, sky, placements, reducedMotion } = latest.current;
 			onScreen.current = room;
 			const opened = await HouseEngine.open(
 				{
@@ -252,7 +254,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 						onLost: recover,
 					},
 				},
-				{ room: loaded, figures, places: placements.in(room), progress: { passages, collected } }
+				{ room: loaded, figures, places: placements.in(room), progress: { passages, collected }, sky }
 			);
 			if (left) return opened.dispose();
 			current = opened;
@@ -290,9 +292,9 @@ export const useHouseEngine = (options: HouseOptions) => {
 		}
 		arrival.current = null;
 		onScreen.current = room;
-		const { passages, collected } = latest.current;
+		const { passages, collected, sky } = latest.current;
 		engine
-			.enterRoom({ room: arriving.definition, figures, places, progress: { passages, collected } }, arriving.from)
+			.enterRoom({ room: arriving.definition, figures, places, progress: { passages, collected }, sky }, arriving.from)
 			.then(() => {
 				setDefinition(arriving.definition);
 				setMessage(translate(arriving.definition.title));
@@ -310,6 +312,10 @@ export const useHouseEngine = (options: HouseOptions) => {
 	useEffect(() => {
 		engine?.setProgress({ passages, collected });
 	}, [engine, passages, collected]);
+
+	useEffect(() => {
+		engine?.setSky(sky);
+	}, [engine, sky]);
 
 	useEffect(() => {
 		engine?.setReducedMotion(reducedMotion);

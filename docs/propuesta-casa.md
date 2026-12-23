@@ -218,14 +218,27 @@ Decidido el 22 de diciembre, tras comparar nueve formas en [figuras-3d.html](moc
 - Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
 - El motor no sabe nada del cajón: avisa de lo que se lleva y se suelta (`onCarry`, `onDrop`), y la página decide. Lo que acepta figuras lleva `data-drop` en el HTML.
 
+## El cielo de la calle
+
+- La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan. Dentro de la casa sigue siendo medianoche.
+- **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
+- **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.
+- **La ubicación nunca se pide al entrar.** En la calle hay un botón; al pulsarlo, un cuadro explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
+- La ubicación se redondea a un decimal (unos 10 km), se envía a Open-Meteo y se olvida al cerrar la página.
+- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace junto a los datos.
+- Los relámpagos son lentos y tenues, y con las animaciones reducidas no salen: solo se oye el trueno.
+- Solo hay una luz con sombras cada vez: el sol o la farola (`castShadowsFrom`). La calle gasta 50 órdenes, y 59 con nieve.
+- Para probar cualquier cielo, el panel «Pruebas» tiene sol, clima y fuerza.
+
 ## Datos guardados
 
-La colección actual **no cambia de formato**, así que nadie pierde sus figuras y las copias exportadas siguen sirviendo. Se añaden tres claves en `storageKeys.ts`:
+La colección actual **no cambia de formato**, así que nadie pierde sus figuras y las copias exportadas siguen sirviendo. Se añaden estas claves en `storageKeys.ts`:
 
 | Clave | Contenido |
 |---|---|
 | `housePlacements` | Cuarto (o `drawer`, el cajón), posición y giro de cada figura, por `amiiboId` |
 | `houseVisited` | Puertas que ya abriste, para no repetir la animación |
+| `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
 
 - Qué cuartos están abiertos **no se guarda**: se calcula con el número de figuras. Así nunca se desincroniza al importar o vaciar la colección.
@@ -358,6 +371,8 @@ Un aviso en desarrollo saltará si un cuarto se pasa. El prototipo del dormitori
 | Mover o quitar un mueble | `rooms/<cuarto>/index.ts` |
 | Cambiar cómo reacciona un objeto | `rooms/<cuarto>/<objeto>.ts` |
 | Cambiar todas las ventanas | `objects/window.ts` |
+| Cambiar los colores de cada hora o clima | `rooms/outside/mood.ts` |
+| Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
 | Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
 | Cambiar cómo se lanzan las figuras | `engine/figures/` |

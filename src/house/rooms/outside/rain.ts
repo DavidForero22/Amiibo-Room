@@ -1,14 +1,17 @@
 import { BufferAttribute, BufferGeometry, Color, LineSegments, ShaderMaterial } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { randomBetween } from "../../engine/math";
+import { lerp, randomBetween } from "../../engine/math";
+import { ambience } from "./ambience";
 
-const DROPS = 700;
+/** In a downpour. The usual rain has just over half. */
+const DROPS = 1150;
 const AREA = { left: -26, right: 30, back: -0.6, front: 13, height: 13 };
 const LENGTH = 0.42;
 
-/** Fine rain over the street. The porch keeps it off the door. */
+/** Rain over the street, as much as the sky says. The porch keeps it off the door. */
 export const rain = defineObject((room) => {
 	const { materials } = room;
+	const { mood } = room.get(ambience);
 	const points = new Float32Array(DROPS * 6);
 	const ends = new Float32Array(DROPS * 2);
 	const speeds = new Float32Array(DROPS * 2);
@@ -26,7 +29,7 @@ export const rain = defineObject((room) => {
 	geometry.setAttribute("speed", new BufferAttribute(speeds, 1));
 	const water = materials.keep(
 		new ShaderMaterial({
-			uniforms: { time: { value: 0 }, color: { value: new Color(0xb9c4dc) } },
+			uniforms: { time: { value: 0 }, opacity: { value: 0.3 }, color: { value: new Color(0xb9c4dc) } },
 			vertexShader: VERTEX,
 			fragmentShader: FRAGMENT,
 			transparent: true,
@@ -37,7 +40,15 @@ export const rain = defineObject((room) => {
 	lines.frustumCulled = false;
 	lines.renderOrder = 2;
 	room.group.add(lines);
-	return { onFrame: () => (water.uniforms.time.value = room.time) };
+	return {
+		onFrame: () => {
+			lines.visible = mood.rain > 0.02;
+			geometry.setDrawRange(0, Math.round(DROPS * mood.rain) * 2);
+			water.uniforms.time.value = room.time;
+			// Against a light sky it would not be seen
+			water.uniforms.opacity.value = lerp(0.55, 0.3, mood.night);
+		},
+	};
 });
 
 const VERTEX = /* glsl */ `
@@ -56,8 +67,9 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
 	uniform vec3 color;
+	uniform float opacity;
 	varying float vEnd;
 	void main() {
-		gl_FragColor = vec4(color, 0.3 * (1.0 - vEnd));
+		gl_FragColor = vec4(color, opacity * (1.0 - vEnd));
 	}
 `;

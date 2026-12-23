@@ -73,7 +73,7 @@ const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt 
 		color: 0x1b2233, roughness: 0.25, emissive: 0xffffff, emissiveMap: inside, emissiveIntensity: 1.15,
 	});
 	room.decor(new PlaneGeometry(width, height), glass, [x, y, back + 0.03], { castShadow: false });
-	room.switchable({ glows: [glass], litAt });
+	room.switchable({ glows: [glass], litAt, afterDark: true });
 
 	const edge = 0.16;
 	for (const side of [-1, 1]) {

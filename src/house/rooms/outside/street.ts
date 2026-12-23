@@ -1,26 +1,27 @@
 import {
-	BackSide,
 	BoxGeometry,
 	CylinderGeometry,
-	MeshBasicMaterial,
 	MeshStandardMaterial,
 	PlaneGeometry,
-	RepeatWrapping,
 	type Texture,
 } from "three";
 import { defineObject } from "../../engine/defineObject";
 import type { LiveRoom } from "../../engine/LiveRoom";
 import { randomBetween } from "../../engine/math";
-import { drawCity } from "../../objects/rainGlass";
 
 /** The street goes on further than one can see. */
 const LENGTH = 130;
 const MIDDLE = 12;
+/** How far the lawn goes behind the house. */
+const DEPTH = 26;
 const LAWN_END = 4.5;
 const KERB = 6.4;
 const ROAD_TOP = -0.18;
 
-/** Lawn, pavement and wet road, with the neighbours and the city behind. */
+/** The lawn and the pavement, from the back to the front. The road is kept clear. */
+export const snowyGround = (back: number) => [back - DEPTH, KERB - 0.5] as const;
+
+/** Lawn, pavement and wet road, with the neighbours. */
 export const street = defineObject((room) => {
 	const { materials } = room;
 	const { left, right, back, front } = room.definition.bounds;
@@ -30,7 +31,7 @@ export const street = defineObject((room) => {
 			[MIDDLE, top - 0.2, (from + to) / 2], { castShadow: false }
 		);
 
-	strip(back - 26, LAWN_END, -0.01, materials.paint(256, 256, drawLawn, [LENGTH / 5, 6]), 0.95);
+	strip(back - DEPTH, LAWN_END, -0.01, materials.paint(256, 256, drawLawn, [LENGTH / 5, 6]), 0.95);
 	strip(LAWN_END, KERB, 0, materials.paint(256, 256, drawPaving, [LENGTH / 2, 1]), 0.5);
 	strip(KERB, KERB + 18, ROAD_TOP, materials.paint(512, 512, drawRoad, [LENGTH / 9, 1]), 0.32);
 	room.surfaces.push({ y: 0, left, right, back: back + 2.8, front, material: "floor" });
@@ -42,7 +43,6 @@ export const street = defineObject((room) => {
 	}
 
 	buildNeighbours(room);
-	buildSky(room);
 	return {};
 });
 
@@ -72,17 +72,7 @@ const buildNeighbours = (room: LiveRoom) => {
 		room.decor(new BoxGeometry(0.16, 7, 0.16), pole, [x, 3.5, 5.3], { castShadow: false });
 		room.decor(new BoxGeometry(0.9, 0.14, 0.4), glow, [x, 7, 5.6], { castShadow: false });
 	}
-};
-
-const buildSky = (room: LiveRoom) => {
-	const map = room.materials.paint(512, 384, drawCity);
-	map.wrapS = RepeatWrapping;
-	map.repeat.x = 5;
-	room.decor(
-		new CylinderGeometry(66, 66, 40, 48, 1, true),
-		new MeshBasicMaterial({ map, side: BackSide, fog: false }), [MIDDLE, 14, 0],
-		{ castShadow: false, receiveShadow: false }
-	);
+	room.switchable({ glows: [light, glow], afterDark: true });
 };
 
 const speckle = (context: CanvasRenderingContext2D, size: number, count: number, color: string) => {

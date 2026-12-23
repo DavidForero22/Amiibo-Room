@@ -9,6 +9,8 @@ interface SwitchParts {
 	on?: boolean;
 	/** Figures the collection needs before it works. */
 	litAt?: number;
+	/** It goes on at dusk and off at dawn, in rooms in the open air. */
+	afterDark?: boolean;
 	/** Its name, to announce it when it starts working. */
 	label?: TextKey;
 }
@@ -20,16 +22,18 @@ export class LightSwitch {
 	works: boolean;
 	readonly litAt: number;
 	readonly label?: TextKey;
+	private readonly afterDark: boolean;
 	private level: number;
 	private flickering = 0;
 	private readonly lights: [Light, number][];
 	private readonly glows: [MeshStandardMaterial, number][];
 
-	constructor({ lights = [], glows = [], on = true, litAt = 0, label }: SwitchParts, collected: number) {
+	constructor({ lights = [], glows = [], on = true, litAt = 0, afterDark = false, label }: SwitchParts, collected: number, isDark: boolean) {
+		this.afterDark = afterDark;
 		this.litAt = litAt;
 		this.label = label;
 		this.works = collected >= litAt;
-		this.on = on && this.works;
+		this.on = on && this.works && (isDark || !afterDark);
 		this.level = this.on ? 1 : 0;
 		// The intensity written in the room file is the one at full power
 		this.lights = lights.map((light) => [light, light.intensity]);
@@ -37,10 +41,18 @@ export class LightSwitch {
 	}
 
 	/** The collection has grown enough: it lights up for the first time. */
-	start() {
+	start(isDark: boolean) {
 		this.works = true;
+		if (this.afterDark && !isDark) return;
 		this.on = true;
 		this.flicker(1.1);
+	}
+
+	/** Night has fallen, or it is over. */
+	followDark(isDark: boolean) {
+		if (!this.afterDark || !this.works || this.on === isDark) return;
+		this.on = isDark;
+		if (isDark) this.flicker(0.6);
 	}
 
 	toggle() {

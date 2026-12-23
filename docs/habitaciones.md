@@ -77,6 +77,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Buzón | Sube o baja la bandera, que se levanta sola cuando hay paquete |
 | Farola | Se enciende y se apaga |
 
+**Cielo:** sigue la hora del día. Con permiso, también el clima real de la zona. De día se apagan la farola y las ventanas.
 **Sueltos:** una pelota.
 **Pasos:** puerta de la casa, al dormitorio.
 **Ventanas:** se iluminan al abrirse el dormitorio, la cocina, el baño, el salón y la biblioteca.

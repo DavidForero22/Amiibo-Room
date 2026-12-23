@@ -137,6 +137,114 @@
     pointer-events: auto;
 }
 
+/* ---- Weather ---- */
+
+.house-weather {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    max-width: 300px;
+}
+
+.house-weather button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 0 10px;
+    border-radius: 10px;
+    background: var(--house-panel);
+    font-weight: 600;
+    text-align: left;
+    pointer-events: auto;
+}
+
+.house-weather svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+.house-title .house-weather a {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--house-panel);
+    font-size: 0.85rem;
+}
+
+.house-title .house-weather > p {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--house-panel);
+    font-size: 0.9rem;
+}
+
+.house-dialog {
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--house-line);
+    border-radius: 14px;
+    background: var(--house-panel);
+    color: var(--house-ink);
+    line-height: 1.5;
+    pointer-events: auto;
+}
+
+.house-dialog::backdrop {
+    background: rgb(13 10 12 / 0.7);
+}
+
+.house-dialog > div {
+    padding: 24px;
+}
+
+.house-dialog h2 {
+    margin: 0 0 12px;
+    font-family: var(--house-display);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    letter-spacing: 0;
+}
+
+.house-title .house-dialog p {
+    margin: 0;
+    font-weight: 400;
+}
+
+.house-dialog ul {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding-left: 20px;
+}
+
+.house-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.house-dialog-actions button {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid var(--house-line);
+    border-radius: 10px;
+    background: none;
+    font-weight: 600;
+}
+
+.house .house-dialog-actions .house-go {
+    min-height: 48px;
+    padding: 0 24px;
+    font-size: 1.1rem;
+}
+
 /* ---- Tools ---- */
 
 .house-tools {
@@ -1005,7 +1113,7 @@
 
 @media (max-width: 820px) {
     .house-dev {
-        top: 170px;
+        top: 290px;
         bottom: auto;
         left: 16px;
     }

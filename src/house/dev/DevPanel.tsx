@@ -3,6 +3,7 @@ import type { Amiibo } from "../../context/AmiiboContext";
 import type { HouseEngine } from "../engine/HouseEngine";
 import type { Figure } from "../engine/figures/figure";
 import { QUALITY, type QualityLevel } from "../engine/quality";
+import { WEATHERS, type Sky, type Weather } from "../engine/sky";
 import { toFigure } from "../state/figures";
 
 interface Props {
@@ -13,15 +14,23 @@ interface Props {
 	onAdd: (samples: Figure[]) => void;
 	/** Has the van bring a test figure, without waiting. */
 	onParcel: (sample: Figure) => void;
+	/** Shows any sky in the street, or the real one with null. */
+	onSky: (sample: Sky | null) => void;
 }
 
 /** Limits for a room at rest, from docs/propuesta-casa.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */
-const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel }) => {
+const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, onSky }) => {
 	const [cost, setCost] = useState(engine.cost);
 	const [quality, setQuality] = useState(engine.quality);
+	const [sky, setSky] = useState<Sky>({ sunHeight: 30, sunSide: 0.3, weather: "clear", strength: 0.7 });
+	const trySky = (change: Partial<Sky>) => {
+		const next = { ...sky, ...change };
+		setSky(next);
+		onSky(next);
+	};
 
 	useEffect(() => {
 		// To look inside from the browser console
@@ -63,6 +72,29 @@ const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel }
 					{Object.keys(QUALITY).map((level) => <option key={level}>{level}</option>)}
 				</select>
 			</label>
+			<label>
+				Sol{" "}
+				<input
+					type="range" min={-20} max={60} value={sky.sunHeight}
+					onChange={({ target }) => trySky({ sunHeight: target.valueAsNumber })}
+				/>
+			</label>
+			<label>
+				Clima{" "}
+				<select value={sky.weather} onChange={({ target }) => trySky({ weather: target.value as Weather })}>
+					{WEATHERS.map((weather) => <option key={weather}>{weather}</option>)}
+				</select>
+			</label>
+			<label>
+				Fuerza{" "}
+				<input
+					type="range" min={0} max={1} step={0.05} value={sky.strength}
+					onChange={({ target }) => trySky({ strength: target.valueAsNumber })}
+				/>
+			</label>
+			<div>
+				<button type="button" onClick={() => onSky(null)}>Cielo real</button>
+			</div>
 			<p className={isOver ? "house-dev-over" : undefined}>
 				{cost.calls} órdenes, {cost.triangles.toLocaleString("es")} triángulos
 				{cost.moving ? ", en movimiento" : ", en reposo"}

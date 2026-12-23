@@ -24,6 +24,8 @@ import { useHouse } from "../house/ui/useHouse";
 import { useHouseEngine } from "../house/ui/useHouseEngine";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
+import { useSky } from "../house/ui/useSky";
+import WeatherControl from "../house/ui/WeatherControl";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
 import { applyHead } from "../seo/head";
@@ -46,8 +48,9 @@ const House = () => {
 	const catalog = useCatalog();
 	const home = useHouse(userAmiibos, samples, catalog?.length);
 	const { room, enter, visited, collected, catalogSize, placements, isSaved, all, figures, inDrawer, passages, move, roomForNew } = home;
+	const weather = useSky();
 	const house = useHouseEngine({
-		room, figures, passages, collected, placements, isSaved, onRoom: enter, onMove: move,
+		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: move,
 		reducedMotion: reduceMotion, container, tag, gestureButton,
 		onOpenParcel: () => void openParcel(),
 		onCarry: (figure) => carry(figure),
@@ -147,6 +150,7 @@ const House = () => {
 				<h1>{t(title)}</h1>
 				{status === "ready" && <p>{count}</p>}
 				<Link to="/">{t("house.ui.back")}</Link>
+				{status === "ready" && isOutdoors(room) && <WeatherControl controls={weather} />}
 			</header>
 
 			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}
@@ -239,6 +243,7 @@ const House = () => {
 								catalog={catalog ?? []}
 								onAdd={addSamples}
 								onParcel={delivery.sendSample}
+								onSky={weather.setSample}
 							/>
 						</Suspense>
 					)}

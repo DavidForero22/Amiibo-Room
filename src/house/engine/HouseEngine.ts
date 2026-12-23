@@ -15,6 +15,7 @@ import { randomBetween, vec } from "./math";
 import type { Side } from "./passage";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
+import type { Sky } from "./sky";
 import { Sound } from "./sound";
 import type { TextKey, TextParams } from "./text";
 import { Tweens } from "./tweens";
@@ -35,6 +36,7 @@ export interface RoomVisit {
 	figures: readonly Figure[];
 	places: FigurePlaces;
 	progress: RoomProgress;
+	sky: Sky;
 }
 
 /** A figure being carried with the pointer, at a point of the window. */
@@ -216,6 +218,11 @@ export class HouseEngine {
 		void this.presenting.then(() => {
 			if (room && room === this.room) room.follow(progress);
 		});
+	}
+
+	/** Time goes by, or the weather changes. */
+	setSky(sky: Sky) {
+		if (this.room) this.room.sky = sky;
 	}
 
 	/**
@@ -427,7 +434,7 @@ export class HouseEngine {
 		this.view.dispose();
 	}
 
-	private enter({ room: definition, progress }: RoomVisit) {
+	private enter({ room: definition, progress, sky }: RoomVisit) {
 		const room = (this.room = new LiveRoom(definition, {
 			camera: this.camera,
 			tweens: this.tweens,
@@ -446,7 +453,7 @@ export class HouseEngine {
 				this.takeOut(figure.id);
 				this.events.onSend(figure, side);
 			},
-		}, progress));
+		}, progress, sky));
 		this.acrylic = createAcrylic();
 		Object.values(this.acrylic).forEach((material) => room.materials.keep(material));
 
@@ -517,7 +524,8 @@ export class HouseEngine {
 
 		const itemsMove = room.isMoving;
 		// Tweens move doors and the like
-		if (itemsMove || this.itemsMoved || this.tweens.active) this.view.refreshShadows();
+		if (itemsMove || this.itemsMoved || this.tweens.active || room.hasOldShadows) this.view.refreshShadows();
+		room.hasOldShadows = false;
 		if (this.itemsMoved && !itemsMove) this.events.onRest();
 		this.itemsMoved = itemsMove;
 

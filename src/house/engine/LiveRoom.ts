@@ -26,6 +26,7 @@ import type { Sound, SoundMaterial } from "./sound";
 import { keepInside, surfaceBelow, type Surface } from "./surfaces";
 import type { TextKey, TextParams } from "./text";
 import type { Tweens } from "./tweens";
+import { isDark, type Sky } from "./sky";
 import type { GameControls } from "./input/game";
 import type { GestureRequest } from "./input/Gesture";
 import type { Figure } from "./figures/figure";
@@ -124,6 +125,10 @@ export class LiveRoom implements RoomServices {
 	private progress: RoomProgress;
 	readonly look: RoomLook;
 	shadowLight?: SpotLight;
+	/** What is over the house now. Another one replaces it when it changes. */
+	sky: Sky;
+	/** Something with a shadow has moved without the engine knowing. The engine clears it. */
+	hasOldShadows = false;
 	/** A parcel is waiting at the door. */
 	giftReady = false;
 	/** Seconds since the room was opened. */
@@ -150,9 +155,12 @@ export class LiveRoom implements RoomServices {
 	private statics: Mesh[] = [];
 	private timers = new Set<ReturnType<typeof setTimeout>>();
 	private pendingTime = 0;
+	private isNight: boolean;
 
-	constructor(definition: RoomDefinition, services: RoomServices, progress: RoomProgress) {
+	constructor(definition: RoomDefinition, services: RoomServices, progress: RoomProgress, sky: Sky) {
 		this.progress = progress;
+		this.sky = sky;
+		this.isNight = isDark(sky);
 		this.definition = definition;
 		this.camera = services.camera;
 		this.tweens = services.tweens;
@@ -261,7 +269,7 @@ export class LiveRoom implements RoomServices {
 
 	switchable(parts: ConstructorParameters<typeof LightSwitch>[0]) {
 		parts.lights?.forEach((light) => this.scene.add(light));
-		const created = new LightSwitch(parts, this.progress.collected);
+		const created = new LightSwitch(parts, this.progress.collected, this.isNight);
 		this.switches.push(created);
 		return created;
 	}
@@ -287,10 +295,30 @@ export class LiveRoom implements RoomServices {
 		this.progress = progress;
 		const started = this.switches.filter((lamp) => !lamp.works && progress.collected >= lamp.litAt);
 		if (!started.length) return;
-		started.forEach((lamp) => lamp.start());
+		started.forEach((lamp) => lamp.start(this.isNight));
 		this.sound.clunk();
 		const { label } = started[0];
 		if (label) this.notice("house.say.lit", { name: this.text(label) });
+	}
+
+	/** Shadows are only drawn again when something asks for it. */
+	moveShadows() {
+		this.hasOldShadows = true;
+	}
+
+	/** Hands the only shadows there are to another light, which must be in the room already. */
+	castShadowsFrom(light: SpotLight) {
+		const before = this.shadowLight;
+		if (light === before) return;
+		if (before) {
+			light.shadow.mapSize.copy(before.shadow.mapSize);
+			before.castShadow = false;
+			before.shadow.map?.dispose();
+			before.shadow.map = null;
+		}
+		light.castShadow = true;
+		this.shadowLight = light;
+		this.moveShadows();
 	}
 
 	/** What tapping a lamp does. */
@@ -374,6 +402,11 @@ export class LiveRoom implements RoomServices {
 		}
 		for (const item of this.items) item.draw(this.pendingTime / STEP, dt);
 		for (const task of [...this.frameTasks]) task(dt);
+		const isNight = isDark(this.sky);
+		if (isNight !== this.isNight) {
+			this.isNight = isNight;
+			for (const light of this.switches) light.followDark(isNight);
+		}
 		for (const light of this.switches) light.update(dt);
 	}
 
