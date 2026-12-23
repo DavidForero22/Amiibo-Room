@@ -1,6 +1,7 @@
 import { Color, InstancedMesh, MeshBasicMaterial, Object3D, SphereGeometry, type Vector3 } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { randomBetween, randomPick, vec } from "../../engine/math";
+import { lerp, randomBetween, randomPick, vec } from "../../engine/math";
+import { weather } from "../../objects/weather/weather";
 
 const PER_ROCKET = 90;
 const ROCKETS = 4;
@@ -9,6 +10,7 @@ const COLORS = [0xff5a4a, 0xffc04a, 0x5ad8ff, 0xb78aff, 0x7ae88a];
 /** Box of rockets. They greet you when you come up with the whole collection, and at every tap. */
 export const fireworks = defineObject<{ box: number; paper: number }>((room, { x, y, z }, { box, paper }) => {
 	const { materials, sound, tweens } = room;
+	const { mood } = room.get(weather);
 	const crate = room.block([1, 0.5, 0.7], materials.matte(box, { roughness: 0.55 }), [x, y + 0.25, z], { corner: 0.02 });
 	const sticks = [-0.3, -0.1, 0.1, 0.3].map((across, i) => {
 		const card = materials.matte(i % 2 ? paper : 0xe8a03a);
@@ -25,7 +27,8 @@ export const fireworks = defineObject<{ box: number; paper: number }>((room, { x
 
 	let next = 0;
 	const explode = (at: Vector3) => {
-		const color = new Color(randomPick(COLORS)).multiplyScalar(2);
+		// Against a light sky, colour is seen better than brightness
+		const color = new Color(randomPick(COLORS)).multiplyScalar(lerp(0.8, 2, mood.night));
 		const first = next * PER_ROCKET;
 		next = (next + 1) % ROCKETS;
 		// With reduced motion, a quiet handful of lights

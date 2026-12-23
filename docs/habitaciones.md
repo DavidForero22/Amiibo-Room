@@ -262,12 +262,14 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Telescopio | Se mira por él: la luna, Saturno y una constelación |
+| Telescopio | Se mira por él: la luna, Saturno y una constelación, también de día o con nubes |
 | Fuegos artificiales | Lanza cohetes. También saltan solos al subir con la colección completa |
 | Antena | Tiembla y capta una emisora lejana |
 | Chimenea | Tose humo |
 | Veleta | Da vueltas |
-| Guirnalda de luces | Se enciende y se apaga |
+| Guirnalda de luces | Se enciende y se apaga. Al anochecer se enciende sola |
+
+**Cielo:** sigue la hora y el clima, como la calle.
 
 **Pasos:** puerta al desván.
 

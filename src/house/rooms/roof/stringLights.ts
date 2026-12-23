@@ -1,5 +1,6 @@
 import { SphereGeometry, SpotLight } from "three";
 import { defineObject } from "../../engine/defineObject";
+import { isDark } from "../../engine/sky";
 
 const SAG = 0.7;
 
@@ -12,7 +13,7 @@ interface StringLightsOptions {
 	pole: number;
 }
 
-/** Garland of bulbs from pole to pole. It lights the terrace, shadows included. */
+/** Garland of bulbs from pole to pole. At night it lights the terrace, shadows included. */
 export const stringLights = defineObject<StringLightsOptions>((room, _at, { from, to, bulbs, light, pole }) => {
 	const { materials } = room;
 	const dark = materials.matte(pole);
@@ -47,10 +48,17 @@ export const stringLights = defineObject<StringLightsOptions>((room, _at, { from
 	beam.shadow.camera.near = 1;
 	room.scene.add(beam.target);
 	room.shadowLight = beam;
-	const power = room.switchable({ lights: [beam], glows: [glow] });
+	const power = room.switchable({ glows: [glow], afterDark: true });
+	// By day the bulbs can be on, but they add nothing to the sun
+	const lighting = room.switchable({ lights: [beam], afterDark: true });
 	return {
 		label: "house.roof.objects.garland",
 		touch: lamps,
 		onTap: () => room.tapLamp(power),
+		onFrame: () => {
+			const isNight = isDark(room.sky);
+			lighting.on = power.on && isNight;
+			if (isNight) room.castShadowsFrom(beam);
+		},
 	};
 });

@@ -7,7 +7,7 @@ import { useMotion } from "../context/MotionContext";
 import type { Figure } from "../house/engine/figures/figure";
 import type { Carry } from "../house/engine/HouseEngine";
 import { DOORSTEP } from "../house/plan";
-import { hasWindow, isOpen, isOutdoors, isSecret } from "../house/planQueries";
+import { showsSky, isOpen, isOutdoors, isSecret } from "../house/planQueries";
 import { BUILT_ROOMS } from "../house/rooms";
 import { toFigure } from "../house/state/figures";
 import { DRAWER } from "../house/state/placements";
@@ -152,7 +152,7 @@ const House = () => {
 				{status === "ready" && <p>{count}</p>}
 				<Link to="/">{t("house.ui.back")}</Link>
 				{status === "ready" && isOutdoors(room) && <WeatherControl controls={weather} />}
-				{status === "ready" && hasWindow(room) && weather.status === "on" && <WeatherCredit />}
+				{status === "ready" && showsSky(room) && weather.status === "on" && <WeatherCredit />}
 			</header>
 
 			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}

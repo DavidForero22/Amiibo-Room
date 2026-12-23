@@ -1,8 +1,11 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
+import { openAir } from "../../objects/weather/openAir";
+import { rain } from "../../objects/weather/rain";
+import { skyline } from "../../objects/weather/skyline";
+import { snow } from "../../objects/weather/snow";
 import { weather } from "../../objects/weather/weather";
 import { PLAN } from "../../plan";
-import { ambience } from "./ambience";
 import { ball } from "./ball";
 import { delivery } from "./delivery";
 import { doorHole, frontDoor } from "./frontDoor";
@@ -10,9 +13,6 @@ import { houseFront } from "./houseFront";
 import { mailbox } from "./mailbox";
 import { parcel } from "./parcel";
 import { porch, PORCH_FLOOR } from "./porch";
-import { rain } from "./rain";
-import { skyline } from "./skyline";
-import { snow } from "./snow";
 import { snowyGround, street } from "./street";
 import { streetLamp } from "./streetLamp";
 import { van } from "./van";
@@ -39,6 +39,9 @@ const WINDOWS = [
 	{ at: [5.7, 2.7], size: [2.8, 2.2], litAt: PLAN.livingRoom.unlockAt },
 	{ at: [-5.7, 7.1], size: [1.9, 1.9], litAt: PLAN.library.unlockAt },
 ] as const;
+
+/** In front of the house: the porch keeps the rain off the door. */
+const OPEN_AIR = { left: -26, right: 30, back: -0.6, front: 13, height: 13 };
 
 /** Where snow lies: the two parts of the roof, the one of the porch and the hedges. */
 const SNOW_LAYERS = [
@@ -71,11 +74,11 @@ export default defineRoom({
 	objects: [
 		// First: the rest take the light from it
 		place(weather, {}),
-		place(ambience, {}),
-		place(skyline, {}),
+		place(openAir, { at: [-4, 6, 8] }),
+		place(skyline, { at: [12, -6, 0], height: 40 }),
 		place(street, {}),
-		place(rain, {}),
-		place(snow, { layers: SNOW_LAYERS, ground: snowyGround(-4) }),
+		place(rain, { area: OPEN_AIR }),
+		place(snow, { area: OPEN_AIR, layers: SNOW_LAYERS, ground: snowyGround(-4) }),
 
 		place(houseFront, {
 			siding: COLORS.siding, trim: COLORS.trim, roof: COLORS.roof, door: doorHole(0), windows: WINDOWS,

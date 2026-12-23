@@ -1,7 +1,10 @@
-import { CircleGeometry, InstancedMesh, MeshBasicMaterial, Object3D, RingGeometry, SphereGeometry, type Vector3 } from "three";
+import {
+	CircleGeometry, DoubleSide, InstancedMesh, MeshBasicMaterial, Object3D, RingGeometry, SphereGeometry, type Texture, type Vector3,
+} from "three";
 import type { LiveRoom } from "../../engine/LiveRoom";
-import { randomBetween, vec } from "../../engine/math";
+import { lerp, randomBetween, vec } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
+import { weather } from "../../objects/weather/weather";
 
 /** Something in the sky worth a look. */
 export interface Sight {
@@ -10,21 +13,25 @@ export interface Sight {
 	distance: number;
 }
 
-/** The moon, a planet with rings and a constellation nobody has named. The first shows from the terrace. */
+/** The moon, a planet with rings and a constellation nobody has named. The first shows from the terrace, pale by day. */
 export const buildSights = (room: LiveRoom): readonly Sight[] => {
 	const { materials } = room;
-	const far = { castShadow: false, receiveShadow: false };
+	const far = { castShadow: false, receiveShadow: false, moves: true };
+	const shine = (color: { map: Texture } | { color: number }) => materials.keep(new MeshBasicMaterial({ ...color, transparent: true, fog: false }));
 
 	const moon = vec(-1.5, 16, -50);
 	const face = materials.paint(256, 256, drawMoon);
-	const disc = room.decor(new CircleGeometry(3.4, 48), new MeshBasicMaterial({ map: face, transparent: true, fog: false }), [moon.x, moon.y, moon.z], { ...far, moves: true });
+	const moonlight = shine({ map: face });
+	const disc = room.decor(new CircleGeometry(3.4, 48), moonlight, [moon.x, moon.y, moon.z], far);
 	disc.lookAt(0, 4, 14);
 
 	const planet = vec(27, 34, -46);
 	const body = groupAt(room, planet.x, planet.y, planet.z);
-	const bands = materials.paint(64, 128, drawBands);
-	room.decor(new SphereGeometry(1, 28, 20), new MeshBasicMaterial({ map: bands, fog: false }), [0, 0, 0], { ...far, parent: body });
-	room.decor(new RingGeometry(1.35, 2.1, 48).rotateX(-Math.PI / 2 + 0.25), new MeshBasicMaterial({ color: 0xc8a878, side: 2, fog: false }), [0, 0, 0], { ...far, parent: body });
+	const bands = shine({ map: materials.paint(64, 128, drawBands) });
+	const rings = shine({ color: 0xc8a878 });
+	rings.side = DoubleSide;
+	room.decor(new SphereGeometry(1, 28, 20), bands, [0, 0, 0], { ...far, parent: body });
+	room.decor(new RingGeometry(1.35, 2.1, 48).rotateX(-Math.PI / 2 + 0.25), rings, [0, 0, 0], { ...far, parent: body });
 	body.rotation.z = 0.35;
 
 	// A gamepad, for those who know how to look
@@ -34,7 +41,8 @@ export const buildSights = (room: LiveRoom): readonly Sight[] => {
 	] as const;
 	const extras = [[-1.9, 0.75], [-1.9, 0.25], [-2.15, 0.5], [-1.65, 0.5], [1.7, 0.4], [2.1, 0.7]] as const;
 	const stars = [...dots, ...extras];
-	const mesh = new InstancedMesh(materials.keep(new SphereGeometry(0.08, 8, 6)), materials.keep(new MeshBasicMaterial({ color: 0xffffff, fog: false })), stars.length + dots.length);
+	const starlight = shine({ color: 0xffffff });
+	const mesh = new InstancedMesh(materials.keep(new SphereGeometry(0.08, 8, 6)), starlight, stars.length + dots.length);
 	const pose = new Object3D();
 	stars.forEach(([x, y], i) => {
 		pose.position.set(pad.x + x, pad.y + y, pad.z);
@@ -53,6 +61,13 @@ export const buildSights = (room: LiveRoom): readonly Sight[] => {
 	mesh.frustumCulled = false;
 	room.group.add(mesh);
 	materials.keep({ dispose: () => mesh.dispose() });
+
+	const { mood } = room.get(weather);
+	room.onFrame(() => {
+		moonlight.opacity = lerp(0.35, 1, mood.night) * (1 - mood.cover * 0.55) * (1 - mood.mist * 0.6);
+		const isSeen = mood.night * (1 - mood.cover);
+		for (const light of [bands, rings, starlight]) light.opacity = isSeen;
+	});
 
 	return [
 		{ at: moon, distance: 13 },

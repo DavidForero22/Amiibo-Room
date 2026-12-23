@@ -2,24 +2,24 @@ import { Fog, HemisphereLight, PointLight, SpotLight } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { lerp, vec } from "../../engine/math";
 import { isDark, type Sky } from "../../engine/sky";
-import { weather } from "../../objects/weather/weather";
+import { weather } from "./weather";
 
 const CITY_GLOW = 16;
-/** The sun is this far, so that its light reaches the whole street. */
+/** The sun is this far, so that its light reaches everything. */
 const SUN_DISTANCE = 150;
 const SUN_ANGLE = 0.75;
-/** Only what is around the garden casts shadows. */
+/** Only what is around the middle casts shadows. */
 const SHADOW_RADIUS = 17;
 
-/** Sunlight, the glow of the city on the clouds, and the mist where the street gets lost. */
-export const ambience = defineObject((room) => {
+/** The light of a room without a ceiling: the sun, the clouds, the mist, and the glow of the city, which comes from `at`. */
+export const openAir = defineObject((room, at) => {
 	const outside = room.get(weather);
 	const { mood } = outside;
 
 	const fog = (room.scene.fog = new Fog(0, 30, 78));
 	const around = room.ambientLight(new HemisphereLight());
 	const front = room.ambientLight(new PointLight(0xffc48a, 0, 22, 1.4));
-	front.position.set(-4, 6, 8);
+	front.position.copy(at);
 
 	// No loss with distance, as the real one
 	const sun = room.ambientLight(new SpotLight(0xffffff, 0, 0, SUN_ANGLE, 0, 0));
@@ -34,7 +34,7 @@ export const ambience = defineObject((room) => {
 	let shown: Sky | undefined;
 	const followSky = () => {
 		shown = room.sky;
-		// Always from the street side: the house looks at the sun all day
+		// Always from the side one looks from, or everything would be in shadow
 		const up = Math.max(0.24, Math.sin((shown.sunHeight * Math.PI) / 180));
 		const towards = vec(shown.sunSide * 0.85, up, 0.75).normalize();
 		sun.position.copy(sun.target.position).addScaledVector(towards, SUN_DISTANCE);
@@ -54,8 +54,8 @@ export const ambience = defineObject((room) => {
 			front.intensity = CITY_GLOW * mood.night;
 			sun.color.copy(mood.sun);
 			sun.intensity = mood.sunlight;
-			room.scene.environmentIntensity = room.look.reflections * lerp(2.2, 1, mood.night);
-			// Only one light can cast shadows: by day the sun, then the street lamp
+			room.scene.environmentIntensity = room.look.reflections * lerp(1.3, 1, mood.night);
+			// Only one light can cast shadows: by day the sun, then the lamp of the room
 			if (!isDark(room.sky)) room.castShadowsFrom(sun);
 		},
 	};

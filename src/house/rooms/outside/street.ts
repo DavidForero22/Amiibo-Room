@@ -18,8 +18,8 @@ const LAWN_END = 4.5;
 const KERB = 6.4;
 const ROAD_TOP = -0.18;
 
-/** The lawn and the pavement, from the back to the front. The road is kept clear. */
-export const snowyGround = (back: number) => [back - DEPTH, KERB - 0.5] as const;
+/** The lawn and the pavement. The road is kept clear. */
+export const snowyGround = (back: number) => ({ left: -53, right: 77, back: back - DEPTH, front: KERB - 0.5 });
 
 /** Lawn, pavement and wet road, with the neighbours. */
 export const street = defineObject((room) => {

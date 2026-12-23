@@ -1,11 +1,17 @@
 import { defineObject } from "../../engine/defineObject";
 import { vec } from "../../engine/math";
+import type { Sky } from "../../engine/sky";
 import { groupAt } from "../../objects/leaves";
+import { weather } from "../../objects/weather/weather";
 import { buildSights } from "./sights";
+
+/** What it shows, whatever the weather: it sees through clouds and daylight. */
+const CLEAR_NIGHT: Sky = { sunHeight: -30, sunSide: 0, weather: "clear", strength: 0 };
 
 /** Telescope on a tripod. Tap it to look through it, and go from one thing in the sky to the next. */
 export const telescope = defineObject<{ tube: number; brass: number; legs: number }>((room, { x, y, z }, { tube, brass, legs }) => {
 	const { materials, sound, camera } = room;
+	const outside = room.get(weather);
 	const timber = materials.matte(legs, { roughness: 0.55 });
 	const metal = materials.matte(brass, { roughness: 0.55 });
 	const top = y + 1.75;
@@ -59,8 +65,10 @@ export const telescope = defineObject<{ tube: number; brass: number; legs: numbe
 			const watch = async () => {
 				const isOver = new Promise<void>((resolve) => (leave = resolve));
 				await camera.moveTo(eye, vec(x, top + 0.3, z), 0.7);
+				outside.instead = CLEAR_NIGHT;
 				await look(0);
 				await isOver;
+				outside.instead = undefined;
 				aim(0);
 			};
 			void room.playGame({

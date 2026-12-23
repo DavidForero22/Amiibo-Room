@@ -8,7 +8,7 @@ export interface DoorPlan {
 
 export const isOutdoors = (room: RoomId) => Boolean((PLAN[room] as RoomPlan).isOutdoors);
 
-export const hasWindow = (room: RoomId) => Boolean((PLAN[room] as RoomPlan).hasWindow);
+export const showsSky = (room: RoomId) => Boolean((PLAN[room] as RoomPlan).showsSky);
 
 const sideTowards = (from: RoomId, to: RoomId): Side => {
 	const [here, there] = [PLAN[from], PLAN[to]];

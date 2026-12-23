@@ -87,7 +87,3 @@ La cocina y el garaje están en el límite. La cocina se pasa por una orden cuan
 
 - La foto revelada no se descarga: se queda colgada en la cuerda.
 - Al completar la colección hay fuegos artificiales al subir al tejado, y también al tocar la caja de cohetes.
-
-## Por decidir
-
-- El clima y la hora. Mientras tanto, el tejado es una noche despejada.

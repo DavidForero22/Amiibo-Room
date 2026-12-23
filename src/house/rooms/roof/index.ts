@@ -3,10 +3,14 @@ import { defineRoom } from "../../engine/defineRoom";
 import { door } from "../../objects/door";
 import { bench, stool } from "../../objects/seats";
 import { steps } from "../../objects/steps";
+import { openAir } from "../../objects/weather/openAir";
+import { rain } from "../../objects/weather/rain";
+import { skyline } from "../../objects/weather/skyline";
+import { snow } from "../../objects/weather/snow";
+import { weather } from "../../objects/weather/weather";
 import { antenna } from "./antenna";
 import { chimney } from "./chimney";
 import { fireworks } from "./fireworks";
-import { night } from "./night";
 import { stringLights } from "./stringLights";
 import { telescope } from "./telescope";
 import { terrace } from "./terrace";
@@ -29,8 +33,19 @@ const COLORS = {
 };
 
 const DOOR_X = 5.6;
+const OPEN_AIR = { left: -16, right: 16, back: -16, front: 10, height: 13 };
+const FLOOR = { left: -7.8, right: 7.6, back: -4, front: 15.6 };
 
-/** On top of the house, with the whole collection and the whole city. */
+/** Where snow lies: the low walls, the hut and the chimney. What figures stand on is swept. */
+const SNOW_LAYERS = [
+	{ at: [-2.15, 1.16, -4.2], size: [12.2, 0.1, 0.5] },
+	{ at: [-8, 1.16, 0.8], size: [0.5, 0.1, 9.7] },
+	{ at: [7.8, 1.16, 0.8], size: [0.5, 0.1, 9.7] },
+	{ at: [DOOR_X, 5.24, -5.7], size: [3.95, 0.14, 4.45] },
+	{ at: [-6.2, 3.21, -2.7], size: [1.45, 0.1, 1.15] },
+] as const;
+
+/** On top of the house, with the whole collection and the whole city. It follows the time and the weather. */
 export default defineRoom({
 	title: "house.roof.title",
 	bounds: { left: -7.8, right: 7.6, back: -4, front: 5.6, height: 10 },
@@ -49,7 +64,12 @@ export default defineRoom({
 
 	// Figures fill the furniture in this order
 	objects: [
-		place(night, {}),
+		// First: the rest take the light from it
+		place(weather, {}),
+		place(openAir, { at: [-2, 4.6, 6] }),
+		place(skyline, { at: [0, -24, 0], height: 140 }),
+		place(rain, { area: OPEN_AIR }),
+		place(snow, { area: OPEN_AIR, layers: SNOW_LAYERS, ground: FLOOR }),
 		place(terrace, { wall: COLORS.wall, coping: COLORS.coping, roof: COLORS.roof, door: DOOR_X }),
 
 		place(steps, { at: [-1.4, 0, -3.7], width: 6, perStep: 5, wood: COLORS.wood, legs: COLORS.darkWood }),

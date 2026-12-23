@@ -221,12 +221,13 @@ Decidido el 22 de diciembre, tras comparar nueve formas en [figuras-3d.html](moc
 ## El cielo
 
 - La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.
-- **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos. El tejado sigue siempre de noche, por el telescopio y los fuegos artificiales.
+- **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos.
+- **En el tejado** el cielo es el mismo, con sol, lluvia y nieve. La guirnalda se enciende al anochecer. El telescopio enseña siempre una noche despejada, aunque sea de día o llueva (`instead` en `weather`), y de día los fuegos llevan colores menos brillantes.
 - **Sin permiso:** la hora es la del dispositivo y el clima, el del juego: despejado de día y lluvia de noche.
 - **Con permiso:** el sol y el clima son los de la zona de la persona. Climas: despejado, nublado, niebla, lluvia, nieve y tormenta, cada uno con su fuerza.
 - **La ubicación nunca se pide al entrar.** En la calle hay un botón; al pulsarlo, un cuadro explica qué se envía, a quién y qué se guarda, y solo al aceptar pregunta el navegador. Se quita desde el mismo botón. En otra visita se vuelve a usar solo si el navegador no va a preguntar de nuevo.
 - La ubicación se redondea a un decimal (unos 10 km), se envía a Open-Meteo y se olvida al cerrar la página.
-- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace junto a los datos: sale en la calle y en los cuartos marcados con `hasWindow` en `plan.ts`.
+- **Open-Meteo** no pide clave. Es gratis solo para uso no comercial (sin anuncios ni suscripciones) y exige su enlace junto a los datos: sale en la calle y en los cuartos marcados con `showsSky` en `plan.ts`.
 - Los relámpagos son lentos y tenues, y con las animaciones reducidas no salen: solo se oye el trueno.
 - Solo hay una luz con sombras cada vez: el sol o la farola (`castShadowsFrom`). La calle gasta 50 órdenes, y 59 con nieve.
 - Para probar cualquier cielo, el panel «Pruebas» tiene sol, clima y fuerza.
@@ -287,7 +288,7 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 | Cada habitación se descarga al acercarse a ella | Entrar en la web no carga las doce |
 | Solo hay una habitación activa | La física y las luces de las demás no gastan nada |
 | La lista actual de la colección se conserva | Hace falta para buscar y filtrar, y es la alternativa si el dispositivo no puede con el 3D |
-| Clima y hora en `atmosphere.ts` | Lo decidirás más adelante. Las ventanas y el tejado leerán de ahí, sin tocar cada cuarto |
+| Clima y hora en `objects/weather` | La calle, las ventanas y el tejado leen de ahí, sin tocar cada cuarto |
 
 ## Rendimiento y móviles
 
@@ -373,7 +374,8 @@ Un aviso en desarrollo saltará si un cuarto se pasa. El prototipo del dormitori
 | Cambiar cómo reacciona un objeto | `rooms/<cuarto>/<objeto>.ts` |
 | Cambiar todas las ventanas | `objects/window.ts` |
 | Cambiar los colores de cada hora o clima | `objects/weather/mood.ts` |
-| Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco, `followDaylight` en sus luces y `hasWindow` en `plan.ts` |
+| Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
+| Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco, `followDaylight` en sus luces y `showsSky` en `plan.ts` |
 | Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
 | Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
