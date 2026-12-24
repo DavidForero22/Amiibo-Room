@@ -24,7 +24,7 @@ const achievements = {
 	firstShot: { name: "First shot", how: "Throw the ball at a lit window." },
 	everyoneHome: { name: "Everyone is home", how: "See the front of the house with all its windows lit." },
 	notOutside: { name: "Not out there", how: "Try to leave a figure living in the street." },
-	lastGame: { name: "One last game", how: "Put the four cartridges next to the television while it is on." },
+	movieNight: { name: "Movie night", how: "Watch all four films on the living room television, from start to finish." },
 	cushionFort: { name: "Cushion fort", how: "Stack the three cushions on top of each other." },
 	pyjamaParty: { name: "Pyjama party", how: "Lay three figures down on the cushions." },
 	unknownSignal: { name: "Unknown signal", how: "Catch the 3:33 broadcast on the living room television." },

@@ -34,6 +34,20 @@ const KNOCK: Record<SoundMaterial, { body: number; shine: number; duration: numb
 	metal: { body: 760, shine: 4200, duration: 0.28, softness: 0 },
 };
 
+/** Seconds a track goes on sounding if nobody plays it, such as with the page hidden. */
+const TRACK_GRACE = 0.4;
+
+/** Something recorded that goes round and round. */
+export interface Track {
+	/**
+	 * Keeps it sounding. To be called every frame with the second it is at and what
+	 * the frame lasts.
+	 * @returns the second it is at now, to keep the picture with it. It does not start over with each turn.
+	 */
+	play: (seconds: number, dt: number) => number;
+	stop: () => void;
+}
+
 /** Sounds made on the fly, with no audio files to download. */
 export class Sound {
 	muted = false;
@@ -248,6 +262,43 @@ export class Sound {
 			this.tone({ frequency, volume: 0.16, duration: 0.5, shape: "triangle", delay: i * 0.075 });
 			this.tone({ frequency: frequency * 2, volume: 0.05, duration: 0.4, delay: i * 0.075 });
 		});
+	}
+
+	/** Something longer that has been worked out before, in a single channel. */
+	track(samples: Float32Array<ArrayBuffer>, rate: number, volume: number): Track {
+		let playing: { context: AudioContext; source: AudioBufferSourceNode; gain: GainNode; startedAt: number } | undefined;
+		let silentAt = 0;
+		const stop = () => {
+			playing?.source.stop();
+			playing?.gain.disconnect();
+			playing = undefined;
+		};
+		const start = (context: AudioContext, seconds: number) => {
+			const source = context.createBufferSource();
+			source.buffer = context.createBuffer(1, samples.length, rate);
+			source.buffer.copyToChannel(samples, 0);
+			source.loop = true;
+			const gain = context.createGain();
+			source.connect(gain).connect(this.output!);
+			source.start(0, seconds % source.buffer.duration);
+			return { context, source, gain, startedAt: context.currentTime - seconds };
+		};
+		return {
+			play: (seconds, dt) => {
+				const { context } = this;
+				if (context?.state !== "running") return seconds + dt;
+				const now = context.currentTime;
+				if (playing && (playing.context !== context || now > silentAt)) stop();
+				playing ??= start(context, seconds);
+				silentAt = now + TRACK_GRACE;
+				const level = this.muted || this.isHushed ? 0 : volume;
+				playing.gain.gain.cancelScheduledValues(now);
+				playing.gain.gain.setValueAtTime(level, now);
+				playing.gain.gain.setValueAtTime(0, silentAt);
+				return now - playing.startedAt;
+			},
+			stop,
+		};
 	}
 
 	dispose() {

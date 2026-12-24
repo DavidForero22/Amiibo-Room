@@ -1,6 +1,5 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
-import { cartridge } from "../../objects/cartridge";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
@@ -16,6 +15,9 @@ import { picture } from "./picture";
 import { recordSleeve } from "./recordSleeve";
 import { sideboard } from "./sideboard";
 import { sofa } from "./sofa";
+import { ejectButton } from "./ejectButton";
+import { FILMS } from "./films";
+import { tape } from "./tape";
 import { television } from "./television";
 import { turntable } from "./turntable";
 
@@ -89,10 +91,8 @@ export default defineRoom({
 
 		place(cushion, { at: [-0.6, 0.4, 2.9], color: COLORS.mustard }),
 		place(cushion, { at: [-5, 0.4, 3.2], color: 0x2f6a70 }),
-		place(cartridge, { at: [TV_X + 1.85, 1.2, -2.85], shell: 0x8f8f8a, sticker: COLORS.cream }),
-		place(cartridge, { at: [TV_X + 1.85, 1.34, -2.85], shell: 0x8f8f8a, sticker: 0xc8452c }),
-		place(cartridge, { at: [TV_X + 1.85, 1.48, -2.85], shell: 0xd8a13a, sticker: 0x222222 }),
-		place(cartridge, { at: [TV_X + 1.85, 1.62, -2.85], shell: 0x3d6f9e, sticker: COLORS.mustard }),
+		...FILMS.map((film, i) => place(tape, { at: [TV_X + 1.85, 1.2 + i * 0.14, -2.85], film })),
+		place(ejectButton, {}),
 		place(achievements, {}),
 	],
 });

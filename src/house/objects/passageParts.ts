@@ -82,7 +82,7 @@ export const passageParts = (
 			room.achieve("knockKnock");
 		},
 		dropPoint,
-		onFigureDropped: (figure) => {
+		onDropped: (figure) => {
 			const { isOpen, isFull } = room.passage(side);
 			if (!isOpen || isFull) {
 				refuse();

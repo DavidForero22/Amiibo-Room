@@ -1,5 +1,5 @@
 import { clamp, lerp, smoothstep } from "../../engine/math";
-import { drawTestCard, SCREEN_SIZE } from "./televisionPicture";
+import { SCREEN_SIZE } from "./televisionPicture";
 
 /**
  * What cuts into the programme at 3:33, for a minute: somebody from very far
@@ -59,12 +59,16 @@ export interface StrangeSignal {
 	draw: (seconds: number, isCalm: boolean) => void;
 	/** The usual picture again. `seconds` since it was over. */
 	drawEnd: (seconds: number, isCalm: boolean) => void;
+	/** Snow over whatever is on the screen. `amount` goes from 0 to 1. */
+	drawSnow: (seconds: number, amount: number, isCalm: boolean) => void;
 	/** The face is on the screen, and saying something. */
 	isSpeaking: (seconds: number) => boolean;
 }
 
-/** `isCalm` leaves the snow still and nothing jumping. */
-export const createStrangeSignal = (canvas: HTMLCanvasElement): StrangeSignal => {
+/** It cuts into what `drawUsual` draws. `isCalm` leaves the snow still and nothing jumping. */
+export const createStrangeSignal = (
+	canvas: HTMLCanvasElement, drawUsual: (context: CanvasRenderingContext2D) => void
+): StrangeSignal => {
 	const context = canvas.getContext("2d")!;
 	const snow = Array.from({ length: 4 }, drawSnow);
 	const spare = createCanvas();
@@ -95,7 +99,7 @@ export const createStrangeSignal = (canvas: HTMLCanvasElement): StrangeSignal =>
 		draw: (seconds, isCalm) => {
 			const cut = seconds / CUT;
 			if (cut < 1) {
-				if (cut < 0.45) drawTestCard(context);
+				if (cut < 0.45) drawUsual(context);
 				else drawFace(context, 0, isCalm);
 				disturb(seconds, 1, isCalm);
 				cover(seconds, cut < 0.2 ? 0.45 : lerp(0.94, 0.24, smoothstep(cut, 0.75, 1)), isCalm);
@@ -112,10 +116,11 @@ export const createStrangeSignal = (canvas: HTMLCanvasElement): StrangeSignal =>
 			context.fillRect(0, ((time * 38) % (H + 40)) - 40, W, 26);
 		},
 		drawEnd: (seconds, isCalm) => {
-			drawTestCard(context);
+			drawUsual(context);
 			disturb(seconds, 1 - seconds, isCalm);
 			cover(seconds, (COMING_BACK - seconds) * 3, isCalm);
 		},
+		drawSnow: cover,
 		isSpeaking: (seconds) => seconds > CUT && !isGlimpse(seconds - CUT) && speech(seconds - CUT) > 0.2,
 	};
 };

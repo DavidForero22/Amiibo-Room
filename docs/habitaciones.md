@@ -153,11 +153,22 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Reloj de péndulo | Da las horas. Marca la hora real |
 | Cuadro | Se balancea en su clavo |
 | Lámpara de techo | Se enciende y se apaga |
-| Televisión | Se enciende y se apaga. Muestra la hora. A las 3:33 de la madrugada se enciende sola y, durante un minuto, sale otra cosa |
+| Televisión | Se enciende y se apaga. Muestra la hora. **Con una cinta**, se la traga, se enciende sola y pone su película en bucle. A las 3:33 de la madrugada, durante un minuto, sale otra cosa; después sigue la cinta |
+| Botón rojo de la televisión | Lanza la cinta fuera con fuerza |
 | Luz de las baldas de los discos | Se enciende y se apaga (desde 41 figuras) |
 | Luz de la balda de la televisión | Se enciende y se apaga (desde 45 figuras) |
 
-**Sueltos:** dos cojines y cuatro cartuchos.
+**Sueltos:** dos cojines y cuatro cintas.
+
+| Cinta | Qué se ve |
+|---|---|
+| El pato que surgió de la bañera | Un patito de goma gigante contra el ejército |
+| El Duelo | Dos pistoleros a las cinco en punto. Cada vez cae uno, al azar |
+| Gimnasia en casa | Cuatro ejercicios, y una alumna a la que no le sale ninguno |
+| El puente del grillo | Dos espadachines y un solo corte |
+
+Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y su sonido se compone al meter la cinta, sin vídeos ni audios que descargar. Para añadir una basta con otro archivo como `duel.ts` y una línea en `films/index.ts`: su cinta sale sola.
+
 **Pasos:** puertas a la cocina y al invernadero.
 
 ## Lavadero

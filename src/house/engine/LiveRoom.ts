@@ -113,13 +113,14 @@ export interface Tappable {
 	tap: () => void;
 }
 
-/** A fixed object that takes the figures let go over it. */
+/** A fixed object that takes what is let go over it: figures, or a kind of thing. */
 export interface Receiver {
 	label: TextKey;
-	/** Where the figure waits while it is held over it. */
+	/** Where the item waits while it is held over it. */
 	point: Vector3;
+	accepts: (item: Item) => boolean;
 	/** @returns false if it does not want it. */
-	take: (figure: Item) => boolean;
+	take: (item: Item) => boolean;
 }
 
 /** A place where a figure looks good, used to fill and tidy the room. */
@@ -584,11 +585,12 @@ export class LiveRoom implements RoomServices {
 		this.sound.whoosh(8);
 	}
 
-	private wire({ label, touch = [], outline = touch, isLocked = () => false, onTap, onFigureDropped, dropPoint, onFrame }: ObjectParts<unknown>) {
+	private wire({ label, touch = [], outline = touch, isLocked = () => false, onTap, onDropped, receives, dropPoint, onFrame }: ObjectParts<unknown>) {
 		if (onFrame) this.onFrame(onFrame);
-		if (!onTap && !onFigureDropped) return;
-		const receiver =
-			onFigureDropped && label && dropPoint ? { label, point: dropPoint, take: onFigureDropped } : undefined;
+		if (!onTap && !onDropped) return;
+		const accepts = ({ kind, figure }: Item) => (receives ? kind === receives : figure !== undefined);
+		const receiver: Receiver | undefined =
+			onDropped && label && dropPoint ? { label, point: dropPoint, accepts, take: onDropped } : undefined;
 		if (receiver) this.receivers.push(receiver);
 		const touchable: Touchable | undefined = onTap && { parts: meshesOf(outline), isLocked };
 		for (const part of meshesOf(touch)) {

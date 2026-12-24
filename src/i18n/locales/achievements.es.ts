@@ -24,7 +24,7 @@ const achievements = {
 	firstShot: { name: "Primer balonazo", how: "Lanza la pelota contra una ventana encendida." },
 	everyoneHome: { name: "Todos en casa", how: "Ve la fachada con todas sus ventanas iluminadas." },
 	notOutside: { name: "Fuera de casa", how: "Intenta dejar una figura a vivir en la calle." },
-	lastGame: { name: "Última partida", how: "Mete los cuatro cartuchos junto a la televisión encendida." },
+	movieNight: { name: "Sesión de cine", how: "Mira enteras las cuatro películas de la televisión del salón." },
 	cushionFort: { name: "Fuerte de cojines", how: "Apila los tres cojines uno sobre otro." },
 	pyjamaParty: { name: "Fiesta de pijamas", how: "Acuesta tres figuras sobre los cojines." },
 	unknownSignal: { name: "Señal desconocida", how: "Pilla la emisión de las 3:33 en la televisión del salón." },

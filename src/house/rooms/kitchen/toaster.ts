@@ -90,7 +90,7 @@ export const toaster = defineObject<{ color: number }, Appliance>((room, at, { c
 			if (!isBusy) void launchToast();
 		},
 		dropPoint: vec(x, top + 0.35, z),
-		onFigureDropped: (figure) => {
+		onDropped: (figure) => {
 			if (isBusy) return false;
 			void launchFigure(figure);
 			return true;

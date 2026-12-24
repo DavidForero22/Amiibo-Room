@@ -90,7 +90,7 @@ export const CATALOGUE = {
 		springs: silver(),
 		hearthWarmth: bronze(),
 		tooClose: silver(),
-		lastGame: silver(),
+		movieNight: silver(4),
 		unknownSignal: gold(),
 	},
 	arcade: {

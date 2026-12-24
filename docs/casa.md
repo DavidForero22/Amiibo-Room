@@ -176,7 +176,7 @@ Está terminada cuando:
 - La sombra se recalcula solo si algo se mueve, así que todo objeto suelto debe acabar parándose.
 - `engine/quality.ts` elige entre calidad alta, media y baja. Las habitaciones no saben en cuál están. En Opciones se puede fijar una (`ui/useQuality.ts`): entonces ya no baja sola, salvo si el navegador pierde el 3D.
 - `engine/graphics.ts` nota si el navegador dibuja sin la tarjeta gráfica. Entonces la casa empieza en calidad baja y un aviso (`ui/GraphicsHelp.tsx`) explica cómo activarla, una vez por visita. También está en «Opciones».
-- La cocina y el garaje están en el límite de órdenes de dibujo: lo que se añada debe compensarse.
+- La cocina, el garaje y el salón están en el límite de órdenes de dibujo: lo que se añada debe compensarse.
 - **Falta probarla en un teléfono real.**
 
 En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y todo lo que se arrastra, gira o agita tiene también un botón.

@@ -144,7 +144,7 @@ export const turntable = defineObject<TurntableOptions, TurntableApi>((room, at,
 			else void start();
 		},
 		dropPoint: vec(center.x, top + 0.35, z + 0.5),
-		onFigureDropped: (figure) => {
+		onDropped: (figure) => {
 			if (isRidden) return false;
 			void ride(figure);
 			return true;

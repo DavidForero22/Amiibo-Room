@@ -120,7 +120,7 @@ export const microwave = defineObject<object, Appliance>((room, at) => {
 			isBusy = false;
 		},
 		dropPoint: vec(cavity.x, base, front + 0.7),
-		onFigureDropped: (figure) => {
+		onDropped: (figure) => {
 			if (isBusy) return false;
 			void heatFigure(figure);
 			return true;

@@ -4,13 +4,17 @@ import {
 	MeshStandardMaterial,
 	PlaneGeometry,
 	PointLight,
+	Quaternion,
 	SRGBColorSpace,
-	type Vector3,
+	Vector3,
 } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { randomBetween } from "../../engine/math";
+import type { Item } from "../../engine/Item";
+import { easeInOutSoft, randomBetween, vec } from "../../engine/math";
+import { createPlayer } from "./player";
 import { COMING_BACK, createStrangeSignal, CUT } from "./strangeSignal";
-import { drawScreen, drawTestCard, SCREEN_SIZE } from "./televisionPicture";
+import { tape } from "./tape";
+import { drawScreen, SCREEN_SIZE } from "./televisionPicture";
 
 const CABINET = { width: 4.6, height: 1.1, depth: 1.5 };
 const SET = { width: 3.05, height: 2.45, depth: 1.35 };
@@ -18,8 +22,15 @@ const SET = { width: 3.05, height: 2.45, depth: 1.35 };
 const GLOW = { usual: 0x8ff0d0, snow: 0xb9bcc4, strange: 0xcfc98a };
 /** Seconds of the strange signal that have to be seen. */
 const ENOUGH = 10;
-/** Seconds between two pictures: a clock needs few, and the strange signal is a film. */
-const PACE = { usual: 0.4, film: 0.05 };
+/** Seconds between two pictures: a clock needs few, and a film twenty-five each second. */
+const PACE = { usual: 0.4, film: 0.04 };
+/** Seconds a tape takes to get to the slot and to go in. */
+const SWALLOW = { reach: 0.32, enter: 0.38 };
+/** How far out a tape is left, to see that there is one. */
+const PEEK = 0.09;
+/** Half of what a tape measures from the label to the back. */
+const HALF_TAPE = 0.28;
+const LYING = new Quaternion();
 
 /** The minute when something else comes in. */
 const isStrangeTime = () => {
@@ -33,12 +44,19 @@ interface TelevisionOptions {
 }
 
 interface TelevisionApi {
-	isOn: () => boolean;
-	/** Next to the set, on its cabinet or on the floor. */
-	isBeside: (point: Vector3) => boolean;
+	/** Puts a tape in the slot, after throwing out the one that was there. @returns false if it cannot now. */
+	insert: (item: Item) => boolean;
+	/** Throws the tape out, with force. */
+	eject: () => void;
+	hasTape: () => boolean;
+	/** Where the button to take the tape out goes. */
+	button: Vector3;
 }
 
-/** Old television on its cabinet, with a test card that tells the time. At 3:33 it comes on by itself, and it is not the test card. */
+/**
+ * Old television on its cabinet, with a slot for tapes. Without one there is a test
+ * card that tells the time. At 3:33 something else cuts in, whatever was on.
+ */
 export const television = defineObject<TelevisionOptions, TelevisionApi>((room, at, { cabinet, doors }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
@@ -64,7 +82,7 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 		[set.x - 0.95, base + SET.height + 0.02, set.z + 0.1], [set.x + 0.95, base + SET.height + 0.02, set.z + 0.1], 2
 	);
 
-	const screenAt = { x: set.x - 0.18, y: set.y + 0.04 };
+	const screenAt = { x: set.x - 0.18, y: set.y + 0.12 };
 	room.decor(materials.box(2.5, 2.02, 0.12, 0.05), materials.plastic(0x151413), [screenAt.x, screenAt.y, front]);
 	const { canvas, texture } = createScreen();
 	materials.keep(texture);
@@ -76,6 +94,12 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	});
 
 	const knobs = materials.matte(0x6f675b);
+	const slot = { x: screenAt.x, y: base + 0.18 };
+	const flat = { castShadow: false };
+	room.decor(materials.box(2.5, 0.28, 0.1, 0.04), materials.plastic(0x151413), [screenAt.x, slot.y, front]);
+	room.decor(materials.box(0.84, 0.22, 0.02, 0.01), knobs, [slot.x, slot.y, front + 0.05], flat);
+	room.decor(materials.box(0.72, 0.16, 0.02, 0.01), materials.matte(0x050505), [slot.x, slot.y, front + 0.055], flat);
+
 	const knobX = set.x + 1.3;
 	const dial = room.decor(materials.cylinder(0.13, 0.13, 0.12), knobs, [knobX, set.y + 0.72, front + 0.045], {
 		rotation: [Math.PI / 2, 0, 0],
@@ -83,9 +107,13 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	const mark = new Mesh(materials.box(0.04, 0.05, 0.2, 0.01), materials.plastic(0xe0452f));
 	mark.position.y = 0.06;
 	dial.add(mark);
-	room.decor(materials.cylinder(0.13, 0.13, 0.12), knobs, [knobX, set.y + 0.27, front + 0.045], {
-		rotation: [Math.PI / 2, 0, 0],
+	// Up here, because figures on the coffee table hide what is lower. Under it, the sign that everybody knows
+	const button = vec(knobX, set.y + 0.32, front + 0.04);
+	const cream = materials.matte(0xf3e3c8);
+	room.decor(materials.cylinder(0.06, 0.06, 0.02, 3), cream, [knobX, button.y - 0.2, front + 0.005], {
+		...flat, rotation: [Math.PI / 2, Math.PI, 0],
 	});
+	room.decor(materials.box(0.11, 0.022, 0.02, 0.005), cream, [knobX, button.y - 0.265, front + 0.005], flat);
 	for (let i = 0; i < 6; i++) {
 		room.decor(materials.box(0.3, 0.03, 0.03, 0.01), materials.matte(0x111111), [knobX, base + 0.45 + i * 0.09, front + 0.015], {
 			castShadow: false,
@@ -97,7 +125,53 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	const power = room.switchable({ lights: [light] });
 	let untilNextDraw = 0;
 
-	const signal = createStrangeSignal(canvas);
+	const player = createPlayer(room);
+	const signal = createStrangeSignal(canvas, player.draw);
+	/** The tape in the slot. */
+	let loaded: Item | undefined;
+	let isBusy = false;
+	const inside = vec(slot.x, slot.y, front + 0.055 + PEEK - HALF_TAPE);
+	const outside = inside.clone().setZ(front + HALF_TAPE + 0.1);
+
+	const eject = () => {
+		if (!loaded) return room.sound.tick();
+		loaded.put(outside, LYING);
+		loaded.launch(
+			vec(randomBetween(-2.6, 2.6), randomBetween(5, 7), randomBetween(12, 15)),
+			vec(randomBetween(-9, -4), randomBetween(-5, 5), randomBetween(-4, 4))
+		);
+		loaded = undefined;
+		player.unload();
+		untilNextDraw = 0;
+		room.sound.clunk();
+		room.sound.pop();
+		room.sound.whoosh(16);
+		room.camera.shake(0.12);
+	};
+	const swallow = async (item: Item) => {
+		const { film } = room.getAll(tape).find((one) => one.item === item)!;
+		const from = { position: item.position.clone(), rotation: item.rotation.clone() };
+		const isThere = await item.guideAlong(SWALLOW.reach, (t) =>
+			item.put(from.position.clone().lerp(outside, t), from.rotation.clone().slerp(LYING, t)), easeInOutSoft);
+		if (!isThere) return;
+		if (loaded) eject();
+		room.sound.knock("plastic", 3);
+		if (!(await item.guideAlong(SWALLOW.enter, (t) => item.put(outside.clone().lerp(inside, t), LYING), easeInOutSoft))) return;
+		loaded = item;
+		item.isStowed = true;
+		room.moveShadows();
+		room.sound.clunk();
+		player.load(film);
+		if (!power.on) power.toggle();
+		untilNextDraw = 0;
+	};
+	const insert = (item: Item) => {
+		if (isBusy || item.isGuided) return false;
+		isBusy = true;
+		void swallow(item).finally(() => (isBusy = false));
+		return true;
+	};
+
 	let isStrange = false;
 	/** Seconds since the strange signal cut in, and since it was over. */
 	let onAir = 0;
@@ -108,6 +182,7 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 		if (isStrange !== isStrangeTime()) {
 			isStrange = !isStrange;
 			untilNextDraw = onAir = nextSyllable = 0;
+			player.pause();
 			if (isStrange && !power.on) {
 				power.toggle();
 				room.sound.clunk();
@@ -126,11 +201,13 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	const draw = () => {
 		const { reducedMotion } = room.tweens;
 		const isBack = over >= COMING_BACK;
-		light.color.set(isStrange ? (onAir < CUT ? GLOW.snow : GLOW.strange) : isBack ? GLOW.usual : GLOW.snow);
+		light.color.set(isStrange ? (onAir < CUT ? GLOW.snow : GLOW.strange) : isBack ? player.glow() ?? GLOW.usual : GLOW.snow);
 		drawScreen(canvas, power.on ? (context) => {
 			if (isStrange) signal.draw(onAir, reducedMotion);
-			else if (isBack) drawTestCard(context);
+			else if (isBack) player.draw(context);
 			else signal.drawEnd(over, reducedMotion);
+			const snow = isStrange ? 0 : player.snow();
+			if (snow > 0) signal.drawSnow(room.time, snow, reducedMotion);
 		} : undefined);
 		texture.needsUpdate = true;
 	};
@@ -138,20 +215,25 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	return {
 		label: "house.livingRoom.objects.television",
 		touch: [shell, screen],
+		receives: "tape",
+		onDropped: insert,
+		dropPoint: outside.clone().setZ(outside.z + 0.25),
 		onTap: () => {
 			power.toggle();
+			player.pause();
 			untilNextDraw = onAir = nextSyllable = 0;
 			room.sound.clunk();
 			if (isStrange && power.on) room.sound.snow(CUT);
 		},
 		onFrame: (dt) => {
 			watch(dt);
+			if (power.on && !isStrange) player.play(dt);
 			untilNextDraw -= dt;
 			if (untilNextDraw > 0) return;
-			untilNextDraw = isStrange || over < COMING_BACK ? PACE.film : PACE.usual;
+			untilNextDraw = isStrange || over < COMING_BACK || player.isPlaying() ? PACE.film : PACE.usual;
 			draw();
 		},
-		api: { isOn: () => power.on, isBeside: (point) => Math.hypot(point.x - x, point.z - z) < CABINET.width / 2 + 0.3 },
+		api: { insert, eject, hasTape: () => loaded !== undefined, button },
 	};
 });
 

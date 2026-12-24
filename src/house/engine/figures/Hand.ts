@@ -105,8 +105,8 @@ export class Hand {
 		if (over?.isFlat) return this.aimAtBase(over);
 		this.setSwap(undefined);
 		hold.base = undefined;
-		const receiver = hold.item.figure && (obstacle?.object.userData.receiver as Receiver | undefined);
-		if (receiver) return this.aimAtReceiver(receiver);
+		const receiver = obstacle?.object.userData.receiver as Receiver | undefined;
+		if (receiver?.accepts(hold.item)) return this.aimAtReceiver(receiver);
 		hold.receiver = undefined;
 		if (!obstacle) {
 			hold.surface = undefined;
@@ -125,7 +125,7 @@ export class Hand {
 		}
 	}
 
-	/** Aims at an object that takes figures. */
+	/** Aims at an object that takes it. */
 	aimAtReceiver(receiver: Receiver) {
 		const { hold } = this;
 		if (!hold) return;

@@ -131,7 +131,7 @@ export class KeyboardInput {
 	private changeSurface(direction: number) {
 		const { hand, room, say } = this.context;
 		const byHeight = [...room.surfaces].sort((a, b) => a.y - b.y || a.left - b.left);
-		const goals = [...byHeight, ...room.receivers];
+		const goals = [...byHeight, ...room.receivers.filter((receiver) => receiver.accepts(hand.held!))];
 		const aimed = hand.receiver ?? hand.surface;
 		const current = aimed ? goals.indexOf(aimed) : 0;
 		const goal = goals[(current + direction + goals.length) % goals.length];

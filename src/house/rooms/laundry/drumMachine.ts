@@ -194,7 +194,7 @@ export const drumMachine = defineObject<DrumMachineOptions, DrumMachineApi>((roo
 			isBusy = false;
 		},
 		dropPoint: vec(at.x, at.y + 0.45, front + 0.8),
-		onFigureDropped: (figure) => {
+		onDropped: (figure) => {
 			if (isBusy) return false;
 			void washFigure(figure);
 			return true;

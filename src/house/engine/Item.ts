@@ -20,7 +20,7 @@ const REST = { distance: 0.06, angle: 0.1, seconds: 1.2 };
 
 /** What a loose thing is, for those who look for it in the room. */
 export type ItemKind =
-	| "apple" | "ball" | "cactus" | "cartridge" | "cushion" | "duck" | "mug" | "orange" | "paper" | "socks" | "toast" | "tyre";
+	| "apple" | "ball" | "cactus" | "cartridge" | "cushion" | "duck" | "mug" | "orange" | "paper" | "socks" | "tape" | "toast" | "tyre";
 
 /** Who sent it flying. */
 export type Thrower = "hand" | "toaster";
@@ -73,6 +73,8 @@ export class Item {
 	/** Carried or flying: moves by hand and collides with nothing. */
 	isGuided = false;
 	isHeld = false;
+	/** Guided, but put away inside something: it stays still until it is let go. */
+	isStowed = false;
 	isRemoved = false;
 	/** On its way out: it no longer counts as being in the room. */
 	isLeaving = false;
@@ -124,7 +126,7 @@ export class Item {
 	}
 
 	get isMoving() {
-		return this.isGuided || this.squash > 0 || !this.body.isSleeping();
+		return (this.isGuided ? !this.isStowed : !this.body.isSleeping()) || this.squash > 0;
 	}
 
 	/** 1 standing, 0 lying down, -1 head down. */
@@ -179,6 +181,7 @@ export class Item {
 
 	guide(on: boolean) {
 		this.isGuided = on;
+		this.isStowed = false;
 		// Whatever flight there was is over
 		this.heading = undefined;
 		this.mesh.scale.setScalar(1);

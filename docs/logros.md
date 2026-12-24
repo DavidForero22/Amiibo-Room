@@ -59,7 +59,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Que se haga la luz** se consigue cuarto a cuarto: hay que haber visto encendidas todas las lámparas de cada uno, no todas a la vez.
 - **Te estás haciendo mayor** cuenta los cuartos de dentro, así que llega con el salón.
 - **Nómada** cuenta también el cuarto del que sale la figura la primera vez.
-- **Última partida** pide sacar antes los cartuchos, porque empiezan junto a la televisión.
+- **Sesión de cine** cuenta cada película cuando se ha visto entera con la televisión encendida, aunque sea en varios ratos de la misma visita al salón. Las ya vistas se guardan.
 - **Mudanza** vale por una puerta, por el mapa o con el cajón.
 
 ## Toda la casa
@@ -154,7 +154,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Muelles | Sienta tú a tres figuras en el sofá y lánzalas a la vez. | Plata |
 | Calor de hogar | Coloca tú tres figuras en la repisa y aviva el fuego. | Bronce |
 | Demasiado cerca | Lanza un cojín contra la chimenea con el fuego avivado. | Plata |
-| Última partida | Mete los cuatro cartuchos junto a la televisión encendida. | Plata |
+| Sesión de cine | Mira enteras las cuatro películas de la televisión del salón. | Plata |
 | Señal desconocida | Pilla la emisión de las 3:33 en la televisión del salón. | Oro |
 
 ## Sala recreativa

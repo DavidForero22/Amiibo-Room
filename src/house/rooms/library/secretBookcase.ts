@@ -102,7 +102,7 @@ export const redBook = defineObject<{ side: Side; color: number }>((room, _at, {
 		touch: [cover, reach],
 		outline: [cover],
 		// Carrying a figure past must not give it away
-		onFigureDropped: isOpen && !isNew ? passage.onFigureDropped : undefined,
+		onDropped: isOpen && !isNew ? passage.onDropped : undefined,
 		onTap: () => {
 			void pull();
 			if (room.passage(side).isOpen) room.achieve("secretPassage");

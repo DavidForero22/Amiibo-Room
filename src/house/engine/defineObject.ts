@@ -1,14 +1,14 @@
 import type { Object3D, Vector3 } from "three";
 import { vec, type Triple } from "./math";
-import type { Item } from "./Item";
+import type { Item, ItemKind } from "./Item";
 import type { LiveRoom } from "./LiveRoom";
 import type { TextKey } from "./text";
 
 /** What an object answers to. Each one implements only what it needs. */
 export interface ObjectParts<Api = undefined> {
-	/** Translated name, for the keyboard and screen readers. Needed with `onTap` and `onFigureDropped`. */
+	/** Translated name, for the keyboard and screen readers. Needed with `onTap` and `onDropped`. */
 	label?: TextKey;
-	/** The meshes that react to a tap or to a figure let go over them. */
+	/** The meshes that react to a tap or to something let go over them. */
 	touch?: Object3D[];
 	onTap?: () => void;
 	/** What is outlined under the pointer, if it is not the same as `touch`. */
@@ -16,8 +16,10 @@ export interface ObjectParts<Api = undefined> {
 	/** It cannot be used yet: its outline is grey. */
 	isLocked?: () => boolean;
 	/** A figure was let go over it. @returns false to send it back where it was. */
-	onFigureDropped?: (figure: Item) => boolean;
-	/** Where a figure waits while it is held over the object. */
+	onDropped?: (item: Item) => boolean;
+	/** What it takes with `onDropped`, if it is not figures. */
+	receives?: ItemKind;
+	/** Where it waits while it is held over the object. */
 	dropPoint?: Vector3;
 	/** Every frame, with the seconds since the last one. */
 	onFrame?: (dt: number) => void;
