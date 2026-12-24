@@ -64,9 +64,22 @@ Todas las claves se declaran en `src/storageKeys.ts` con el prefijo `amiibo-room
 
 Si el navegador no deja guardar, `src/storage.ts` lo guarda en memoria mientras la página esté abierta y la casa lo avisa. «Borrar todo» se hace al volver a cargar la página, antes de leer nada, porque la casa se guarda al salir. Una clave nueva se borra sola, pero hay que contarla en `ui/PrivacyNotice.tsx`, igual que un servidor nuevo.
 
+Si la colección guardada no se puede leer, `src/logic/collection.ts` aparta una copia intacta, la casa se abre con lo que se salve y en Opciones se puede descargar lo dañado.
+
 ### Formato de exportación
 
-Una exportación es un array JSON de figuras. Al importar, cada elemento debe tener `head`, `tail`, `name`, `image` y `gameSeries`. Si una imagen no es del proyecto AmiiboAPI, se cambia por la suya, para que un archivo no elija a qué servidores llama la web.
+Una exportación es `{ app, version, figures, house }` (`src/logic/backup.ts`). `house` lleva dónde está cada figura, los logros, los descubrimientos, los cuartos visitados y los récords. También se acepta el formato antiguo, un array de figuras.
+
+- Cada figura debe tener `head`, `tail`, `name`, `image` y `gameSeries`. Las repetidas se quitan.
+- Si una imagen no es del proyecto AmiiboAPI, se cambia por la suya, para que un archivo no elija a qué servidores llama la web.
+- Lo de la casa se guarda al volver a cargar la página, como «Borrar todo», y lo validan sus lectores, en `src/house/state`.
+
+## Seguridad y comprobaciones
+
+- `vercel.json` pone las cabeceras de seguridad. Un servidor nuevo hay que añadirlo a `connect-src` o `img-src`, o el navegador lo bloqueará en la web publicada. En desarrollo no se aplican.
+- Los scripts en línea van con su huella. Si uno cambia, `scripts/securityPolicy.ts` detiene la compilación y dice cuál poner.
+- `.github/workflows/check.yml` pasa el lint y la compilación en cada pull request. `.github/dependabot.yml` propone actualizaciones una vez al mes.
+- Si la aplicación falla al dibujarse, sale `src/pages/Crashed.tsx`, que permite exportar la colección o borrar todo.
 
 ## Pantallas de carga
 

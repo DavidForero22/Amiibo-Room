@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "@fontsource/dotgothic16/latin.css";
-import { useAmiibo } from "../context/AmiiboContext";
-import { useMotion } from "../context/MotionContext";
+import { useAmiibo } from "../context/useAmiibo";
+import { useMotion } from "../context/useMotion";
 import type { Figure } from "../house/engine/figures/figure";
 import { graphics } from "../house/engine/graphics";
 import type { Carry } from "../house/engine/HouseEngine";
@@ -46,6 +46,7 @@ import { useSwitch } from "../house/ui/useSwitch";
 import { useWrittenMoves } from "../house/ui/useWrittenMoves";
 import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
+import { hasNewDamage, readDamaged } from "../logic/collection";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
 import { CODE_URL, GUIDE_URLS } from "../seo/pages";
@@ -75,6 +76,8 @@ const House = () => {
 	const [isSlownessTold, setIsSlownessTold] = useState(
 		() => graphics() !== "software" || session.getItem(STORAGE_KEYS.houseGraphicsSeen) !== null
 	);
+	/** Said on finding it, and until there are figures again. */
+	const [isDamaged] = useState(() => readDamaged() !== null);
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
 	const tag = useRef<HTMLDivElement>(null);
@@ -236,6 +239,9 @@ const House = () => {
 				<h1>{t(status === "failed" ? "common.appName" : title)}</h1>
 				{status === "ready" && <p>{count}</p>}
 				{status === "ready" && !isOnShow && !isSaving && <p className="house-hint">{t("house.ui.unsaved")}</p>}
+				{status === "ready" && !isOnShow && isDamaged && (collected === 0 || hasNewDamage()) && (
+					<p className="house-hint" role="alert">{t("house.ui.damaged")}</p>
+				)}
 				{status === "ready" && !isOnShow && (
 					<RoomStatus
 						notice={notice}

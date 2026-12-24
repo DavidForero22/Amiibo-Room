@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAmiibo, type Amiibo } from "../context/AmiiboContext";
+import type { Amiibo } from "../context/AmiiboContext";
+import { useAmiibo } from "../context/useAmiibo";
 import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 import {

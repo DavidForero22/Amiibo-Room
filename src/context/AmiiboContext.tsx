@@ -1,7 +1,9 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
-import { isAmiiboList, withKnownImages } from "../logic/utils";
-import { local } from "../storage";
+import React, { useState, useEffect } from "react";
+import { createBackup, download, valuesOf, type HouseParts } from "../logic/backup";
+import { readCollection } from "../logic/collection";
+import { askRestore, isSaving, local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
+import { AmiiboContext } from "./useAmiibo";
 
 /**
  * Represents the structure of an Amiibo object.
@@ -26,30 +28,6 @@ export interface Amiibo {
 	unlockedAt?: string;
 	isFavorite?: boolean;
 }
-
-export type ImportResult =
-	| { status: "ok"; list: Amiibo[] }
-	| { status: "invalid" | "read" };
-
-/**
- * Defines the shape of the Context.
- * Includes state access and methods for data manipulation.
- */
-interface AmiiboContextType {
-	userAmiibos: Amiibo[];
-	unlockAmiibo: (amiibo: Amiibo) => void;
-
-	// Data Management Methods (Import/Export)
-	exportCollection: () => boolean;
-	/** Reads and validates an export without touching the saved collection. */
-	parseImportFile: (file: File) => Promise<ImportResult>;
-	/** Replaces the saved collection, or deletes it with an empty list (callers confirm first). */
-	replaceCollection: (list: Amiibo[]) => void;
-}
-
-const AmiiboContext = createContext<AmiiboContextType | undefined>(undefined);
-
-const readCollection = (): Amiibo[] => JSON.parse(local.getItem(STORAGE_KEYS.collection) ?? "[]");
 
 /**
  * Provider component.
@@ -88,64 +66,18 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 		saveToStorage(newList);
 	};
 
-	/**
-	 * Logic to export data to a JSON file.
-	 * Handles Blob creation and DOM anchor manipulation.
-	 * @returns {boolean} True if export started, false if no data to export.
-	 */
 	const exportCollection = (): boolean => {
 		if (userAmiibos.length === 0) return false;
-
-		const dataStr = JSON.stringify(userAmiibos, null, 2);
-		const blob = new Blob([dataStr], { type: "application/json" });
-		const url = URL.createObjectURL(blob);
-
-		const link = document.createElement("a");
-		link.href = url;
-		link.download = `amiibo-room-collection-${new Date()
-			.toISOString()
-			.slice(0, 10)}.json`;
-		document.body.appendChild(link);
-		link.click();
-		document.body.removeChild(link);
-
+		download("collection", createBackup(userAmiibos));
 		return true;
 	};
 
-	/**
-	 * Reads a JSON export and validates it. Nothing is saved: replacing the
-	 * collection is destructive, so the caller confirms and then calls
-	 * `replaceCollection`.
-	 */
-	const parseImportFile = (file: File): Promise<ImportResult> => {
-		return new Promise((resolve) => {
-			const reader = new FileReader();
-
-			reader.onload = (event) => {
-				try {
-					const json: unknown = JSON.parse(event.target?.result as string);
-					if (isAmiiboList(json)) {
-						resolve({ status: "ok", list: json.map(withKnownImages) });
-					} else {
-						console.error("Invalid format: not an Amiibo list");
-						resolve({ status: "invalid" });
-					}
-				} catch (error) {
-					console.error("Error parsing JSON", error);
-					resolve({ status: "invalid" });
-				}
-			};
-
-			reader.onerror = () => {
-				console.error("Error reading file");
-				resolve({ status: "read" });
-			};
-
-			reader.readAsText(file);
-		});
+	const replaceCollection = (list: Amiibo[], house?: HouseParts | null) => {
+		saveToStorage(list);
+		// With the figures back, what could not be read is of no use
+		if (list.length > 0) local.removeItem(STORAGE_KEYS.damagedCollection);
+		if (house && isSaving) askRestore(valuesOf(house));
 	};
-
-	const replaceCollection = (list: Amiibo[]) => saveToStorage(list);
 
 	return (
 		<AmiiboContext.Provider
@@ -153,21 +85,10 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 				userAmiibos,
 				unlockAmiibo,
 				exportCollection,
-				parseImportFile,
 				replaceCollection,
 			}}
 		>
 			{children}
 		</AmiiboContext.Provider>
 	);
-};
-
-/**
- * Hook to consume the Amiibo Context.
- */
-export const useAmiibo = () => {
-	const context = useContext(AmiiboContext);
-	if (!context)
-		throw new Error("useAmiibo must be used within an AmiiboProvider");
-	return context;
 };

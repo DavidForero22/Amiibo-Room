@@ -20,7 +20,7 @@ const read = (): { won: Won; steps: Map<string, Steps> } => {
 		const won = isRecord(stored.won) ? stored.won : {};
 		const steps = isRecord(stored.steps) ? stored.steps : {};
 		return {
-			won: Object.fromEntries(Object.entries(won).filter(([id, date]) => id in ACHIEVEMENTS && typeof date === "string")),
+			won: Object.fromEntries(Object.entries(won).filter(([id, date]) => Object.hasOwn(ACHIEVEMENTS, id) && typeof date === "string" && !Number.isNaN(Date.parse(date)))),
 			steps: new Map(Object.entries(steps).filter((entry): entry is [string, Steps] => isSteps(entry[1]))),
 		};
 	} catch {

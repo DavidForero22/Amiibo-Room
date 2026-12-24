@@ -13,8 +13,11 @@ type Placement = { room: Home } & Partial<FigurePlace>;
 /** More than these in one room would be too much for a phone. */
 const MAX_IN_ROOM = 30;
 
+/** In metres, farther than any room reaches: only a damaged file says so. */
+const FAR = 100;
+
 const isNumbers = (value: unknown, length: number) =>
-	Array.isArray(value) && value.length === length && value.every(Number.isFinite);
+	Array.isArray(value) && value.length === length && value.every((one) => Number.isFinite(one) && Math.abs(one) < FAR);
 
 const isPlacement = (value: unknown): value is Placement => {
 	if (typeof value !== "object" || value === null) return false;

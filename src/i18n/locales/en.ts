@@ -457,9 +457,11 @@ const en = {
 			countdownSr_other: "about {{count}} minutes",
 			complete: "Every figure has a home.",
 			retry: "Try again",
+			drawing: "Fetching the parcel…",
 			error: {
 				network: "Check your internet connection, then try again. Your two-hour wait hasn't started.",
 				server: "The Amiibo database is unavailable right now. Try again in a moment; your wait hasn't started.",
+				timeout: "The Amiibo database is taking too long to answer. Try again in a moment; your wait hasn't started.",
 				unknown: "Nothing was lost. Try opening the gift again.",
 			},
 			notify: "Turn on gift notifications",
@@ -523,7 +525,11 @@ const en = {
 				no: "Keep it",
 			},
 			export: "Export",
-			exported: "Collection exported as a .json file.",
+			exported: "Backup saved as a .json file: figures and where they are, achievements, discoveries and records.",
+			damaged: {
+				body: "There was a saved collection that couldn't be read. It is kept apart, just as it was, and you can download it in case it can be recovered.",
+				download: "Download the damaged data",
+			},
 			import: "Import",
 			importError: {
 				invalid: "That file isn't an Amiibo Room export. Choose a .json file saved from this site.",
@@ -537,6 +543,7 @@ const en = {
 				deleteYes: "Delete collection",
 				replaceTitle: "Replace your collection?",
 				replaceBody: "Your current collection ({{current}}) will be replaced by the one in the file ({{incoming}}). This can't be undone. Export your collection first if you want a backup.",
+				replaceAllBody: "Your current collection ({{current}}) will be replaced by the one in the file ({{incoming}}), along with where each figure is, your achievements, discoveries and records. This can't be undone. Export your collection first if you want a backup.",
 				replaceYes: "Replace collection",
 				no: "Keep my collection",
 			},
@@ -575,6 +582,13 @@ const en = {
 			farther: "Farther",
 			throw: "Throw",
 			putBack: "Put it back",
+			damaged: "Your saved collection couldn't be read. You will find it in Options, in case it can be recovered. If you have a backup, import it there.",
+			crashed: {
+				title: "Something broke in the house.",
+				body: "Load the page again. If nothing changes, save a copy of your collection and erase what is saved to start over.",
+				reload: "Load again",
+				export: "Export my collection",
+			},
 			failed: {
 				title: "The room can't be shown here.",
 				body: "This browser couldn't start the 3D view, or ran out of memory. Your figures are safe.",

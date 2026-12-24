@@ -3,13 +3,14 @@ import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
 import './styles/main.css'
 import { downloadApp } from './download'
 import { advance, playIntro, uncover } from './intro'
-import { eraseIfAsked } from './storage'
+import { eraseIfAsked, restoreIfAsked } from './storage'
 
 /**
  * Application Entry Point. It is kept small so that the intro starts at once
  * and plays while the application arrives.
  */
 eraseIfAsked()
+restoreIfAsked()
 playIntro()
 
 /** The rest of the wait is for the first room. */

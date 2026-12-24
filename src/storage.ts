@@ -56,3 +56,21 @@ export const eraseIfAsked = () => {
 		// Blocked too, so there is nothing in it
 	}
 };
+
+/**
+ * Saves each value under its key, or removes it if it is null, when the page
+ * loads again: until then, the house would write over them on its way out.
+ */
+export const askRestore = (values: Record<string, string | null>) =>
+	session.setItem(STORAGE_KEYS.restoreAsked, JSON.stringify(values));
+
+/** Call it before anything is read. */
+export const restoreIfAsked = () => {
+	const asked = session.getItem(STORAGE_KEYS.restoreAsked);
+	if (asked === null) return;
+	session.removeItem(STORAGE_KEYS.restoreAsked);
+	for (const [key, value] of Object.entries(JSON.parse(asked) as Record<string, string | null>)) {
+		if (value === null) local.removeItem(key);
+		else local.setItem(key, value);
+	}
+};

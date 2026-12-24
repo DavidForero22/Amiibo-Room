@@ -171,3 +171,39 @@ Ahora, sin WebGL, los dos idiomas muestran la descripción y los enlaces. La pá
 5. Pasar las dos direcciones por la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results). Puede que no ofrezca ninguno, porque la web no tiene valoraciones, pero no debe dar errores de sintaxis.
 6. Comprobar que `/house` y `/unlock` llevan a la portada, y que una dirección inventada da un 404.
 7. Compartir el enlace en un chat privado para ver la imagen. En LinkedIn se puede usar su [Post Inspector](https://www.linkedin.com/post-inspector/).
+
+## Fase 5. Seguridad y operación
+
+Revisada el 2026-12-24 sobre el commit `ec44f75`, con la web compilada. La tabla recoge lo que se encontró; las seis soluciones ya están aplicadas.
+
+Sin comprobar: la doble verificación de GitHub y Vercel y los permisos de Vercel, que solo ve quien tiene las cuentas, y la nota de securityheaders.com, que pide publicar.
+
+| ID | Estado | Evidencia | Acción |
+|---|---|---|---|
+| SEG-01 HTTPS y cabeceras | ⚠️ | HTTPS y `Strict-Transport-Security` correctos. Faltan las demás cabeceras. Una política de contenido estricta, probada en local, no bloqueó nada: cuarto, fotos, telescopio, tiempo, exportar, importar y página 404 | Añadirlas (G1) |
+| SEG-02 Secretos | ✅ | Una búsqueda por patrones no encontró claves en la historia de git ni en `dist/`. En GitHub están desactivadas la búsqueda de secretos y la protección de `main` | Activarlas (G6) |
+| SEG-03 Dependencias | ❌ | 0 avisos en lo que llega a quien visita la web. 18 en las herramientas de desarrollo (2 críticos, 11 altos), uno de los críticos en Vite. Dependabot desactivado y sin comprobaciones automáticas | Actualizar y automatizar (G5) |
+| SEG-04 Copia de seguridad | ⚠️ | Exportar, borrar e importar devuelve los mismos datos de 25 figuras, y se aceptan colecciones antiguas sin `imgwebp`. La copia no incluye logros, colocación, lugares descubiertos ni marcas. Se aceptan figuras repetidas | Copia completa (G4) |
+| SEG-04 Datos dañados | ❌ | Si la colección guardada no se puede leer, la pantalla se queda en negro, también al recargar. Los otros seis datos probados dañados no impiden entrar | Que no bloquee la casa (G2) |
+| SEG-05 Caídas | ⚠️ | Sin red, o con error 500 de AmiiboAPI, hay un mensaje claro y la espera no empieza. Si AmiiboAPI no contesta, el paquete no reacciona ni avisa, porque la petición no tiene límite de tiempo. Sin fotos se puede abrir el paquete | Límite y aviso (G3) |
+| SEG-05 Errores y avisos | ❌ | Un fallo de la aplicación al dibujarse no tiene pantalla de error. Nadie avisa si la web cae | G2 y G6 |
+
+### Soluciones aplicadas
+
+- **G1.** Añadir en `vercel.json` la política de contenido, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y el bloqueo de marcos. La compilación falla si cambia un script en línea y su huella no se actualiza.
+- **G2.** Entrar aunque la colección esté dañada, guardando aparte lo que no se pudo leer, y mostrar una pantalla de error con salida en lugar del negro.
+- **G3.** Límite de 10 segundos para AmiiboAPI, y que el botón diga que está buscando el paquete.
+- **G4.** Que la copia incluya también logros, colocación, descubrimientos y marcas. Las copias antiguas siguen valiendo y las figuras repetidas se quitan.
+- **G5.** Actualizar las herramientas con avisos, activar las propuestas mensuales de Dependabot y comprobar lint y compilación en cada pull request. Incluye corregir los 2 errores de lint que ya había.
+- **G6.** Escribir los pasos que piden cuenta: doble verificación, búsqueda de secretos, protección de `main`, permisos de Vercel y un monitor gratuito de caídas.
+
+Con las cabeceras puestas en local se recorrieron las trece estancias y se usaron los objetos del dormitorio, el baño y los recreativos: nada bloqueado. `npm audit` da 0 avisos.
+
+### Pasos con tu cuenta
+
+1. **GitHub, tu cuenta:** en Settings → Password and authentication, activar la doble verificación. En Settings → Emails, marcar **Keep my email addresses private** y **Block command line pushes that expose my email**. Después, usar en este equipo la dirección `noreply` que muestra esa página: `git config --global user.email "..."`. Los commits anteriores conservan el correo.
+2. **GitHub, el repositorio:** en Settings → Advanced Security, activar Dependabot alerts, Dependabot security updates, Secret Protection y Push protection.
+3. **GitHub, la rama `main`:** en Settings → Rules → Rulesets, crear una regla para `main` que exija pull request y la comprobación `check`, y que impida borrarla y forzar cambios. La comprobación aparece en la lista después de la primera pull request.
+4. **Vercel:** activar la doble verificación en la cuenta y revisar en el equipo que no haya miembros ni integraciones de más.
+5. **Aviso de caídas:** dar de alta `https://amiiboroom.vercel.app/` en un monitor gratuito, por ejemplo [UptimeRobot](https://uptimerobot.com/), con aviso por correo.
+6. **Tras publicar:** pasar la web por [securityheaders.com](https://securityheaders.com/) y [HTTP Observatory](https://developer.mozilla.org/en-US/observatory), y abrir la casa con la consola del navegador a la vista: no debe salir ningún aviso de «Content Security Policy».

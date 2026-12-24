@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IconType } from "react-icons";
 import { IoGridOutline, IoPulseOutline, IoSettingsOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
-import { useMotion } from "../../context/MotionContext";
+import { useMotion } from "../../context/useMotion";
 import { STORAGE_KEYS } from "../../storageKeys";
 import type { HouseEngine } from "../engine/HouseEngine";
 import LetterKey from "./LetterKey";

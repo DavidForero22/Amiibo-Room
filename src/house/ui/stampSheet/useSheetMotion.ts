@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { useMotion } from "../../../context/MotionContext";
+import { useMotion } from "../../../context/useMotion";
 
 const MOVE = { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)" };
 

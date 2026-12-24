@@ -1,15 +1,8 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../storageKeys";
+import { MotionContext } from "./useMotion";
 
 const OS_QUERY = "(prefers-reduced-motion: reduce)";
-
-interface MotionContextType {
-    /** True when animations are reduced (user choice, else the OS setting). */
-    reduceMotion: boolean;
-    toggleMotion: () => void;
-}
-
-const MotionContext = createContext<MotionContextType | undefined>(undefined);
 
 /** The user's saved choice, or null when they have not made one. */
 const readStored = (): boolean | null => {
@@ -60,10 +53,4 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             {children}
         </MotionContext.Provider>
     );
-};
-
-export const useMotion = () => {
-    const context = useContext(MotionContext);
-    if (!context) throw new Error("useMotion must be used within a MotionProvider");
-    return context;
 };

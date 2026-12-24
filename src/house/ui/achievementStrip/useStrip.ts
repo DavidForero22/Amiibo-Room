@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { useMotion } from "../../../context/MotionContext";
+import { useMotion } from "../../../context/useMotion";
 import { ACHIEVEMENTS, type AchievementId } from "../../achievements/catalogue";
 import { printedStamp, RARITIES } from "../../achievements/stamps/stamp";
 import type { Sound } from "../../engine/sound";

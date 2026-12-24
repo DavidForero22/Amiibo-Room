@@ -5,7 +5,7 @@ import { isSightId, type SightId } from "../telescope/sights";
 export type Discoveries = ReadonlyMap<SightId, number>;
 
 const isDiscovery = (entry: unknown): entry is [SightId, number] =>
-	Array.isArray(entry) && isSightId(entry[0]) && Number.isFinite(entry[1]);
+	Array.isArray(entry) && isSightId(entry[0]) && typeof entry[1] === "number" && !Number.isNaN(new Date(entry[1]).getTime());
 
 export const readDiscoveries = (): Discoveries => {
 	try {

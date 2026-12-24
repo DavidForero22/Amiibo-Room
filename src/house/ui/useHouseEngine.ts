@@ -14,6 +14,7 @@ import { lowerQuality, type QualityLevel } from "../engine/quality";
 import type { Screen } from "../engine/screen";
 import type { Sky } from "../engine/sky";
 import type { TextKey, TextParams } from "../engine/text";
+import { saveBeforeBackup } from "../../logic/backup";
 import { DOORSTEP } from "../plan";
 import { loadRoom, type BuiltRoomId } from "../rooms";
 import { roomBehind } from "../state/passages";
@@ -333,11 +334,13 @@ export const useHouseEngine = (options: HouseOptions) => {
 			if (!left) setStatus("failed");
 		});
 		window.addEventListener("pagehide", save);
+		const stopSaving = saveBeforeBackup(save);
 
 		return () => {
 			left = true;
 			save();
 			window.removeEventListener("pagehide", save);
+			stopSaving();
 			current?.dispose();
 			setEngine(null);
 		};

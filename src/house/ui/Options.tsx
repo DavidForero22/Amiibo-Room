@@ -1,13 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
-import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
-import { useMotion } from "../../context/MotionContext";
+import { useAmiibo } from "../../context/useAmiibo";
+import { useMotion } from "../../context/useMotion";
 import { chooseLanguage, LANGUAGE_NAMES } from "../../i18n";
 import { SUPPORTED_LANGUAGES } from "../../i18n/languages";
+import { download, readBackup, type Backup } from "../../logic/backup";
+import { readDamaged } from "../../logic/collection";
 import { eraseEverything, isSaving } from "../../storage";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
+import { AchievementLog } from "../state/achievements";
 import { toggleSingleKeys } from "../state/singleKeys";
 import LetterKey from "./LetterKey";
 import type { KeyHints } from "./useKeyHints";
@@ -41,8 +44,8 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
 	const dialog = useRef<HTMLDialogElement>(null);
-	/** What would take the place of the collection: nothing at all, to delete it. */
-	const [incoming, setIncoming] = useState<Amiibo[] | null>(null);
+	/** What would take the place of the collection: no figures, to delete it. */
+	const [incoming, setIncoming] = useState<Backup | null>(null);
 	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
 	const [isErasing, setIsErasing] = useState(false);
 	const [isLeaving, setIsLeaving] = useState(false);
@@ -87,15 +90,22 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 		asker.current = undefined;
 	}, [isAsking]);
 
-	const ask = (list: Amiibo[], from: string) => {
+	const ask = (backup: Backup, from: string) => {
 		asker.current = from;
-		setIncoming(list);
+		setIncoming(backup);
 	};
 
-	const replace = (list: Amiibo[]) => {
-		replaceCollection(list);
+	/** Nothing is lost without asking. */
+	const receive = (backup: Backup) => {
+		const hasMore = backup.house !== null && Object.keys(new AchievementLog().won).length > 0;
+		if (userAmiibos.length > 0 || hasMore) ask(backup, "import");
+		else replace(backup);
+	};
+
+	const replace = ({ figures, house }: Backup) => {
+		replaceCollection(figures, house);
 		// Without a place to save it, starting over would lose it
-		if (!isSaving && list.length > 0) {
+		if (!isSaving && figures.length > 0) {
 			setIncoming(null);
 			return leave();
 		}
@@ -120,7 +130,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 			}
 		>
 			{incoming ? (
-				<Confirm titleId={titleId} incoming={incoming.length} onCancel={() => setIncoming(null)} onConfirm={() => replace(incoming)} />
+				<Confirm titleId={titleId} incoming={incoming} onCancel={() => setIncoming(null)} onConfirm={() => replace(incoming)} />
 			) : isErasing ? (
 				<EraseQuestion titleId={titleId} onCancel={() => setIsErasing(false)} />
 			) : weatherQuestion === "asking" ? (
@@ -157,7 +167,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 					<Accessibility writtenMoves={writtenMoves} tapMoves={tapMoves} keyHints={keyHints} />
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
-					<Collection onImport={(list) => (userAmiibos.length > 0 ? ask(list, "import") : replace(list))} onDelete={() => ask([], "delete")} />
+					<Collection onImport={receive} onDelete={() => ask({ figures: [], house: null }, "delete")} />
 					<Privacy onRead={onPrivacy} onErase={() => {
 						asker.current = "erase";
 						setIsErasing(true);
@@ -296,16 +306,17 @@ const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 };
 
 interface CollectionProps {
-	onImport: (list: Amiibo[]) => void;
+	onImport: (backup: Backup) => void;
 	onDelete: () => void;
 }
 
 const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 	const { t } = useTranslation();
 	const keyName = useKeyName();
-	const { userAmiibos, exportCollection, parseImportFile } = useAmiibo();
+	const { userAmiibos, exportCollection } = useAmiibo();
 	const [message, setMessage] = useState("");
 	const file = useRef<HTMLInputElement>(null);
+	const [damaged] = useState(readDamaged);
 	const isEmpty = userAmiibos.length === 0;
 	const save = () => {
 		if (exportCollection()) setMessage(t("house.options.exported"));
@@ -318,8 +329,8 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 		// So that choosing the same one again counts
 		target.value = "";
 		if (!chosen) return;
-		const result = await parseImportFile(chosen);
-		if (result.status === "ok") onImport(result.list);
+		const result = await readBackup(chosen);
+		if (result.status === "ok") onImport(result.backup);
 		else setMessage(t(`house.options.importError.${result.status}`));
 	};
 
@@ -345,6 +356,16 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 					</button>
 				)}
 			</div>
+			{damaged !== null && (
+				<>
+					<p>{t("house.options.damaged.body")}</p>
+					<div className="house-dialog-actions">
+						<button type="button" onClick={() => download("damaged", damaged)}>
+							{t("house.options.damaged.download")}
+						</button>
+					</div>
+				</>
+			)}
 			<input ref={file} type="file" hidden accept=".json,application/json" onChange={(event) => void readFile(event)} />
 			<p role="status">{message}</p>
 		</section>
@@ -403,8 +424,8 @@ const EraseQuestion: React.FC<{ titleId: string; onCancel: () => void }> = ({ ti
 
 interface ConfirmProps {
 	titleId: string;
-	/** How many figures would come in; none when deleting. */
-	incoming: number;
+	/** What would come in; without figures when deleting. */
+	incoming: Backup;
 	onCancel: () => void;
 	onConfirm: () => void;
 }
@@ -413,7 +434,7 @@ interface ConfirmProps {
 const Confirm: React.FC<ConfirmProps> = ({ titleId, incoming, onCancel, onConfirm }) => {
 	const { t } = useTranslation();
 	const current = useAmiibo().userAmiibos.length;
-	const isDeleting = incoming === 0;
+	const isDeleting = incoming.figures.length === 0;
 
 	return (
 		<div role="alert">
@@ -421,7 +442,7 @@ const Confirm: React.FC<ConfirmProps> = ({ titleId, incoming, onCancel, onConfir
 			<p>
 				{isDeleting
 					? t("house.options.confirm.deleteBody", { count: current })
-					: t("house.options.confirm.replaceBody", { current, incoming })}
+					: t(incoming.house ? "house.options.confirm.replaceAllBody" : "house.options.confirm.replaceBody", { current, incoming: incoming.figures.length })}
 			</p>
 			<div className="house-dialog-actions">
 				<button type="button" onClick={onConfirm}>

@@ -64,9 +64,22 @@ All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce
 
 If the browser does not allow saving, `src/storage.ts` keeps it in memory while the page is open and the house says so. “Erase everything” happens when the page loads again, before anything is read, because the house saves itself on the way out. A new key is erased by itself, but it has to be told in `ui/PrivacyNotice.tsx`, like a new server.
 
+If the saved collection cannot be read, `src/logic/collection.ts` keeps an untouched copy apart, the house opens with what can be saved and the damaged data can be downloaded in Options.
+
 ### Export format
 
-An export is a JSON array of figures. On import, every entry must have `head`, `tail`, `name`, `image` and `gameSeries`. An image that is not from the AmiiboAPI project is replaced by its own, so that a file cannot choose which servers the site calls.
+An export is `{ app, version, figures, house }` (`src/logic/backup.ts`). `house` holds where each figure is, the achievements, the discoveries, the rooms visited and the records. The old format, an array of figures, is accepted too.
+
+- Every figure must have `head`, `tail`, `name`, `image` and `gameSeries`. Repeated ones are removed.
+- An image that is not from the AmiiboAPI project is replaced by its own, so that a file cannot choose which servers the site calls.
+- The parts of the house are saved when the page loads again, like “Erase everything”, and their readers, in `src/house/state`, validate them.
+
+## Security and checks
+
+- `vercel.json` sets the security headers. A new server has to be added to `connect-src` or `img-src`, or the browser will block it on the published site. They do not apply in development.
+- Inline scripts go with their hash. If one changes, `scripts/securityPolicy.ts` stops the build and says which one to write.
+- `.github/workflows/check.yml` runs the lint and the build on every pull request. `.github/dependabot.yml` proposes updates once a month.
+- If the application breaks while it is drawn, `src/pages/Crashed.tsx` is shown, where the collection can be exported or everything erased.
 
 ## Loading screens
 

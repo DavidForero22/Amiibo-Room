@@ -1,0 +1,20 @@
+# Once a month, what is new in one pull request for each group.
+# Security fixes come apart and at once, if Dependabot is on in the settings of the repository.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore:"
+    groups:
+      # Majors come one by one: they may ask for changes
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore:"

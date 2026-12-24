@@ -4,6 +4,9 @@ import { CutoutMaker } from "./cutoutMaker";
 import type { Figure } from "./figure";
 import { placeholderPhoto } from "./placeholder";
 
+/** Without its photo by then, a figure comes with a plain one. Long, for thirty at a time on a slow phone. */
+const TIMEOUT_MS = 30_000;
+
 export interface FigureSource {
 	image: HTMLImageElement;
 	cutout: Cutout;
@@ -36,7 +39,7 @@ export class FigureLibrary {
 		const cached = await readCachedFigure(figure.id);
 		if (cached) return { image: await decode(cached.photo), cutout: cached.cutout };
 		try {
-			const response = await fetch(figure.image);
+			const response = await fetch(figure.image, { signal: AbortSignal.timeout(TIMEOUT_MS) });
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
 			const photo = await response.blob();
 			const image = await decode(photo);

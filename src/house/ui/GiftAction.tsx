@@ -34,8 +34,9 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) 
 					</p>
 				)}
 				<ParcelButton aria-disabled={isDrawing} onClick={onOpen}>
-					{t(error ? "house.gift.retry" : "house.ui.openParcel")}
+					{t(isDrawing ? "house.gift.drawing" : error ? "house.gift.retry" : "house.ui.openParcel")}
 				</ParcelButton>
+				<p className="visually-hidden" role="status">{isDrawing && t("house.gift.drawing")}</p>
 			</>
 		);
 	}

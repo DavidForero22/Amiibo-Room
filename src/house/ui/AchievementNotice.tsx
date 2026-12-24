@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
-import { useMotion } from "../../context/MotionContext";
+import { useMotion } from "../../context/useMotion";
 import { ACHIEVEMENTS } from "../achievements/catalogue";
 import { edgeOf, RARITIES, printedStamp, STAMP } from "../achievements/stamps/stamp";
 import { useStrip, type Strip, type StripOptions } from "./achievementStrip/useStrip";

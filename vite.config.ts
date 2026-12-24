@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import preloadApp from './scripts/preloadApp'
 import prerender from './scripts/prerender'
 import rapierWasm from './scripts/rapierWasm'
+import securityPolicy from './scripts/securityPolicy'
 import weightLimits from './scripts/weightLimits'
 
 /**
@@ -17,7 +18,7 @@ const LIBRARIES: [name: string, packages: RegExp][] = [
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), rapierWasm(), prerender(), preloadApp(), weightLimits()],
+  plugins: [react(), rapierWasm(), prerender(), preloadApp(), weightLimits(), securityPolicy()],
   build: {
     rollupOptions: {
       output: { manualChunks: (id) => LIBRARIES.find(([, packages]) => packages.test(id))?.[0] },

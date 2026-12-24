@@ -50,8 +50,8 @@ The house needs hardware acceleration, which some people have turned off in thei
 
 Your collection is saved only in your browser. Clearing the site data, or using another browser or device, starts an empty collection. In **Options** you can:
 
-- **Export:** downloads a `.json` file with your figures. Use it as a backup or to move to another browser. It does not include achievements or where each figure is.
-- **Import:** loads an exported file. If you already have figures, you are asked before they are replaced.
+- **Export:** downloads a `.json` file with your figures and where they are, your achievements, what you discovered with the telescope, the rooms visited and the records. Use it as a backup or to move to another browser. It does not include the wait or your preferences.
+- **Import:** loads an exported file. If you already have figures or achievements, you are asked before they are replaced. Older files, with figures only, work too.
 - **Delete:** removes your figures after a confirmation. It cannot be undone, and it does not reset the current wait or the achievements.
 - **Erase everything:** removes all that the site has saved in this browser, including achievements, the wait and your preferences, and starts over.
 

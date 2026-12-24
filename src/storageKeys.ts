@@ -10,6 +10,8 @@ const NAMESPACE = "amiibo-room:7b8ce5f9";
 
 export const STORAGE_KEYS = {
 	collection: `${NAMESPACE}:collection`,
+	/** A collection that could not be read, as it was. */
+	damagedCollection: `${NAMESPACE}:damaged-collection`,
 	catalog: `${NAMESPACE}:catalog`,
 	lastUnlockTime: `${NAMESPACE}:last-unlock-time`,
 	pendingGift: `${NAMESPACE}:pending-gift`,
@@ -27,8 +29,9 @@ export const STORAGE_KEYS = {
 	houseMuted: `${NAMESPACE}:house-muted`,
 	houseQuality: `${NAMESPACE}:house-quality`,
 	houseDiscoveries: `${NAMESPACE}:house-discoveries`,
-	/** These four in sessionStorage, unlike the others. */
+	/** These five in sessionStorage, unlike the others. */
 	eraseAsked: `${NAMESPACE}:erase-asked`,
+	restoreAsked: `${NAMESPACE}:restore-asked`,
 	introSeen: `${NAMESPACE}:intro-seen`,
 	houseGraphicsSeen: `${NAMESPACE}:house-graphics-seen`,
 	houseSitting: `${NAMESPACE}:house-sitting`,

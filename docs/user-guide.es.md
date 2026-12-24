@@ -50,8 +50,8 @@ La casa necesita la aceleración por hardware, que algunas personas tienen apaga
 
 La colección se guarda solo en tu navegador. Si borras los datos del sitio, o usas otro navegador o dispositivo, empiezas con una colección vacía. En **Opciones** puedes:
 
-- **Exportar:** descarga un archivo `.json` con tus figuras. Sirve como copia de seguridad o para pasar a otro navegador. No incluye los logros ni el sitio de cada figura.
-- **Importar:** carga un archivo exportado. Si ya tienes figuras, se pide confirmación antes de reemplazarlas.
+- **Exportar:** descarga un archivo `.json` con tus figuras y dónde están, tus logros, lo descubierto con el telescopio, los cuartos visitados y los récords. Sirve como copia de seguridad o para pasar a otro navegador. No incluye la espera ni tus preferencias.
+- **Importar:** carga un archivo exportado. Si ya tienes figuras o logros, se pide confirmación antes de reemplazarlos. Los archivos antiguos, que solo tienen figuras, también valen.
 - **Borrar:** elimina tus figuras tras una confirmación. No se puede deshacer, y no reinicia la espera en curso ni los logros.
 - **Borrar todo:** elimina de este navegador todo lo que ha guardado la web, también los logros, la espera y tus preferencias, y empieza de cero.
 

@@ -4,12 +4,14 @@ import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 
 const API_URL = "https://amiiboapi.org/api/amiibo/?type=figure";
+/** The list is small: past this, the server is not going to answer. */
+const TIMEOUT_MS = 10_000;
 const CACHE_TTL = 24 * 60 * 60 * 1000;
 
 /** Unique figure id. `head` alone is shared by variants (e.g. Inkling / Inkling - Yellow). */
 export const amiiboId = (a: Pick<Amiibo, "head" | "tail">) => a.head + a.tail;
 
-export type ApiErrorCode = "network" | "server" | "unknown";
+export type ApiErrorCode = "network" | "server" | "timeout" | "unknown";
 
 export class ApiError extends Error {
     code: ApiErrorCode;
@@ -26,7 +28,7 @@ interface CatalogCache {
     list: Amiibo[];
 }
 
-const isAmiibo = (value: unknown): value is Amiibo => {
+export const isAmiibo = (value: unknown): value is Amiibo => {
     if (typeof value !== "object" || value === null) return false;
     const a = value as Record<string, unknown>;
     return (
@@ -38,7 +40,7 @@ const isAmiibo = (value: unknown): value is Amiibo => {
     );
 };
 
-export const isAmiiboList = (value: unknown): value is Amiibo[] =>
+const isAmiiboList = (value: unknown): value is Amiibo[] =>
     Array.isArray(value) && value.every(isAmiibo);
 
 /** Where the figures' images are, now and in collections saved before the API switch. */
@@ -80,9 +82,11 @@ export const readCachedAmiiboList = (): Amiibo[] | null => {
     }
 };
 
+const isTimeout = (error: unknown) => error instanceof DOMException && error.name === "TimeoutError";
+
 /**
  * Fetches the full figure catalog, using a 24h LocalStorage cache.
- * @throws {ApiError} with code "network" (offline / fetch failed) or "server" (bad status / unexpected payload).
+ * @throws {ApiError} with code "network" (offline / fetch failed), "timeout" (no answer) or "server" (bad status / unexpected payload).
  */
 export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
     const cached = readCachedAmiiboList();
@@ -90,9 +94,9 @@ export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
 
     let res: Response;
     try {
-        res = await fetch(API_URL);
+        res = await fetch(API_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (error) {
-        throw new ApiError("network", String(error));
+        throw new ApiError(isTimeout(error) ? "timeout" : "network", String(error));
     }
 
     if (!res.ok) {
@@ -103,7 +107,8 @@ export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
     try {
         json = await res.json();
     } catch (error) {
-        throw new ApiError("server", `Invalid JSON: ${String(error)}`);
+        // The limit also counts while the answer is arriving
+        throw new ApiError(isTimeout(error) ? "timeout" : "server", `Invalid JSON: ${String(error)}`);
     }
 
     const list = (json as { amiibo?: unknown })?.amiibo;

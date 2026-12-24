@@ -455,9 +455,11 @@ const es: Catalog = {
 			countdownSr_other: "aproximadamente {{count}} minutos",
 			complete: "Todas las figuras tienen un hogar.",
 			retry: "Reintentar",
+			drawing: "Buscando el paquete…",
 			error: {
 				network: "Comprueba tu conexión a internet y vuelve a intentarlo. Tu espera de dos horas no ha empezado.",
 				server: "La base de datos de Amiibo no está disponible ahora mismo. Inténtalo de nuevo en un momento; tu espera no ha empezado.",
+				timeout: "La base de datos de Amiibo tarda demasiado en responder. Inténtalo de nuevo en un momento; tu espera no ha empezado.",
 				unknown: "No se ha perdido nada. Prueba a abrir el regalo de nuevo.",
 			},
 			notify: "Activar avisos de regalos",
@@ -521,7 +523,11 @@ const es: Catalog = {
 				no: "Conservarlo",
 			},
 			export: "Exportar",
-			exported: "Colección exportada como archivo .json.",
+			exported: "Copia guardada como archivo .json: figuras y dónde están, logros, descubrimientos y récords.",
+			damaged: {
+				body: "Había una colección guardada que no se pudo leer. Está aparte, tal como estaba, y puedes descargarla por si se puede recuperar.",
+				download: "Descargar lo dañado",
+			},
 			import: "Importar",
 			importError: {
 				invalid: "Ese archivo no es una exportación de Amiibo Room. Elige un archivo .json guardado desde esta web.",
@@ -535,6 +541,7 @@ const es: Catalog = {
 				deleteYes: "Borrar colección",
 				replaceTitle: "¿Reemplazar tu colección?",
 				replaceBody: "Tu colección actual ({{current}}) se reemplazará por la del archivo ({{incoming}}). No se puede deshacer. Si quieres una copia de seguridad, exporta antes tu colección.",
+				replaceAllBody: "Tu colección actual ({{current}}) se reemplazará por la del archivo ({{incoming}}), junto con el sitio de cada figura, tus logros, descubrimientos y récords. No se puede deshacer. Si quieres una copia de seguridad, exporta antes tu colección.",
 				replaceYes: "Reemplazar colección",
 				no: "Conservar mi colección",
 			},
@@ -573,6 +580,13 @@ const es: Catalog = {
 			farther: "Alejar",
 			throw: "Lanzar",
 			putBack: "Dejar donde estaba",
+			damaged: "No se pudo leer tu colección guardada. La encontrarás en Opciones, por si se puede recuperar. Si tienes una copia, impórtala allí.",
+			crashed: {
+				title: "Algo se ha roto en la casa.",
+				body: "Vuelve a cargar la página. Si sigue igual, guarda una copia de tu colección y borra lo guardado para empezar de cero.",
+				reload: "Volver a cargar",
+				export: "Exportar mi colección",
+			},
 			failed: {
 				title: "Aquí no se puede mostrar el cuarto.",
 				body: "Este navegador no ha podido iniciar el 3D o se ha quedado sin memoria. Tus figuras siguen a salvo.",
