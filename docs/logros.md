@@ -2,7 +2,7 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
+**97 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
 
 **Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
@@ -35,7 +35,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Bloqueado:** el sello está sin imprimir. Solo se ven su número y sus estrellas.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
-- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; los números libres antes de él (98 y 99) son huecos para logros futuros.
+- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; los números libres antes de él (del 97 al 99) son huecos para logros futuros.
 - **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa la misma hoja; el sello en grande sí se dibuja al momento.
 
 ### El aviso
@@ -158,7 +158,6 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Primera ficha | Juega a «Tejados». | Bronce |
 | Saltarín | Consigue 100 puntos en «Tejados». | Bronce |
 | Rey de los tejados | Consigue 500 puntos en «Tejados». | Oro |
-| Cazaestrellas | Recoge 10 estrellas en una partida. | Plata |
 | Fuera de servicio | Toca diez veces la máquina averiada, por si acaso. | Bronce |
 | Gol | Marca cinco goles en el futbolín. | Bronce |
 | Portero humano | Coloca una figura en el campo del futbolín. | Bronce |

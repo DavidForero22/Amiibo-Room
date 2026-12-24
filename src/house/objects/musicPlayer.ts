@@ -38,10 +38,11 @@ export const createMusicPlayer = (room: LiveRoom, { onEnd, onBeat }: MusicPlayer
 	};
 
 	/** Plays one step of the song, `delay` seconds from now. */
-	const playStep = ({ bars, strum, brush, step: length }: Song, delay: number) => {
+	const playStep = ({ bars, strum, brush, step: length, isChip }: Song, delay: number) => {
 		const beat = step % strum.length;
 		const { lead, bass, chord } = bars[Math.floor(step / strum.length) % bars.length];
-		if (lead[beat]) sound.pluck(pitch(lead[beat]), 0.13, length * 3, delay);
+		if (lead[beat] && isChip) sound.chip(pitch(lead[beat]), 0.05, length * 1.8, delay);
+		else if (lead[beat]) sound.pluck(pitch(lead[beat]), 0.13, length * 3, delay);
 		if (bass[beat]) sound.pluck(pitch(bass[beat]), 0.24, length * 2.4, delay);
 		if (strum[beat]) for (const note of chord) sound.pluck(pitch(note), 0.045, length * 1.6, delay);
 		if (brush[beat]) sound.brush(delay);

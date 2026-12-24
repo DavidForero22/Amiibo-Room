@@ -1,19 +1,28 @@
 import { STORAGE_KEYS } from "../../storageKeys";
 
-/** Best score in the arcade game. */
-export const readRecord = (): number => {
+const KEPT = 3;
+
+/** Best scores in the arcade game, from most to fewest points. */
+export const readRecords = (): readonly number[] => {
 	try {
-		const stored = Number(localStorage.getItem(STORAGE_KEYS.houseRecord));
-		return Number.isFinite(stored) ? stored : 0;
+		// It used to be a single number
+		const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.houseRecord) ?? "[]");
+		return best([stored].flat().filter((score): score is number => Number.isFinite(score)));
 	} catch {
-		return 0;
+		return [];
 	}
 };
 
-export const saveRecord = (score: number) => {
+/** @returns the best scores, with the new one if it is among them. */
+export const saveRecord = (records: readonly number[], score: number): readonly number[] => {
+	const kept = best([...records, score]);
 	try {
-		localStorage.setItem(STORAGE_KEYS.houseRecord, String(score));
+		localStorage.setItem(STORAGE_KEYS.houseRecord, JSON.stringify(kept));
 	} catch {
-		// It lasts until the room is left
+		// They last until the room is left
 	}
+	return kept;
 };
+
+const best = (scores: readonly number[]) =>
+	[...new Set(scores)].filter((score) => score > 0).sort((a, b) => b - a).slice(0, KEPT);

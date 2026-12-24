@@ -93,7 +93,6 @@ export const CATALOGUE = {
 		firstToken: bronze(),
 		hopper: bronze(),
 		rooftopKing: gold(),
-		starCatcher: silver(),
 		outOfService: bronze(10),
 		goal: bronze(5),
 		humanGoalkeeper: bronze(),

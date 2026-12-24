@@ -108,7 +108,8 @@ export class PointerInput {
 		}
 		const game = this.context.game();
 		if (game) {
-			game.press();
+			this.point(event.clientX, event.clientY);
+			game.press(this.ray);
 			// The button keeps the focus, for the keyboard
 			event.preventDefault();
 			return event.stopImmediatePropagation();
@@ -136,6 +137,12 @@ export class PointerInput {
 		const { press } = this;
 		if (!press) {
 			if (event.pointerType !== "mouse") return;
+			const game = this.context.game();
+			if (game) {
+				this.point(event.clientX, event.clientY);
+				canvas.style.cursor = event.target === canvas && game.point(this.ray) ? "pointer" : "";
+				return;
+			}
 			if (event.target === canvas && isEnabled()) this.showCursor(event);
 			else {
 				this.context.hover(null);

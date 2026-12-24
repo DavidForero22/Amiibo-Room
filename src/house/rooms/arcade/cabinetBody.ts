@@ -74,5 +74,5 @@ export const buildCabinet = (room: LiveRoom, at: Vector3, name: string, { sides,
 	room.collider(ColliderDesc.cuboid(width / 2, height / 2, 0.6), [x, y + height / 2, back + 0.6]);
 	room.surfaces.push({ y: y + height, left: x - width / 2, right: x + width / 2, back, front: back + 1.2, material: "plastic" });
 	room.slotRow([x, y + height + 0.01, back + 0.6], [x, y + height + 0.01, back + 0.6], 1);
-	return { touch: [screen, panel, ...shell, ...body] };
+	return { screen, touch: [screen, panel, ...shell, ...body] };
 };

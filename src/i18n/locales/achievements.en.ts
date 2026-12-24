@@ -59,7 +59,6 @@ const achievements = {
 	firstToken: { name: "First token", how: "Play “Rooftops”." },
 	hopper: { name: "Hopper", how: "Score 100 points in “Rooftops”." },
 	rooftopKing: { name: "King of the rooftops", how: "Score 500 points in “Rooftops”." },
-	starCatcher: { name: "Star catcher", how: "Pick up 10 stars in one game." },
 	outOfService: { name: "Out of service", how: "Tap the broken machine ten times, just in case." },
 	goal: { name: "Goal", how: "Score five goals at table football." },
 	humanGoalkeeper: { name: "Human goalkeeper", how: "Place a figure on the table football pitch." },

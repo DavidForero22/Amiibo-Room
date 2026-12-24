@@ -59,7 +59,6 @@ const achievements = {
 	firstToken: { name: "Primera ficha", how: "Juega a «Tejados»." },
 	hopper: { name: "Saltarín", how: "Consigue 100 puntos en «Tejados»." },
 	rooftopKing: { name: "Rey de los tejados", how: "Consigue 500 puntos en «Tejados»." },
-	starCatcher: { name: "Cazaestrellas", how: "Recoge 10 estrellas en una partida." },
 	outOfService: { name: "Fuera de servicio", how: "Toca diez veces la máquina averiada, por si acaso." },
 	goal: { name: "Gol", how: "Marca cinco goles en el futbolín." },
 	humanGoalkeeper: { name: "Portero humano", how: "Coloca una figura en el campo del futbolín." },

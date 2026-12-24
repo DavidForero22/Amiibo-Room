@@ -140,7 +140,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 | `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
 | `houseAchievements` | Logros conseguidos y progreso |
-| `houseRecord` | Récord del minijuego |
+| `houseRecord` | Tus tres mejores puntuaciones del minijuego |
 
 - Qué cuartos están abiertos **no se guarda**: se calcula con el número de figuras.
 - Las figuras sin sitio guardado aparecen en el dormitorio y, si está lleno, en el siguiente cuarto que se visite. Si no queda sitio en ninguno, no se ven hasta que se abra otro.

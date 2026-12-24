@@ -99,8 +99,8 @@ const House = () => {
 	});
 	if (isQuick && !isDrawerOpen) setIsQuick(false);
 	const isPanelOpen = isMapOpen || isDrawerOpen;
-	/** The main action makes way for the map and the drawer, but a game or a gesture needs its button. */
-	const isActAway = isPanelOpen && !game && !gesture;
+	/** The main action makes way for the map and the drawer, but a gesture needs its button. */
+	const isActAway = isPanelOpen && !gesture;
 	const title = definition?.title ?? "house.bedroom.title";
 	const isCovered = useIntroPlaying();
 	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
@@ -306,10 +306,9 @@ const House = () => {
 						</p>
 					)}
 					{isPresenting && !isSkipping && <SkipButton hasKey={!gesture} onSkip={skipScene} />}
+					{game && !screen && <GameButtons game={game} />}
 					<div className="house-act" data-away={isActAway || undefined}>
-						{screen ? null : game ? (
-							<GameButtons game={game} />
-						) : gesture ? (
+						{screen || game ? null : gesture ? (
 							<GestureButton engine={engine} gesture={gesture} ref={gestureButton} />
 						) : (
 							!isPresenting &&

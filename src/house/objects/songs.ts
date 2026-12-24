@@ -16,6 +16,8 @@ export interface Song {
 	/** Steps with a stroke of the brushes. */
 	brush: readonly (0 | 1)[];
 	bars: readonly Bar[];
+	/** Played by an old console instead of by a band. */
+	isChip?: boolean;
 }
 
 /** Our own tunes: there is nobody to pay and nothing to download. */
@@ -81,6 +83,20 @@ export const SONGS = {
 			{ chord: [64, 67, 71], bass: [40, 0, 40, 47, 40, 0, 40, 47], lead: [74, 0, 71, 0, 67, 0, 0, 0] },
 			{ chord: [64, 69, 72], bass: [45, 0, 45, 52, 45, 0, 45, 52], lead: [76, 76, 81, 0, 79, 76, 0, 72] },
 			{ chord: [63, 66, 71], bass: [47, 0, 47, 42, 47, 0, 47, 42], lead: [78, 0, 75, 0, 71, 0, 74, 75] },
+		],
+	},
+	rooftops: {
+		paper: "#e8a03a", ink: "#5a1e1a", step: 0.115, isChip: true,
+		strum: [0, 0, 1, 0, 0, 0, 1, 0], brush: [1, 0, 0, 0, 1, 0, 1, 0],
+		bars: [
+			{ chord: [64, 67], bass: [48, 0, 55, 0, 48, 0, 55, 0], lead: [79, 0, 76, 79, 0, 84, 0, 83] },
+			{ chord: [64, 69], bass: [45, 0, 52, 0, 45, 0, 52, 0], lead: [81, 0, 76, 0, 72, 0, 76, 0] },
+			{ chord: [65, 69], bass: [41, 0, 48, 0, 41, 0, 48, 0], lead: [77, 0, 81, 77, 0, 84, 0, 81] },
+			{ chord: [62, 67], bass: [43, 0, 50, 0, 43, 0, 47, 0], lead: [83, 0, 79, 0, 74, 0, 79, 0] },
+			{ chord: [64, 67], bass: [48, 0, 55, 0, 48, 0, 55, 0], lead: [79, 0, 76, 79, 0, 84, 0, 88] },
+			{ chord: [64, 69], bass: [45, 0, 52, 0, 45, 0, 52, 0], lead: [86, 84, 0, 81, 0, 0, 76, 0] },
+			{ chord: [65, 69], bass: [41, 0, 48, 0, 43, 0, 50, 0], lead: [77, 0, 81, 0, 79, 0, 83, 0] },
+			{ chord: [64, 67], bass: [48, 0, 43, 0, 48, 0, 0, 0], lead: [84, 0, 79, 0, 84, 0, 0, 0] },
 		],
 	},
 	lullaby: {

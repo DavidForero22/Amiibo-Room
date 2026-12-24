@@ -163,7 +163,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Máquina recreativa | Abre «Tejados», un minijuego de saltar con un solo botón que guarda tu récord |
+| Máquina recreativa | Abre «Tejados», un minijuego de saltar chimeneas y agacharse bajo la ropa tendida, con música y, en la propia pantalla de la máquina, una tabla de récords donde salen los tuyos |
 | Máquina averiada | La imagen salta y chisporrotea, pero no se puede jugar |
 | Gramola | Pone una canción o la para. Cada vez suena la siguiente de tres |
 | Futbolín | Las barras giran y golpean la bola. Un gol toca la campana |

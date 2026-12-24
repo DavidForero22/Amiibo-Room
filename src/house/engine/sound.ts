@@ -116,6 +116,11 @@ export class Sound {
 		this.tone({ frequency: frequency * 2, volume: volume * 0.3, duration: seconds * 0.5, delay });
 	}
 
+	/** The square voice of an old console. */
+	chip(frequency: number, volume: number, seconds: number, delay = 0) {
+		this.tone({ frequency, volume, duration: seconds, shape: "square", delay, attack: 0.004 });
+	}
+
 	/** Brushes on a snare drum. */
 	brush(delay = 0) {
 		this.hiss({ frequency: 5200, focus: 0.7, volume: 0.05, duration: 0.07, delay, attack: 0.01 });
