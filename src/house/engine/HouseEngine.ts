@@ -155,6 +155,8 @@ export class HouseEngine {
 	/** Until it ends, the room does not take in changes of the collection. */
 	private presenting: Promise<unknown> = Promise.resolve();
 	private onGiftOpened?: () => void;
+	/** A scene of the parcel is on, which can be skipped. */
+	private isPresenting = false;
 	private disposed = false;
 	private itemsMoved = true;
 	private viewMoved = true;
@@ -488,13 +490,29 @@ export class HouseEngine {
 		this.hand?.cancel();
 		this.showTag(null);
 		this.staging = true;
+		this.isPresenting = true;
 		this.camera.beginStage();
 		const presented = scene(room, delivery).finally(() => {
 			this.onGiftOpened = undefined;
+			this.isPresenting = false;
+			if (this.tweens.isSkipping) {
+				this.tweens.endSkip();
+				this.sound.endHush();
+				// Nothing was seen moving, but it is all somewhere else
+				room.hasOldShadows = true;
+			}
 			this.staging = false;
 		});
 		this.presenting = presented.catch(() => {});
 		return presented;
+	}
+
+	/** Goes to the end of the scene of the parcel: everything it does is done, but not seen or heard. */
+	skipScene() {
+		if (!this.isPresenting) return;
+		this.sound.hush();
+		this.tweens.skip();
+		this.gesture?.complete();
 	}
 
 	holdGesture(on: boolean) {
@@ -691,6 +709,10 @@ export class HouseEngine {
 	}
 
 	private askGesture(request: GestureRequest) {
+		if (this.tweens.isSkipping) {
+			this.onGiftOpened?.();
+			return Promise.resolve(true);
+		}
 		return new Promise<boolean>((resolve) => {
 			this.gesture = new Gesture(request, (done) => {
 				this.gesture = null;

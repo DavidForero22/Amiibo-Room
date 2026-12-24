@@ -39,6 +39,8 @@ export class Sound {
 	muted = false;
 	private context?: AudioContext;
 	private output?: AudioNode;
+	private volume?: GainNode;
+	private isHushed = false;
 	private noise?: AudioBuffer;
 	private lastKnock = 0;
 
@@ -46,16 +48,25 @@ export class Sound {
 	wake() {
 		if (!this.context) {
 			this.context = new AudioContext();
-			const limiter = this.context.createDynamicsCompressor();
-			const volume = this.context.createGain();
-			volume.gain.value = 0.55;
-			limiter.connect(volume).connect(this.context.destination);
-			this.output = limiter;
+			this.connect(this.context);
 			this.noise = this.context.createBuffer(1, this.context.sampleRate, this.context.sampleRate);
 			const samples = this.noise.getChannelData(0);
 			for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 		}
 		if (this.context.state === "suspended") void this.context.resume();
+	}
+
+	/** Fades out what is playing, and lets nothing else be heard until `endHush`. */
+	hush() {
+		this.isHushed = true;
+		if (!this.context) return;
+		this.volume!.gain.setTargetAtTime(0, this.context.currentTime, 0.03);
+		// What comes later goes through a new one: some of the old sounds are long
+		this.connect(this.context);
+	}
+
+	endHush() {
+		this.isHushed = false;
 	}
 
 	knock(on: SoundMaterial, strength = 2, by: SoundMaterial = "plastic") {
@@ -227,8 +238,17 @@ export class Sound {
 		this.context = undefined;
 	}
 
+	private connect(context: AudioContext) {
+		const limiter = context.createDynamicsCompressor();
+		const volume = context.createGain();
+		volume.gain.value = 0.55;
+		limiter.connect(volume).connect(context.destination);
+		this.output = limiter;
+		this.volume = volume;
+	}
+
 	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003 }: Tone) {
-		if (!this.context || this.muted) return;
+		if (!this.context || this.muted || this.isHushed) return;
 		const start = this.context.currentTime + delay;
 		const source = this.context.createOscillator();
 		source.type = shape;
@@ -240,7 +260,7 @@ export class Sound {
 	}
 
 	private hiss({ frequency, focus, volume, duration, filter = "bandpass", to, delay = 0, attack = 0.002 }: Hiss) {
-		if (!this.context || this.muted) return;
+		if (!this.context || this.muted || this.isHushed) return;
 		const start = this.context.currentTime + delay;
 		const source = this.context.createBufferSource();
 		source.buffer = this.noise!;

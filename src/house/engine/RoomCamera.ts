@@ -164,7 +164,7 @@ export class RoomCamera {
 	}
 
 	shake(strength: number) {
-		if (!this.tweens.reducedMotion) this.shaking = Math.max(this.shaking, strength);
+		if (!this.tweens.reducedMotion && !this.tweens.isSkipping) this.shaking = Math.max(this.shaking, strength);
 	}
 
 	/** @returns true while the view is moving. */

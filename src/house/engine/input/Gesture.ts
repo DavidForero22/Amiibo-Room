@@ -43,6 +43,11 @@ export class Gesture {
 		this.lastX = null;
 	}
 
+	/** Does all that is left at once. */
+	complete() {
+		this.advance(1);
+	}
+
 	cancel() {
 		this.finish(false);
 	}

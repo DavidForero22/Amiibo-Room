@@ -110,6 +110,11 @@
     opacity: 1;
 }
 
+/* Skipping a scene. As long as SKIP_MS in useHouseEngine.ts */
+.house-dark[data-quick] {
+    transition-duration: 160ms;
+}
+
 /* ---- Title ---- */
 
 .house-title {
@@ -528,7 +533,9 @@
     font-size: 0.85rem;
 }
 
-.house-map-toggle {
+/* While a scene is on, one takes the place of the other */
+.house-map-toggle,
+.house-skip {
     position: absolute;
     z-index: 3;
     top: 0;
@@ -543,12 +550,13 @@
     font-weight: 600;
 }
 
-.house-map-toggle svg {
+.house-map-toggle svg,
+.house-skip svg {
     width: 22px;
     height: 22px;
 }
 
-.house .house-map-toggle:focus-visible {
+.house :is(.house-map-toggle, .house-skip):focus-visible {
     outline-offset: -4px;
 }
 
@@ -1412,7 +1420,7 @@
     }
 
     .house-map-toggle span:not(.house-map-mark),
-    .house-map-toggle kbd {
+    :is(.house-map-toggle, .house-skip) kbd {
         display: none;
     }
 
@@ -1460,6 +1468,14 @@
 
 /* Phones: two rows in the drawer, and taller rooms in the map */
 @media (max-width: 600px) {
+    /* Next to the button that skips the scene */
+    .house-gesture-hint {
+        left: 12px;
+        max-width: calc(100vw - 142px);
+        text-align: left;
+        transform: none;
+    }
+
     .house {
         --house-tray: 256px;
     }

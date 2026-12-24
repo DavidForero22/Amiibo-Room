@@ -34,6 +34,8 @@ const WALK_MS = 420;
 const DARK_MS = 320;
 /** The same as the animation of .house-doorway. */
 const DOOR_MS = 180;
+/** The same as the transition of .house-dark[data-quick]. */
+const SKIP_MS = 160;
 
 interface HouseOptions {
 	room: BuiltRoomId;
@@ -109,6 +111,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	const [isDark, setIsDark] = useState(false);
 	const [trip, setTrip] = useState<Trip | null>(null);
 	const [isPresenting, setIsPresenting] = useState(false);
+	const [isSkipping, setIsSkipping] = useState(false);
 
 	/** The room the engine is showing, which during a trip is not yet the one React knows. */
 	const onScreen = useRef<BuiltRoomId>(room);
@@ -189,8 +192,19 @@ export const useHouseEngine = (options: HouseOptions) => {
 			await scene();
 		} finally {
 			setIsPresenting(false);
+			setIsSkipping(false);
 		}
 	}, []);
+
+	/** Goes to the end of the scene of the parcel, in the dark so that the jump is not seen. */
+	const skipScene = useCallback(async () => {
+		if (!engine) return;
+		setIsSkipping(true);
+		// The button that was pressed goes away
+		engine.focus();
+		await wait(SKIP_MS);
+		engine.skipScene();
+	}, [engine]);
 
 	/** Goes out, wherever one is, and shows the van bringing the parcel. */
 	const receiveParcel = useCallback(async () => {
@@ -247,6 +261,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			setGame(null);
 			setScreen(null);
 			setIsPresenting(false);
+			setIsSkipping(false);
 			setStatus("loading");
 			setAttempt((n) => n + 1);
 		};
@@ -400,7 +415,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	}, []);
 
 	return {
-		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, announce, confirm, isDark, trip, endTrip,
+		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, skipScene, isSkipping, announce, confirm, isDark, trip, endTrip,
 		objects, shown, message, notice, tagged, gesture, game, screen, revealed, handled,
 	};
 };

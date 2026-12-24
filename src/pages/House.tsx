@@ -25,6 +25,7 @@ import Minimap from "../house/ui/Minimap";
 import Options from "../house/ui/Options";
 import RoomStatus from "../house/ui/RoomStatus";
 import RoomTools from "../house/ui/RoomTools";
+import SkipButton from "../house/ui/SkipButton";
 import TelescopeLoader from "../house/ui/TelescopeLoader";
 import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
@@ -88,7 +89,7 @@ const House = () => {
 		onKeep: (figure) => place(figure, DRAWER),
 		onAchieve: achieve,
 	});
-	const { engine, definition, status, gesture, game, screen, revealed, notice, tagged, isPresenting } = house;
+	const { engine, definition, status, gesture, game, screen, revealed, notice, tagged, isPresenting, isSkipping, skipScene } = house;
 	const isOnShow = isPresenting || game !== null || screen !== null;
 	const panels = usePanels(status === "ready" && !isOnShow);
 	const { isMapOpen, isDrawerOpen, toggle } = panels;
@@ -194,7 +195,7 @@ const House = () => {
 			data-drawer={hasDrawer ? (isDrawerOpen ? "open" : "closed") : undefined}
 		>
 			<div className="house-stage" ref={container} inert={screen !== null} />
-			<div className="house-dark" data-on={house.isDark || undefined} />
+			<div className="house-dark" data-on={house.isDark || isSkipping || undefined} data-quick={isPresenting || undefined} />
 			{house.trip && <Doorway key={house.trip.to} trip={house.trip} stage={container} onEnd={house.endTrip} />}
 			{/* Hidden to screen readers: the name is announced, and the G key does the same as the button */}
 			<div className="house-tag" ref={tag} data-on={tagged !== null || undefined} aria-hidden="true">
@@ -304,6 +305,7 @@ const House = () => {
 							{t(gesture.hint)}
 						</p>
 					)}
+					{isPresenting && !isSkipping && <SkipButton hasKey={!gesture} onSkip={skipScene} />}
 					<div className="house-act" data-away={isActAway || undefined}>
 						{screen ? null : game ? (
 							<GameButtons game={game} />
@@ -357,7 +359,8 @@ const House = () => {
 			<AchievementNotice
 				news={news}
 				isReady={status === "ready" && !isCovered}
-				isAway={(isOnShow && screen === null) || dialog === "achievements"}
+				// The name of a new figure is there after skipping its scene, and it goes first
+				isAway={(isOnShow && screen === null) || revealed !== null || dialog === "achievements"}
 				onTold={dismiss}
 				onOpen={() => setDialog("achievements")}
 			/>

@@ -52,8 +52,11 @@ export const springOut = async (room: LiveRoom, box: Parcel, item: Item, reveal:
 	sound.pop();
 	sound.whoosh(12);
 	camera.shake(0.12);
-	createSparks(room, PAPER, { count: 16, glow: 1, seconds: [1.6, 2.6], size: [0.07, 0.11] })
-		.burst(home.clone().add(vec(0, PARCEL_HEIGHT, 0)), UP, 3.8, 0.8);
+	// They fall on their own clock: skipping the scene would leave them in the air
+	if (!tweens.isSkipping) {
+		createSparks(room, PAPER, { count: 16, glow: 1, seconds: [1.6, 2.6], size: [0.07, 0.11] })
+			.burst(home.clone().add(vec(0, PARCEL_HEIGHT, 0)), UP, 3.8, 0.8);
+	}
 	void tweens.run(0.7, (t) => box.press(PRESSED * Math.cos(t * Math.PI * 3.5) * (1 - t) ** 2), linear);
 	void tweens.run(0.16, (t) => box.open(OPEN * t), slowDown);
 	look(vec(0.8, 1.7, 5.4), vec(0.05, 2.05, 0), 0.55, slowDown);

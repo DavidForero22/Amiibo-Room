@@ -463,6 +463,8 @@ const en = {
 			loading: "Turning on the lights…",
 			goToParcel: "Get the parcel",
 			openParcel: "Open the parcel",
+			skip: "Skip",
+			skipScene: "Skip the scene",
 			empty: "Your first figure is waiting at the door, inside a parcel.",
 			tip: "Drag a figure to place it. Let go while moving to throw it, or over another one to swap them.",
 			emptyRoom: "Nobody lives here yet. Bring figures from another room in the drawer, or drag them to the door.",

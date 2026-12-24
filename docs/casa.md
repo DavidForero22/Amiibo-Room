@@ -77,6 +77,7 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 
 - **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del mapa. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
 - **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La caja se aplasta como un muelle y lanza la figura hacia arriba, se cierra para recogerla encima y la figura entra en casa. Dobla la esquina antes de que se cierre la puerta, para que no se la vea desaparecer. Va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
+- **Saltar:** las dos escenas tienen un botón «Saltar» arriba a la derecha (`ui/SkipButton.tsx`), que también responde a `Esc`. Mientras se despega la cinta, `Esc` deja el paquete cerrado y el botón lo abre. Todo ocurre igual, pero de golpe, a oscuras y sin sonido (`skipScene` en el motor y `skip` en `tweens.ts`), así que una escena nueva se puede saltar si se mueve con `tweens`.
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
 - Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete, y al abrirlo la figura sale ya encima de la caja.
 
