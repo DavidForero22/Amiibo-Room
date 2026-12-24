@@ -77,7 +77,7 @@ Al recargar sale el plano de la casa. El nombre se rellena de amarillo según av
 - `index.html` decide cuál toca (`data-intro`: `van` o `plan`) y pinta el fondo. Con las animaciones reducidas sale siempre el plano, que se va con un fundido.
 - `src/main.tsx` solo contiene estas pantallas y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
 - El plano avanza con `advance()`: hasta el 85 % sigue los bytes que llegan de la aplicación (`src/download.ts`) y el resto es el primer cuarto. No retrocede ni tiene una duración mínima.
-- `src/download.ts` baja el archivo y el `import()` lo toma de la caché. Por eso `vercel.json` guarda `/assets/` para siempre: sus nombres cambian con el contenido.
+- `src/download.ts` baja los archivos y el `import()` los toma de la caché. Por eso `vercel.json` guarda `/assets/` para siempre: sus nombres cambian con el contenido.
 - La página avisa con `uncover()` de que ya se puede ver: la casa, al terminar de prepararse.
 - Lo que deba esperar a que se vea la página usa `useIntroPlaying`.
 - El camión: el dibujo está en `src/intro/art.ts`, el movimiento en `drive.ts` y los tiempos y el final en `scene.ts`.
@@ -95,5 +95,11 @@ Al recargar sale el plano de la casa. El nombre se rellena de amarillo según av
 ## Compilación y despliegue
 
 `scripts/prerender.ts` genera durante la compilación el HTML estático de la casa y de la página 404, para que los buscadores y las vistas previas de enlaces reciban contenido real.
+
+Para que la primera visita pese poco:
+
+- Las librerías van en archivos aparte (`vite.config.ts`), y `scripts/rapierWasm.ts` saca el motor físico a un `.wasm`. Al publicar un cambio, quien vuelve no descarga otra vez las librerías.
+- Las sombras de contacto (`engine/occlusion.ts`) solo se piden con la calidad alta.
+- `scripts/weightLimits.ts` detiene la compilación si algo pasa de su límite de peso. Si salta, busca primero qué ha engordado; sube el límite solo a propósito.
 
 El sitio está desplegado en Vercel, y `vercel.json` redirige a `/` las direcciones antiguas `/house` y `/unlock`. Si cambia el dominio, hay que actualizar `src/seo/pages.ts`, `public/robots.txt` y `public/sitemap.xml`. Las colecciones guardadas en el navegador no pasan a un dominio nuevo.

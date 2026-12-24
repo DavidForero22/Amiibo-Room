@@ -1,4 +1,3 @@
-import { N8AOPass } from "n8ao";
 import {
 	ACESFilmicToneMapping,
 	PCFSoftShadowMap,
@@ -8,7 +7,6 @@ import {
 	Texture,
 	Vector2,
 	WebGLRenderer,
-	WebGLRenderTarget,
 	type SpotLight,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -19,6 +17,18 @@ import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import type { RoomLook } from "./defineRoom";
 import { QUALITY, type QualityLevel } from "./quality";
+
+let occlusion: typeof import("./occlusion") | undefined;
+
+/** Downloads what only some levels use. If it cannot, the room is drawn without it. */
+export const loadEffects = async (level: QualityLevel) => {
+	if (!QUALITY[level].ambientOcclusion) return;
+	try {
+		occlusion ??= await import("./occlusion");
+	} catch (error) {
+		console.warn(error);
+	}
+};
 
 /** What the view needs from the room it draws. */
 export interface Viewable {
@@ -94,6 +104,7 @@ export class View {
 	}
 
 	dispose() {
+		this.room = undefined;
 		this.disposeComposer();
 		this.environment.dispose();
 		this.renderer.dispose();
@@ -107,10 +118,17 @@ export class View {
 		const { scene, look, shadowLight } = this.room;
 		const settings = QUALITY[this.quality];
 
+		if (settings.ambientOcclusion && !occlusion) {
+			// Until it arrives, the room is drawn without it
+			void loadEffects(this.quality).then(() => occlusion && this.rebuild());
+		}
+
 		this.disposeComposer();
 		this.composer = new EffectComposer(this.renderer);
 		this.composer.addPass(
-			settings.ambientOcclusion ? this.occlusionPass(scene, look) : new RenderPass(scene, this.camera)
+			settings.ambientOcclusion && occlusion
+				? occlusion.occlusionPass(scene, this.camera, look.occlusion)
+				: new RenderPass(scene, this.camera)
 		);
 		if (settings.bloom && look.bloom > 0) {
 			this.composer.addPass(new UnrealBloomPass(new Vector2(1, 1), look.bloom, 0.6, 1));
@@ -127,36 +145,12 @@ export class View {
 		this.refreshShadows();
 	}
 
-	/** Draws the scene itself, so it takes the place of RenderPass. */
-	private occlusionPass(scene: Scene, look: RoomLook) {
-		const pass = new N8AOPass(scene, this.camera, 1, 1);
-		Object.assign(pass.configuration, {
-			aoRadius: 0.9,
-			distanceFalloff: 0.6,
-			intensity: look.occlusion,
-			gammaCorrection: false,
-			halfRes: true,
-			// The acrylic would double the cost for a difference nobody sees
-			autoDetectTransparency: false,
-			transparencyAware: false,
-		});
-		pass.setQualityMode("Low");
-		return pass;
-	}
-
 	private disposeComposer() {
 		this.composer?.passes.forEach((pass) => {
 			pass.dispose();
-			if (pass instanceof N8AOPass) freeOcclusion(pass);
+			occlusion?.freeOcclusion(pass);
 		});
 		this.composer?.dispose();
 		this.composer = undefined;
 	}
 }
-
-/** Its own `dispose` does nothing, and its buffers are as big as the screen. */
-const freeOcclusion = (pass: N8AOPass) => {
-	for (const [name, part] of Object.entries(pass)) {
-		if (part instanceof WebGLRenderTarget || part instanceof Texture || name.endsWith("Quad")) part?.dispose();
-	}
-};

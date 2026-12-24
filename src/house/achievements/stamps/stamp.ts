@@ -1,4 +1,4 @@
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS, numberOf, placeOf, type AchievementId, type Rarity } from "../catalogue";
+import { ACHIEVEMENTS, numberOf, placeOf, type AchievementId, type Rarity } from "../catalogue";
 import { DRAWINGS, INKS } from ".";
 import age from "./age.webp";
 import { star, times, type Ink } from "./ink";
@@ -17,20 +17,10 @@ export const STAMP = { width: 120, height: 152 };
 
 const FONT = `font-family="'Anybody Variable', system-ui, sans-serif" font-weight="850" font-size="17"`;
 
-/** All the stamps already printed, in the order of their numbers. Made by `npm run stamps`: see scripts/stampSheet.mjs. */
-export { default as SHEET_URL } from "./sheet.webp";
+/** The stamps already printed, one to a file so that only the ones won are downloaded. Made by `npm run stamps`: see scripts/printStamps.mjs. */
+const PRINTED = import.meta.glob<string>("./printed/*.webp", { eager: true, query: "?url", import: "default" });
 
-export const SHEET_COLUMNS = 14;
-
-/** Where a stamp is on that sheet, as a background as big as the stamp. */
-export const sheetPosition = (id: AchievementId) => {
-	const index = ACHIEVEMENT_IDS.indexOf(id);
-	const rows = Math.ceil(ACHIEVEMENT_IDS.length / SHEET_COLUMNS);
-	return {
-		backgroundSize: `${SHEET_COLUMNS * 100}% ${rows * 100}%`,
-		backgroundPosition: `${((index % SHEET_COLUMNS) / (SHEET_COLUMNS - 1)) * 100}% ${(Math.floor(index / SHEET_COLUMNS) / (rows - 1)) * 100}%`,
-	};
-};
+export const printedStamp = (id: AchievementId) => PRINTED[`./printed/${id}.webp`];
 
 /** From one bite of the edge to the next, and the radius of each. */
 const GAP = 8;

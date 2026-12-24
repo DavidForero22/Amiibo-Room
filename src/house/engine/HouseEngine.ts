@@ -22,7 +22,7 @@ import type { Achieve } from "../achievements/catalogue";
 import { Sound } from "./sound";
 import type { TextKey, TextParams } from "./text";
 import { Tweens } from "./tweens";
-import { View } from "./View";
+import { loadEffects, View } from "./View";
 
 /** Where a figure was left. */
 export interface FigurePlace {
@@ -176,7 +176,7 @@ export class HouseEngine {
 
 	/** Loads the physics and opens a room. Throws if the device cannot show 3D. */
 	static async open(options: EngineOptions, visit: RoomVisit) {
-		await RAPIER.init();
+		await Promise.all([RAPIER.init(), loadEffects(options.quality ?? initialQuality())]);
 		const engine = new HouseEngine(options);
 		try {
 			engine.enter(visit);

@@ -36,7 +36,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
 - **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100. Ya no queda ningún número libre: para añadir otro logro hay que subir `TOTAL` en el catálogo o quitar uno.
-- **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa la misma hoja; el sello en grande sí se dibuja al momento.
+- **Ya impresos:** el menú no dibuja los sellos al momento, porque con muchos se atasca: usa las imágenes de `stamps/printed/`, una por logro, y así solo se descargan los conseguidos. **Hay que rehacerlas con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa las mismas; el sello en grande sí se dibuja al momento.
 
 ### El aviso
 

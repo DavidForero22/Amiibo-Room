@@ -12,7 +12,6 @@ import { BUILT_ROOMS } from "../house/rooms";
 import { toFigure } from "../house/state/figures";
 import { DRAWER } from "../house/state/placements";
 import AboutSign from "../house/ui/AboutSign";
-import { SHEET_URL } from "../house/achievements/stamps/stamp";
 import AchievementNotice from "../house/ui/AchievementNotice";
 import Achievements from "../house/ui/Achievements";
 import Doorway from "../house/ui/Doorway";
@@ -125,14 +124,6 @@ const House = () => {
 
 	useEffect(() => {
 		if (status !== "loading") uncover();
-	}, [status]);
-
-	useEffect(() => {
-		if (status !== "ready") return;
-		// So that the achievements and their notice open with their stamps already there
-		const image = new Image();
-		image.fetchPriority = "low";
-		image.src = SHEET_URL;
 	}, [status]);
 
 	useEffect(() => {

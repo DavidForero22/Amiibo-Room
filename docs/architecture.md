@@ -77,7 +77,7 @@ On a reload there is the blueprint of the house. The name fills with yellow as t
 - `index.html` decides which one it is (`data-intro`: `van` or `plan`) and paints the background. With reduced animations it is always the blueprint, which fades out.
 - `src/main.tsx` only holds these screens and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
 - The blueprint moves on with `advance()`: up to 85% it follows the bytes of the application as they arrive (`src/download.ts`), and the rest is the first room. It never goes back and has no minimum duration.
-- `src/download.ts` downloads the file and the `import()` takes it from the cache. That is why `vercel.json` keeps `/assets/` forever: their names change with their content.
+- `src/download.ts` downloads the files and the `import()` takes them from the cache. That is why `vercel.json` keeps `/assets/` forever: their names change with their content.
 - The page calls `uncover()` when it can be seen: the house does it once it is set up.
 - Whatever has to wait until the page is visible uses `useIntroPlaying`.
 - The van: the drawing is in `src/intro/art.ts`, the motion in `drive.ts`, and the timing and ending in `scene.ts`.
@@ -95,5 +95,11 @@ On a reload there is the blueprint of the house. The name fills with yellow as t
 ## Build and deployment
 
 `scripts/prerender.ts` generates static HTML for the house and the 404 page at build time, so search engines and link previews get real content.
+
+To keep the first visit light:
+
+- Libraries go in files of their own (`vite.config.ts`), and `scripts/rapierWasm.ts` takes the physics engine out to a `.wasm`. After an update, returning visitors do not download the libraries again.
+- Contact shadows (`engine/occlusion.ts`) are only requested at high quality.
+- `scripts/weightLimits.ts` stops the build if something goes over its weight limit. If it does, first find out what has grown; raise the limit only on purpose.
 
 The site is deployed on Vercel, and `vercel.json` redirects the old `/house` and `/unlock` addresses to `/`. If the domain changes, update `src/seo/pages.ts`, `public/robots.txt` and `public/sitemap.xml`. Collections stored in the browser do not carry over to a new domain.

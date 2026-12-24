@@ -379,6 +379,7 @@
     display: block;
     width: 100%;
     aspect-ratio: 120 / 152;
+    background-size: 100% 100%;
 }
 
 .house .house-achievements .sheet-cell:focus-visible {

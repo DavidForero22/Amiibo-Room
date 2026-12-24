@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { AchievementId } from "../../achievements/catalogue";
-import { drawBlankStamp, SHEET_URL, sheetPosition, STAMP } from "../../achievements/stamps/stamp";
+import { drawBlankStamp, printedStamp, STAMP } from "../../achievements/stamps/stamp";
 
 interface FaceProps {
 	number: number;
@@ -13,7 +13,7 @@ interface FaceProps {
 /** A stamp as an image: printed, or still blank. */
 export const StampFace: React.FC<FaceProps> = ({ number, id, stars }) =>
 	id ? (
-		<span className="sheet-face" style={{ backgroundImage: `url("${SHEET_URL}")`, ...sheetPosition(id) }} />
+		<span className="sheet-face" style={{ backgroundImage: `url("${printedStamp(id)}")` }} />
 	) : (
 		<svg
 			className="sheet-face"

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { flushSync } from "react-dom";
 import { useMotion } from "../../../context/MotionContext";
 import { ACHIEVEMENTS, type AchievementId } from "../../achievements/catalogue";
-import { RARITIES } from "../../achievements/stamps/stamp";
+import { printedStamp, RARITIES } from "../../achievements/stamps/stamp";
 import type { Sound } from "../../engine/sound";
 import { arrive, comeOut, leave, tuck } from "./stripMotion";
 
@@ -16,6 +16,8 @@ const READ_MS = 1300;
 const TICK_MS = 50;
 /** What can go by with no strip for the next achievement to still be in a row. */
 const ROW_MS = 10_000;
+/** The strip does not wait longer for the image of its stamps. */
+const DOWNLOAD_MS = 1500;
 
 export interface Strip {
 	/** Another one each time it comes from out of the screen. */
@@ -40,6 +42,16 @@ export interface StripOptions {
 	/** The first `count` of `news` have been told. */
 	onTold: (count: number) => void;
 }
+
+/** So that the strip comes with its stamps already printed. */
+const stampsReady = (ids: readonly AchievementId[]) => {
+	const images = ids.map((id) => {
+		const image = new Image();
+		image.src = printedStamp(id);
+		return image.decode();
+	});
+	return Promise.race([Promise.allSettled(images), new Promise((resolve) => setTimeout(resolve, DOWNLOAD_MS))]);
+};
 
 /** Of the best one. */
 const starsIn = (ids: readonly AchievementId[]) => Math.max(...ids.map((id) => RARITIES[ACHIEVEMENTS[id].rarity].stars));
@@ -104,6 +116,9 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 		while (isTelling()) {
 			const batch = waiting(now?.batch.length ?? 0);
 			if (batch.length) {
+				await stampsReady(batch);
+				if (!isTelling()) return;
+				if (latest.current.isAway) continue;
 				if (!now) {
 					isDismissed.current = false;
 					const at = performance.now();

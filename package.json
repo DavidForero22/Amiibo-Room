@@ -8,7 +8,7 @@
 		"build": "tsc -b && vite build",
 		"lint": "eslint .",
 		"preview": "vite preview",
-		"stamps": "node scripts/stampSheet.mjs"
+		"stamps": "node scripts/printStamps.mjs"
 	},
 	"dependencies": {
 		"@dimforge/rapier3d-compat": "^0.19.3",

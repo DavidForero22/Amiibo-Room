@@ -87,3 +87,45 @@ Sin comprobar: NVDA, VoiceOver, WAVE y un móvil real. Los anuncios se han visto
 De paso se corrigió que una figura soltada más acá del borde del suelo desapareciera debajo.
 
 Después de los cambios, axe no encuentra fallos en el cuarto, el mapa, Opciones, Logros ni el telescopio. Queda un aviso a 320 × 256: la ayuda del cuarto se desplaza y no todos los navegadores dejan llegar a ella con el teclado. Con lluvia intensa, entre dos imágenes separadas 0,7 s cambian 3 píxeles con las animaciones reducidas y 1.843 sin reducir.
+
+## Fase 3. Rendimiento
+
+Revisada el 2026-12-24 sobre el commit `796b402`, con la web compilada y servida con Brotli. El móvil es simulado: pantalla de 412 × 823, procesador 4 veces más lento y conexión de 1,6 Mb/s. La tabla recoge lo que se encontró; las cinco soluciones ya están aplicadas.
+
+Sin comprobar: un móvil real y PageSpeed Insights. La simulación no frena la tarjeta gráfica, así que las imágenes por segundo de un móvil siguen sin conocerse. La URL pública todavía sirve la versión anterior a la casa actual, y medirla no diría nada de esta.
+
+| ID | Estado | Evidencia | Acción |
+|---|---|---|---|
+| REN-01 PageSpeed | ⚠️ | Pendiente de publicar. El servicio, además, respondió que su cuota diaria estaba agotada | Medir al publicar |
+| REN-02 LCP | ✅ | 0,45 s en el móvil simulado y 0,16 s en escritorio. Es el texto previo, que la portada tapa: la espera real es la fila siguiente | — |
+| Primera visita hasta jugar | ⚠️ | 11,9 s en el móvil simulado; el JavaScript tardó entre 6 y 10 s en llegar. En escritorio, 5,4 s, casi todo la animación de la furgoneta | Aligerar la descarga (S2, S3) |
+| REN-02 INP | ✅ | La peor respuesta fue de 96 ms, abriendo paneles y tocando el cuarto | — |
+| REN-02 CLS | ✅ | 0,009 en móvil y 0,028 en escritorio | — |
+| Bloqueo al cargar | ⚠️ | Unos 500–600 ms en el móvil simulado, durante la portada. La tarea más larga dura 285–390 ms | Mejora con S2 |
+| REN-03 Imágenes | ❌ | La hoja con los 100 sellos (1,29 MB) se descarga siempre al entrar: es el 52 % de los 2,48 MB. Abierta ocupa unos 33 MB de memoria. Las fotos de figuras usan `imgwebp` (unos 28 KB cada una) y se guardan | Un archivo por sello (S1) |
+| REN-04 Caché y compresión | ⚠️ | `vercel.json` es correcto, pero aún no está publicado. Vercel comprime JS, CSS y `.wasm` | Repetir `curl -I` al publicar |
+| REN-05 Fuentes | ✅ | Solo se descargan tres archivos latinos (102 KB), con `font-display: swap`. Sin JavaScript de terceros | — |
+| REN-06 Peso del código | ❌ | Un archivo de 3,59 MB (1.011 KB comprimido). Más de la mitad es el motor físico, metido como texto. Las habitaciones sí van aparte (4–27 KB). Cualquier cambio obliga a descargarlo entero otra vez. No hay presupuesto | S2, S3, S4 y S5 |
+| REN-07 Vídeos | ➖ | No hay archivos de vídeo | — |
+| Fluidez en escritorio | ✅ | 60 imágenes por segundo en reposo y sin límite al mover cosas, con 55–159 órdenes de dibujo | — |
+| Fluidez en móvil | ⚠️ | 30 por segundo en reposo, a propósito. El procesador gasta unos 4 ms por imagen. Falta probar la gráfica | Probar en un móvil real |
+| Memoria | ✅ | Dos vueltas por los doce cuartos con 260 figuras: la memoria se estabiliza en 54–56 MB y las texturas y geometrías vuelven a su número | — |
+| Pestaña oculta | ✅ | Por lectura del código: el dibujo depende de `requestAnimationFrame`, que el navegador detiene | — |
+
+### Soluciones aplicadas
+
+- **S1.** Un archivo por sello, y descargar solo los conseguidos cuando se vayan a ver.
+- **S2.** Sacar el motor físico a su propio archivo `.wasm`: 163 KB menos comprimidos y 2 MB menos de texto que leer.
+- **S3.** Cargar las sombras de contacto (N8AO, 74 KB) solo con la calidad alta. Los móviles no las usan.
+- **S4.** Separar las librerías del código propio, para que una actualización no obligue a descargarlo todo.
+- **S5.** Presupuesto de peso comprobado en cada compilación, que falla si se supera (`scripts/weightLimits.ts`).
+
+| Primera visita | Antes | Después |
+|---|---|---|
+| Descarga total en móvil | 2.476 KB | 950 KB |
+| Descarga total en escritorio | 2.476 KB | 1.024 KB |
+| Código inicial, comprimido | 1.011 KB | 776 KB |
+| Hasta poder jugar, en el móvil simulado | 11,9 s | 9,4–9,6 s |
+| Bloqueo al cargar, en el móvil simulado | 477–608 ms | 400–435 ms |
+
+El tiempo hasta jugar incluye la animación de la furgoneta. En escritorio no cambia (5,4 s), porque es ella la que lo marca. Las fotos de las figuras no cuentan aquí: quien empieza aún no tiene ninguna.

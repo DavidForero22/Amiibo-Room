@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
 import { useMotion } from "../../context/MotionContext";
 import { ACHIEVEMENTS } from "../achievements/catalogue";
-import { edgeOf, RARITIES, SHEET_URL, sheetPosition, STAMP } from "../achievements/stamps/stamp";
+import { edgeOf, RARITIES, printedStamp, STAMP } from "../achievements/stamps/stamp";
 import { useStrip, type Strip, type StripOptions } from "./achievementStrip/useStrip";
 
 /** Longer than it is ever seen: its end is out of the screen. */
@@ -69,7 +69,7 @@ const AchievementNotice: React.FC<StripOptions> = (options) => {
 				<div key={strip.key} ref={box} className="house-won" data-stamps={strip.shown.length}>
 					{!reduceMotion && <Rays key={strip.total} shown={strip.shown} batch={strip.batch} />}
 					{strip.shown.map((id) => (
-						<span key={id} className="house-won-stamp" style={{ backgroundImage: `url("${SHEET_URL}")`, ...sheetPosition(id) }} />
+						<span key={id} className="house-won-stamp" style={{ backgroundImage: `url("${printedStamp(id)}")` }} />
 					))}
 					<div className="house-won-label">
 						<svg viewBox={`0 0 ${LABEL.width} ${LABEL.height}`} preserveAspectRatio="xMinYMid slice" aria-hidden="true">
