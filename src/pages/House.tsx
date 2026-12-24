@@ -48,6 +48,7 @@ import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
+import { CODE_URL, GUIDE_URLS } from "../seo/pages";
 import { useHead } from "../seo/useHead";
 import { isSaving, session } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
@@ -62,7 +63,7 @@ const PRIVACY_HASH = "#privacy";
 
 /** The 3D house, one room at a time. New figures come in a parcel, at the front door. */
 const House = () => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const { userAmiibos } = useAmiibo();
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
@@ -120,7 +121,7 @@ const House = () => {
 	const delivery = useDelivery(gift, isCovered ? null : engine, house.receiveParcel);
 	const { isThere, isArriving, sample } = delivery;
 
-	useHead("home");
+	useHead();
 
 	useEffect(() => {
 		if (status !== "loading") uncover();
@@ -232,7 +233,7 @@ const House = () => {
 			</p>
 
 			<header className="house-title">
-				<h1>{t(title)}</h1>
+				<h1>{t(status === "failed" ? "common.appName" : title)}</h1>
 				{status === "ready" && <p>{count}</p>}
 				{status === "ready" && !isOnShow && !isSaving && <p className="house-hint">{t("house.ui.unsaved")}</p>}
 				{status === "ready" && !isOnShow && (
@@ -251,9 +252,11 @@ const House = () => {
 
 			{status === "loading" && <p className="house-cover">{t("house.ui.loading")}</p>}
 			{status === "failed" && (
-				<div className="house-cover" role="alert">
-					<h2>{t("house.ui.failed.title")}</h2>
-					<p>{t("house.ui.failed.body")}</p>
+				<div className="house-cover">
+					<div role="alert">
+						<h2>{t("house.ui.failed.title")}</h2>
+						<p>{t("house.ui.failed.body")}</p>
+					</div>
 					<button type="button" className="house-go" onClick={house.retry}>
 						<span>{t("house.ui.failed.retry")}</span>
 					</button>
@@ -265,6 +268,13 @@ const House = () => {
 					<button type="button" className="house-cover-options" onClick={({ currentTarget }) => openOptions(currentTarget)}>
 						{t("house.options.title")}
 					</button>
+					{/* Search engines have no 3D: this is all that they can read */}
+					<div className="house-cover-about">
+						<p>{t("seo.home.description")}</p>
+						<p>{t("seo.home.more")}</p>
+						<a href={GUIDE_URLS[i18n.resolvedLanguage === "es" ? "es" : "en"]}>{t("seo.home.guide")}</a>
+						<a href={CODE_URL}>{t("seo.home.code")}</a>
+					</div>
 				</div>
 			)}
 

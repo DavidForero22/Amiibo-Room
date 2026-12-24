@@ -6,16 +6,16 @@ Plan para auditar Amiibo Room con la guía [Web-Quality-Guide](https://github.co
 
 ## 1. Perfil del proyecto
 
-Es lo que decide qué medidas aplican (paso 1 y 2 de la guía, [PRIV-01](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/02-privacidad-cookies-y-comunicaciones.md#11-priv-01-determinar-qué-jurisdicciones-te-aplican)).
+Es lo que decide qué medidas aplican (paso 1 y 2 de la guía, [PRIV-01](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/02-privacidad-cookies-y-comunicaciones.md#11-priv-01-determinar-qué-jurisdicciones-te-aplican)).
 
 | Rasgo | Valor | Consecuencia |
 |---|---|---|
-| Sector | `INF` (proyecto personal / portfolio, juego gratuito) | Sin `TIE`, `SUS`, `UGC`: casi todo [03-consumo](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/03-consumo-y-comercio.md) queda fuera |
-| ¿Dirigido a menores (`MEN`)? | No de forma expresa, pero el tema (Nintendo, coleccionar) atrae a menores | Revisar [PRIV-13](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/02-privacidad-cookies-y-comunicaciones.md#41-priv-13-no-pedir-la-edad-a-los-usuarios) y no añadir nada que pida datos |
+| Sector | `INF` (proyecto personal / portfolio, juego gratuito) | Sin `TIE`, `SUS`, `UGC`: casi todo [03-consumo](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/03-consumo-y-comercio.md) queda fuera |
+| ¿Dirigido a menores (`MEN`)? | No de forma expresa, pero el tema (Nintendo, coleccionar) atrae a menores | Revisar [PRIV-13](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/02-privacidad-cookies-y-comunicaciones.md#41-priv-13-no-pedir-la-edad-a-los-usuarios) y no añadir nada que pida datos |
 | Regiones | Autor en España → `UE/ES`; visitantes de cualquier país (inglés y español) | Base UE/ES; EE. UU., UK y LATAM solo como contraste |
-| Actividad económica | Ninguna (sin anuncios, pagos ni cuentas) | [COM-01](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/03-consumo-y-comercio.md#11-com-01-datos-del-negocio-en-la-web) solo «según condiciones» (ver §3) |
+| Actividad económica | Ninguna (sin anuncios, pagos ni cuentas) | [COM-01](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/03-consumo-y-comercio.md#11-com-01-datos-del-negocio-en-la-web) solo «según condiciones» (ver §3) |
 | Datos personales | Sin backend ni cuentas. `localStorage` / `sessionStorage` en el navegador. Geolocalización opcional (redondeada a 0,1°) enviada a Open-Meteo. Peticiones a `amiiboapi.org` (IP del visitante) | Aplican privacidad e información mínima aunque no haya base de datos |
-| Terceros | AmiiboAPI (datos e imágenes), Open-Meteo (tiempo), Vercel (hosting). Fuentes servidas con Fontsource desde el propio dominio | [PRIV-08](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/02-privacidad-cookies-y-comunicaciones.md#33-priv-08-auditar-sdks-y-servicios-de-terceros) aplica; [PRIV-09](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/02-privacidad-cookies-y-comunicaciones.md#34-priv-09-cargar-las-fuentes-de-google-desde-tu-propio-servidor) probablemente ya cumplido |
+| Terceros | AmiiboAPI (datos e imágenes), Open-Meteo (tiempo), Vercel (hosting). Fuentes servidas con Fontsource desde el propio dominio | [PRIV-08](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/02-privacidad-cookies-y-comunicaciones.md#33-priv-08-auditar-sdks-y-servicios-de-terceros) aplica; [PRIV-09](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/02-privacidad-cookies-y-comunicaciones.md#34-priv-09-cargar-las-fuentes-de-google-desde-tu-propio-servidor) probablemente ya cumplido |
 | Tipo de interfaz | SPA de una página (`/`) con escena 3D en `<canvas>` (Three.js + Rapier), diálogos HTML, sonido, animaciones, atajos de una tecla | El grueso del trabajo está en **accesibilidad** y **rendimiento** |
 | Despliegue | Vercel, prerender en build (`scripts/prerender.ts`), `vercel.json` con caché y redirecciones | SEO técnico y seguridad se auditan en `vercel.json` y en el HTML generado |
 | Compromiso propio | [PRODUCT.md](../PRODUCT.md) fija WCAG 2.2 AA y respeto a `prefers-reduced-motion` | La accesibilidad es objetivo, no solo obligación |
@@ -222,7 +222,7 @@ Estados: ✅ Cumple · ⚠️ Cumple en parte · ❌ No cumple · ➖ No aplica.
 | Mensual | Search Console; datos de campo de Core Web Vitals; enlaces rotos |
 | Trimestral | Pasada de axe en todos los estados; revisión de terceros y del texto de privacidad; contraste de las habitaciones nuevas |
 | Al añadir una habitación o función | Fases 2 y 3 sobre lo nuevo; si añade terceros, almacenamiento o analítica, Fase 1 completa |
-| Anual | Releer [11-correcciones-y-verificacion](https://github.com/DavidForero22/Web-Quality-Guide/blob/main/guia/11-correcciones-y-verificacion.md) de la guía por cambios normativos |
+| Anual | Releer [11-correcciones-y-verificacion](https://github.com/DavidForero22/Web-Quality-Guide/blob/master/guia/11-correcciones-y-verificacion.md) de la guía por cambios normativos |
 
 ## 8. Estimación
 

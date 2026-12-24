@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
 import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
-import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
+import { chooseLanguage, LANGUAGE_NAMES } from "../../i18n";
+import { SUPPORTED_LANGUAGES } from "../../i18n/languages";
 import { eraseEverything, isSaving } from "../../storage";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
@@ -171,7 +172,7 @@ const LanguageChoice = () => {
 	const { t, i18n } = useTranslation();
 	const keyName = useKeyName();
 	const chosen = SUPPORTED_LANGUAGES.findIndex((language) => language === i18n.resolvedLanguage);
-	useShortcuts({ i: () => void i18n.changeLanguage(SUPPORTED_LANGUAGES[(chosen + 1) % SUPPORTED_LANGUAGES.length]) });
+	useShortcuts({ i: () => chooseLanguage(SUPPORTED_LANGUAGES[(chosen + 1) % SUPPORTED_LANGUAGES.length]) });
 
 	return (
 		<section>
@@ -187,7 +188,7 @@ const LanguageChoice = () => {
 							name="language"
 							aria-keyshortcuts={keyName("I")}
 							checked={i18n.resolvedLanguage === language}
-							onChange={() => void i18n.changeLanguage(language)}
+							onChange={() => chooseLanguage(language)}
 						/>
 						{LANGUAGE_NAMES[language]}
 					</label>

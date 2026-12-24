@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import type { PageKey } from "./pages";
+import { homeUrl, languageAt, LOCALES } from "./pages";
 
 /** Creates the tag if it is not there yet, then sets its content. */
 const meta = (key: "name" | "property", name: string, content: string) => {
@@ -14,22 +14,24 @@ const meta = (key: "name" | "property", name: string, content: string) => {
 };
 
 /**
- * Title and description in the language of the person. What does not depend on
- * it is written by scripts/prerender.ts, except on the development server,
- * which gives every address the head of the house.
+ * Title and description in the language of the person, and the address if it
+ * changes with it. The rest is written by scripts/prerender.ts.
  */
-export const useHead = (page: PageKey) => {
+export const useHead = () => {
 	const { t, i18n } = useTranslation();
 
 	useEffect(() => {
-		const title = t(`seo.${page}.title`);
-		const description = t(`seo.${page}.description`);
+		const title = t("seo.home.title");
+		const description = t("seo.home.description");
+		const url = homeUrl(languageAt(window.location.pathname) ?? "en");
 		document.title = title;
+		document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute("href", url);
 		meta("name", "description", description);
+		meta("property", "og:url", url);
 		meta("property", "og:title", title);
 		meta("property", "og:description", description);
-		meta("property", "og:locale", i18n.resolvedLanguage === "es" ? "es_ES" : "en_US");
+		meta("property", "og:locale", LOCALES[i18n.resolvedLanguage === "es" ? "es" : "en"]);
 		meta("name", "twitter:title", title);
 		meta("name", "twitter:description", description);
-	}, [page, t, i18n.resolvedLanguage]);
+	}, [t, i18n.resolvedLanguage]);
 };

@@ -6,7 +6,7 @@
 
 Amiibo Room runs in the browser at <https://amiiboroom.vercel.app>. There is no account to create.
 
-![The bedroom of the house, with figures on its shelves](../public/home_social_thumb.webp)
+![The bedroom of the house, with figures on its shelves](../public/home_social_thumb.jpg)
 
 ## Getting figures
 

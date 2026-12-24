@@ -14,6 +14,10 @@ const en = {
 		home: {
 			title: "Amiibo Room: collect Amiibo figures",
 			description: "A 3D house to fill with Amiibo figures. A parcel arrives every two hours: open it, place your new figure and discover thirteen places.",
+			more: "It is free and needs no account: your collection is saved in your browser. Rooms open as it grows, and there are 100 achievements to win. Made by fans, not affiliated with Nintendo.",
+			guide: "User guide",
+			code: "Code on GitHub",
+			inThisLanguage: "Play in English",
 		},
 		notFound: {
 			title: "Amiibo Room: Page not found",

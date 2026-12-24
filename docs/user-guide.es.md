@@ -6,7 +6,7 @@
 
 Amiibo Room funciona en el navegador, en <https://amiiboroom.vercel.app>. No hace falta crear una cuenta.
 
-![El dormitorio de la casa, con figuras en sus estanterías](../public/home_social_thumb.webp)
+![El dormitorio de la casa, con figuras en sus estanterías](../public/home_social_thumb.jpg)
 
 ## Conseguir figuras
 

@@ -4,7 +4,7 @@
 
 A 3D house to fill with Amiibo figures. You cannot browse every figure at once: a van brings a parcel every two hours, with one you do not own yet. New rooms open as your collection grows.
 
-![The bedroom of the house, with figures on its shelves](public/home_social_thumb.webp)
+![The bedroom of the house, with figures on its shelves](public/home_social_thumb.jpg)
 
 ## How it works
 

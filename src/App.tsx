@@ -1,12 +1,13 @@
 import { AmiiboProvider } from "./context/AmiiboContext";
 import { MotionProvider } from "./context/MotionContext";
 import House from "./pages/House";
-import NotFound from "./pages/NotFound";
 
-/** The house is the only page. Its old addresses are redirected in vercel.json. */
+/** The house is the only page. Any other address gets the 404 of scripts/notFoundPage.ts. */
 const App = () => (
 	<MotionProvider>
-		<AmiiboProvider>{window.location.pathname === "/" ? <House /> : <NotFound />}</AmiiboProvider>
+		<AmiiboProvider>
+			<House />
+		</AmiiboProvider>
 	</MotionProvider>
 );
 

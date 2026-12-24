@@ -12,6 +12,10 @@ const es: Catalog = {
 		home: {
 			title: "Amiibo Room: colecciona figuras Amiibo",
 			description: "Una casa en 3D para llenar de figuras Amiibo. Cada dos horas llega un paquete: ábrelo, coloca tu figura nueva y descubre trece lugares.",
+			more: "Es gratis y no hace falta crear una cuenta: tu colección se guarda en tu navegador. Los cuartos se abren según crece, y hay 100 logros por conseguir. Proyecto hecho por fans, sin afiliación con Nintendo.",
+			guide: "Guía de usuario",
+			code: "Código en GitHub",
+			inThisLanguage: "Jugar en español",
 		},
 		notFound: {
 			title: "Amiibo Room: página no encontrada",

@@ -1427,13 +1427,37 @@
     position: absolute;
     inset: 0;
     display: grid;
-    place-content: center;
+    /* If it does not fit, it starts at the top instead of being cut */
+    place-content: safe center;
     justify-items: center;
     gap: 16px;
     margin: 0;
     padding: 24px;
     background: var(--house-ground);
     text-align: center;
+    overflow: auto;
+}
+
+.house-cover > [role="alert"] {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+}
+
+/* What the site is, for whoever cannot see it */
+.house-cover-about {
+    margin-top: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--house-line);
+    color: var(--house-ink-soft);
+}
+
+.house-cover-about p + p {
+    margin-top: 12px;
+}
+
+.house-cover-about a {
+    margin: 8px 12px 0;
 }
 
 .house-cover :is(h1, h2) {

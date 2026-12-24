@@ -129,3 +129,45 @@ Sin comprobar: un móvil real y PageSpeed Insights. La simulación no frena la t
 | Bloqueo al cargar, en el móvil simulado | 477–608 ms | 400–435 ms |
 
 El tiempo hasta jugar incluye la animación de la furgoneta. En escritorio no cambia (5,4 s), porque es ella la que lo marca. Las fotos de las figuras no cuentan aquí: quien empieza aún no tiene ninguna.
+
+## Fase 4. SEO
+
+Revisada el 2026-12-24 sobre el commit `bb18d86`, con la web compilada y la URL pública. La tabla recoge lo que se encontró; las siete soluciones ya están aplicadas.
+
+Sin comprobar: Search Console y las pruebas de Google y de vistas previas, que piden una cuenta o la versión nueva publicada. La URL pública todavía sirve la versión anterior.
+
+| ID | Estado | Evidencia | Acción |
+|---|---|---|---|
+| SEO-01 / 02 Indexación | ⚠️ | Una búsqueda del nombre y la dirección no la encuentra; no prueba que Google no la tenga. No hay verificación de Search Console en el código | Darla de alta tras publicar (S7) |
+| SEO-03 / 04 Sitemap y robots | ✅ | Válidos y con el dominio correcto. El publicado aún incluye `/unlock`; el nuevo, no | Publicar |
+| SEO-05 Título y descripción | ✅ | Están en el HTML sin ejecutar JavaScript, y son distintos en la 404 | — |
+| SEO-06 Canonical | ✅ | Apunta a la portada; `http` redirige a `https` | — |
+| SEO-07 Redirecciones y 404 | ⚠️ | Una dirección inexistente da un 404 real. `/house` y `/unlock` están configuradas, pero sin publicar. La página 404 descarga la aplicación entera (776 KB) | Página 404 ligera (S5) |
+| SEO-08 Contenido indexable | ❌ | El robot de Google no tiene WebGL. Simulándolo, la descripción desaparece y queda «The room can't be shown here… ran out of memory», sin ningún enlace | Contar qué es la web en esa pantalla (S1) |
+| SEO-09 Datos estructurados | ⚠️ | Hay `WebApplication`. Faltan `WebSite`, que Google usa para el nombre del sitio, y datos del juego | Completarlos (S4) |
+| SEO-10 Idiomas | ❌ | Español e inglés comparten dirección y el HTML es solo inglés, así que en español no se puede encontrar. Google recomienda una dirección por idioma | `/es/` (S2) |
+| SEO-11 Enlaces | ⚠️ | Los de la web funcionan. Siete del plan de auditoría dan 404: apuntan a la rama `main` de la guía, y es `master` | Corregirlos (S6) |
+| SEO-12 Iconos y manifest | ✅ | Todos con el tamaño que declaran | — |
+| SEO-13 Vista previa | ⚠️ | Etiquetas completas y 1200 × 630, pero en WebP, que no todos los servicios aceptan | Versión JPG (S3) |
+
+### Soluciones aplicadas
+
+- **S1.** Que la pantalla sin 3D explique qué es la web y enlace a la guía y al código.
+- **S2.** Versión española en `/es/`, con su HTML, su sitemap y `hreflang`. La portada sigue detectando el idioma, y las figuras son las mismas.
+- **S3.** Imagen de vista previa en JPG.
+- **S4.** Añadir `WebSite` y datos de videojuego.
+- **S5.** Página 404 propia, en los dos idiomas, sin descargar la casa.
+- **S6.** Corregir los siete enlaces.
+- **S7.** Pasos para darla de alta en Search Console después de publicar. Lo tiene que hacer quien tenga la cuenta.
+
+Ahora, sin WebGL, los dos idiomas muestran la descripción y los enlaces. La página 404 descarga 2 KB de HTML y una fuente de 11 KB, en lugar de la aplicación.
+
+### Después de publicar
+
+1. Entrar en [Search Console](https://search.google.com/search-console) y añadir una propiedad de tipo **Prefijo de la URL** con `https://amiiboroom.vercel.app/`.
+2. Verificarla con el **archivo HTML**: descargarlo, dejarlo en `public/` sin cambiarle el nombre y volver a publicar. No hay que borrarlo después.
+3. En **Sitemaps**, enviar `sitemap.xml`.
+4. En **Inspección de URLs**, probar `/` y `/es/` con **Probar URL publicada**. En la página renderizada debe leerse la descripción de la casa. Después, **Solicitar indexación** de cada una.
+5. Pasar las dos direcciones por la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results). Puede que no ofrezca ninguno, porque la web no tiene valoraciones, pero no debe dar errores de sintaxis.
+6. Comprobar que `/house` y `/unlock` llevan a la portada, y que una dirección inventada da un 404.
+7. Compartir el enlace en un chat privado para ver la imagen. En LinkedIn se puede usar su [Post Inspector](https://www.linkedin.com/post-inspector/).

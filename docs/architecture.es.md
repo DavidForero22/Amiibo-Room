@@ -23,7 +23,7 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 
 | Ruta | Contenido |
 |---|---|
-| `src/pages` | La casa y la página no encontrada |
+| `src/pages` | La casa, la única página |
 | `src/house` | La casa 3D: motor, habitaciones, datos guardados y controles. Ver [casa.md](casa.md) |
 | `src/modules` | Piezas que comparte la interfaz, como la imagen de una figura |
 | `src/context` | Proveedores de estado global |
@@ -94,7 +94,12 @@ Al recargar sale el plano de la casa. El nombre se rellena de amarillo según av
 
 ## Compilación y despliegue
 
-`scripts/prerender.ts` genera durante la compilación el HTML estático de la casa y de la página 404, para que los buscadores y las vistas previas de enlaces reciban contenido real.
+`scripts/prerender.ts` genera durante la compilación el HTML estático de la casa, para que los buscadores y las vistas previas de enlaces reciban contenido real:
+
+- `/` está en inglés y, al abrirse, cambia al idioma de quien entra. `/es/` está siempre en español. Es la misma casa, con los mismos datos guardados, y al elegir idioma en Opciones cambia la dirección.
+- Un idioma nuevo se añade en `src/i18n/languages.ts` y `src/seo/pages.ts`, y su dirección en `public/sitemap.xml`.
+- `404.html` sale de `scripts/notFoundPage.ts`. No carga la aplicación.
+- El robot de Google no tiene WebGL: lo que lee es la pantalla que sale cuando no hay 3D, en `src/pages/House.tsx`. Por eso explica qué es la web.
 
 Para que la primera visita pese poco:
 

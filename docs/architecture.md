@@ -23,7 +23,7 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 
 | Path | Contents |
 |---|---|
-| `src/pages` | The house and the Not Found page |
+| `src/pages` | The house, the only page |
 | `src/house` | The 3D house: engine, rooms, saved state and controls. See [casa.md](casa.md) (in Spanish) |
 | `src/modules` | Pieces shared by the interface, such as the figure image |
 | `src/context` | Global state providers |
@@ -94,7 +94,12 @@ On a reload there is the blueprint of the house. The name fills with yellow as t
 
 ## Build and deployment
 
-`scripts/prerender.ts` generates static HTML for the house and the 404 page at build time, so search engines and link previews get real content.
+`scripts/prerender.ts` generates static HTML for the house at build time, so search engines and link previews get real content:
+
+- `/` is in English and, once open, changes to the visitor's language. `/es/` is always in Spanish. It is the same house, with the same saved data, and choosing a language in Options changes the address.
+- A new language is added in `src/i18n/languages.ts` and `src/seo/pages.ts`, and its address in `public/sitemap.xml`.
+- `404.html` comes from `scripts/notFoundPage.ts`. It does not load the application.
+- Google's crawler has no WebGL: what it reads is the screen shown when there is no 3D, in `src/pages/House.tsx`. That is why it says what the site is.
 
 To keep the first visit light:
 

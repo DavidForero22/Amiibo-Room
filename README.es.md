@@ -4,7 +4,7 @@
 
 Una casa en 3D para llenar de figuras Amiibo. No se pueden ver todas las figuras de golpe: cada dos horas un camión trae un paquete con una que todavía no tienes. Según crece tu colección, se abren habitaciones nuevas.
 
-![El dormitorio de la casa, con figuras en sus estanterías](public/home_social_thumb.webp)
+![El dormitorio de la casa, con figuras en sus estanterías](public/home_social_thumb.jpg)
 
 ## Cómo funciona
 
