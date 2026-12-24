@@ -36,16 +36,16 @@ export const sheetPosition = (id: AchievementId) => {
 const GAP = 8;
 const BITE = 2.7;
 
-/** The outline of a stamp torn from its sheet. */
-const EDGE = (() => {
+/** The outline of a piece of paper torn from its sheet. Both sizes have to be a multiple of GAP. */
+export const edgeOf = (width: number, height: number) => {
 	const side = (length: number, x: number, y: number) => {
 		const line = (distance: number) => `l${x * distance} ${y * distance}`;
 		const bite = `a${BITE} ${BITE} 0 0 0 ${x * 2 * BITE} ${y * 2 * BITE}`;
 		return line(BITE) + times(length / GAP - 1, () => line(GAP - 2 * BITE) + bite) + line(GAP - BITE);
 	};
-	const { width, height } = STAMP;
 	return `M0 0${side(width, 1, 0)}${side(height, 0, 1)}${side(width, -1, 0)}${side(height, 0, -1)}Z`;
-})();
+};
+const EDGE = edgeOf(STAMP.width, STAMP.height);
 
 /** The four ways to lay the same texture, so that two stamps side by side do not wear alike. */
 const TURNS = ["", "rotate(180 60 76)", "translate(120 0) scale(-1 1)", "translate(0 152) scale(1 -1)"];

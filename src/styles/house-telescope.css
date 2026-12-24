@@ -86,9 +86,7 @@
     font-size: 1.25rem;
 }
 
-/* Below the button of the notebook */
-@media (max-width: 700px) {
-    .telescope ~ .house-won {
-        top: calc(max(14px, env(safe-area-inset-top)) + 76px);
-    }
+/* Over the zoom */
+.telescope ~ .house-won {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 118px);
 }

@@ -111,6 +111,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 					<button
 						key={tool.id}
 						type="button"
+						data-tool={tool.id}
 						data-lit={(light?.isOn && light.tool === tool.id) || undefined}
 						aria-pressed={tool.isPressed}
 						aria-haspopup={tool.opensDialog && "dialog"}

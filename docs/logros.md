@@ -2,7 +2,7 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. El diseño del aviso es provisional.
+**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
 
 **Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
@@ -25,7 +25,7 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su d
 | Los de la casa (días, mudanzas, puertas) | `src/house/ui/useHouseAchievements.ts` |
 | Sellos | Los dibujos, por cuartos, en `src/house/achievements/stamps/`; el sello, en `stamp.ts` y las piezas comunes en `ink.ts` |
 | Menú | `src/house/ui/Achievements.tsx` y sus piezas en `src/house/ui/stampSheet/`, con `src/styles/house-stamp-sheet.css` |
-| Aviso (provisional) | `src/house/ui/AchievementNotice.tsx`, con `src/styles/house-achievements.css` |
+| Aviso | `src/house/ui/AchievementNotice.tsx` y sus piezas en `src/house/ui/achievementStrip/`, con `src/styles/house-achievements.css` |
 
 Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, dibuja su sello, llama a `room.achieve("id")` donde ocurra y ejecuta `npm run stamps`.
 
@@ -36,7 +36,16 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
 - **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; los números libres antes de él (98 y 99) son huecos para logros futuros.
-- **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso y el sello en grande sí se dibujan al momento.
+- **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa la misma hoja; el sello en grande sí se dibuja al momento.
+
+### El aviso
+
+- **Tira:** entra por la derecha y se queda quieta unos segundos, más cuanto más difícil es el logro. Con el cursor encima no se va. Al pulsarla se abre el menú, y se puede cerrar con la X.
+- **Varios a la vez:** entran juntos, hasta tres.
+- **Poco a poco:** si llega otro con la tira en pantalla, se recoge y vuelve a salir con el nuevo pegado. Con el cuarto, el más antiguo deja sitio.
+- **Al irse:** cada sello se arranca y vuela hasta el botón «Logros», que rebota. Si el botón no está a la vista (con el plano abierto o en el telescopio), la tira se va con sus sellos.
+- **Sin perder ninguno:** si algo la quita antes de que dé tiempo a leerla, como un juego, ese logro vuelve a salir después.
+- **Con las animaciones reducidas:** aparece y desaparece sin vuelos.
 
 ### Cómo se han interpretado
 

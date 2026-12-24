@@ -6,48 +6,258 @@
     height: 99px;
 }
 
-/* ---- Notice ---- */
+/* ---- Notice ----
+   A strip of stamps from the right edge. Its end is always out of the screen,
+   as if there were more of it. With more stamps they get smaller, and the label
+   gets wider, for the text to fit. */
 
 .house-won {
+    --out: 48px;
+    --w: 108px;
+    --h: calc(var(--w) * 152 / 120);
+    --label: 262px;
+    --gap: max(14px, env(safe-area-inset-bottom));
+    /* To leave the main action in sight where both do not fit side by side */
+    --lift: 0px;
+
     position: absolute;
     z-index: 5;
-    top: max(18px, env(safe-area-inset-top));
-    left: 50%;
-    width: max-content;
-    max-width: min(420px, calc(100vw - 24px));
-    transform: translateX(-50%);
+    right: calc(var(--out) * -1);
+    bottom: calc(max(var(--house-foot), var(--house-rest) + var(--lift)) + var(--gap));
+    display: flex;
+    isolation: isolate;
+    color: #2b1a28;
+    transform-origin: 100% 100%;
+    transition: bottom 320ms var(--ease-out);
+}
+
+.house-won[data-stamps="2"] {
+    --w: 96px;
+    --label: 280px;
+}
+
+.house-won[data-stamps="3"] {
+    --w: 80px;
+    --label: 283px;
+}
+
+.house-won-stamp {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin-right: -1px;
+}
+
+.house-won-label {
+    position: relative;
+    display: grid;
+    align-items: center;
+    width: calc(var(--label) + var(--out));
+    height: var(--h);
+    padding: 6px calc(var(--out) + 12px + env(safe-area-inset-right)) 6px 16px;
+}
+
+.house-won-label svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: #f6ead0;
+}
+
+.house-won-label p {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.28;
+    text-wrap: balance;
+}
+
+.house-won-label p > :first-child {
+    color: #a83219;
+    font-weight: 700;
+}
+
+.house-won-label strong {
+    margin-bottom: 2px;
+    font-family: "Anybody Variable", var(--font-body);
+    font-size: 1.18rem;
+    font-weight: 850;
+    line-height: 1.08;
+}
+
+.house-won[data-stamps="3"] .house-won-label p {
+    gap: 0;
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+
+.house .house-won-open,
+.house .house-won-close {
+    position: absolute;
+    padding: 0;
+    background: none;
+}
+
+.house .house-won-open {
+    z-index: 2;
+    inset: 0 var(--out) 0 0;
+}
+
+.house .house-won :focus-visible {
+    outline-color: #1d6f8a;
+    outline-offset: -4px;
+}
+
+.house .house-won-close {
+    z-index: 3;
+    top: 0;
+    right: calc(var(--out) + env(safe-area-inset-right));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+    transition: opacity 150ms;
+}
+
+.house-won:hover .house-won-close,
+.house .house-won-close:focus-visible {
+    opacity: 1;
+}
+
+.house-won-close svg {
+    width: 22px;
+    height: 22px;
+}
+
+@media (hover: none) {
+    .house .house-won-close {
+        opacity: 1;
+    }
+}
+
+/* Gold and platinum. Cut under the strip, to leave the drawer clear */
+.house-won-rays {
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--h) / 2 - 260px);
+    left: calc((var(--at) + 0.5) * (var(--w) - 1px) - 260px);
+    width: 520px;
+    height: calc(var(--h) / 2 + 260px + var(--gap));
+    overflow: hidden;
     pointer-events: none;
 }
 
-.house-won > div {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 20px 12px 14px;
-    border: 1px solid var(--house-line);
-    border-radius: 14px;
-    background: var(--house-panel);
-    animation: house-won 320ms var(--ease-out);
+/* The rays go behind the main action */
+.house:not([data-map]):has(.house-won) .house-act {
+    z-index: 6;
 }
 
-.house-won p {
-    display: grid;
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.35;
+.house-won-rays svg {
+    display: block;
+    width: 520px;
+    height: 520px;
+    animation: house-won-rays 700ms var(--ease-out) 440ms backwards, house-won-turn 26s linear infinite;
 }
 
-.house-won p > :first-child {
-    color: var(--house-ink-soft);
-}
-
-.house-won strong {
-    font-size: 1.1rem;
-}
-
-@keyframes house-won {
+@keyframes house-won-rays {
     from {
         opacity: 0;
-        transform: translateY(-16px);
+        scale: 0.2;
+    }
+}
+
+@keyframes house-won-turn {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.house-won-flights {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    pointer-events: none;
+}
+
+.house-won-flights > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.house-won-flights > .house-won-stamp {
+    margin: 0;
+}
+
+/* ---- Where the main action is in the way ---- */
+
+@media (max-width: 1420px) {
+    .house-won[data-stamps="3"] {
+        --lift: 100px;
+    }
+}
+
+@media (max-width: 1320px) {
+    .house-won[data-stamps="2"] {
+        --lift: 100px;
+    }
+}
+
+@media (max-width: 1120px) {
+    .house-won {
+        --lift: 100px;
+    }
+}
+
+/* It fits beside the drawer */
+@media (min-width: 1860px) {
+    .house-won {
+        bottom: var(--gap);
+    }
+}
+
+/* Phones: from the second stamp on, only the name fits */
+@media (max-width: 600px) {
+    .house-won {
+        --label: min(262px, 100vw - 113px);
+    }
+
+    .house-won[data-stamps="2"] {
+        --w: 84px;
+        --label: 180px;
+    }
+
+    .house-won[data-stamps="3"] {
+        --w: 62px;
+        --label: 171px;
+    }
+
+    .house-won:not([data-stamps="1"]) .house-won-label p > :last-child {
+        display: none;
+    }
+
+    .house-won[data-stamps="3"] .house-won-label strong {
+        font-size: 1.06rem;
+    }
+}
+
+/* Phone on its side */
+@media (max-height: 480px) and (min-width: 601px) {
+    .house-won[data-stamps] {
+        --w: 80px;
+        --label: 283px;
+        --lift: 66px;
+    }
+
+    .house-won .house-won-label p {
+        gap: 0;
+        font-size: 0.875rem;
+        line-height: 1.2;
     }
 }

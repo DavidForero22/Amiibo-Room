@@ -113,7 +113,7 @@ const House = () => {
 
 	useEffect(() => {
 		if (status !== "ready") return;
-		// So that the achievements open with their stamps already there
+		// So that the achievements and their notice open with their stamps already there
 		const image = new Image();
 		image.fetchPriority = "low";
 		image.src = SHEET_URL;
@@ -354,7 +354,13 @@ const House = () => {
 			{(dialog === "graphics" || (status === "ready" && !isCovered && !isSlownessTold && !dialog)) && (
 				<GraphicsHelp onClose={closeGraphics} />
 			)}
-			<AchievementNotice id={status === "ready" && !isCovered && (!isOnShow || screen !== null) && dialog !== "achievements" ? news[0] : undefined} onDone={dismiss} />
+			<AchievementNotice
+				news={news}
+				isReady={status === "ready" && !isCovered}
+				isAway={(isOnShow && screen === null) || dialog === "achievements"}
+				onTold={dismiss}
+				onOpen={() => setDialog("achievements")}
+			/>
 
 			{/* Over the room it is the figure itself that is seen */}
 			<div className="house-carried" ref={picture} data-on={isPictureSeen || undefined} data-small={over !== null || undefined} aria-hidden="true">

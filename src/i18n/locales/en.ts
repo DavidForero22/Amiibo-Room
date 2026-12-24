@@ -323,6 +323,13 @@ const en = {
 			anywhere: "Anywhere in the house",
 			close: "Close",
 			won: "Achievement won",
+			notice: {
+				together: "All at once",
+				soFar: "{{total}} so far",
+				many: "{{n}} achievements",
+				more: "{{n}} more achievements",
+				open: "See it in the achievements",
+			},
 			progress: "{{won}} of {{total}}",
 			locked: "Locked",
 			blank: "Not won yet. {{rarity}}, {{place}}.",

@@ -33,7 +33,8 @@ export const useAchievements = (isTesting: boolean) => {
 		show(log.winNext());
 	}, [log, show]);
 
-	const dismiss = useCallback(() => setNews(([, ...rest]) => rest), []);
+	/** The first `count` of the news have been told. */
+	const dismiss = useCallback((count: number) => setNews((news) => news.slice(count)), []);
 
 	return { won, news, dismiss, achieve, winSample };
 };

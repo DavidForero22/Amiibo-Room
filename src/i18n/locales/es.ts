@@ -321,6 +321,13 @@ const es: Catalog = {
 			anywhere: "Toda la casa",
 			close: "Cerrar",
 			won: "Logro conseguido",
+			notice: {
+				together: "De una vez",
+				soFar: "Ya van {{total}}",
+				many: "{{n}} logros",
+				more: "{{n}} logros más",
+				open: "Ver en el menú de logros",
+			},
 			progress: "{{won}} de {{total}}",
 			locked: "Bloqueado",
 			blank: "Sin conseguir. {{rarity}}, {{place}}.",
