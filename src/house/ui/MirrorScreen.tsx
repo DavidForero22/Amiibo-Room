@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { keepNextTap } from "../engine/input/keepNextTap";
 import type { Screen } from "../engine/screen";
 import "../../styles/house-mirror.css";
 
@@ -7,9 +8,12 @@ import "../../styles/house-mirror.css";
 const MirrorScreen: React.FC<{ screen: Screen }> = ({ screen }) => {
 	const { t } = useTranslation();
 	const leave = useRef<HTMLButtonElement>(null);
+	const glass = useRef<HTMLDivElement>(null);
 	const { surface, close } = screen;
 
 	useEffect(() => leave.current?.focus({ preventScroll: true }), []);
+
+	useEffect(() => keepNextTap(glass.current!), []);
 
 	return (
 		<section
@@ -22,6 +26,7 @@ const MirrorScreen: React.FC<{ screen: Screen }> = ({ screen }) => {
 			}}
 		>
 			<div
+				ref={glass}
 				onPointerDown={({ nativeEvent, currentTarget }) => {
 					if (!nativeEvent.isPrimary || nativeEvent.button !== 0) return;
 					currentTarget.setPointerCapture(nativeEvent.pointerId);

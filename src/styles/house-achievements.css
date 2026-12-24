@@ -238,12 +238,50 @@
     }
 }
 
+/* Small phones: clear of the tools */
+@media (max-width: 600px) and (max-height: 620px) {
+    .house-won[data-stamps="1"] {
+        --w: 92px;
+    }
+}
+
+/* The narrowest: all the stamps have to be whole */
+@media (max-width: 356px) {
+    .house-won[data-stamps="2"] {
+        --w: 66px;
+    }
+
+    .house-won[data-stamps="3"] {
+        --w: 48px;
+    }
+}
+
+/* With the room taken up by a screen there is no parcel button to leave in sight, only the one to leave */
+@media (max-width: 600px) {
+    .house[data-presenting] .house-won {
+        --lift: 24px;
+    }
+}
+
 /* Phone on its side */
 @media (max-height: 480px) and (min-width: 601px) {
     .house-won[data-stamps] {
         --w: 80px;
         --label: 283px;
         --lift: 66px;
+    }
+
+    /* It comes out from behind the tools, not over them */
+    .house:not([data-presenting]) .house-won {
+        right: calc(54px - var(--out) + env(safe-area-inset-right));
+    }
+
+    :root[data-keys="on"] .house:not([data-presenting]) .house-won {
+        right: calc(76px - var(--out) + env(safe-area-inset-right));
+    }
+
+    .house-tools {
+        z-index: 6;
     }
 
     .house-won .house-won-label p {

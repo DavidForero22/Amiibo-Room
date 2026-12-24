@@ -62,6 +62,11 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 		current.style.transformOrigin = `${button.left + button.width / 2 - left}px ${button.top + button.height / 2 - top}px`;
 	}, [opener]);
 
+	// The focus goes to its last button, and on a small screen that hides the beginning
+	useLayoutEffect(() => {
+		if (isAsking) dialog.current?.scrollTo(0, 0);
+	}, [isAsking]);
+
 	const replace = (list: Amiibo[]) => {
 		replaceCollection(list);
 		// The house starts over: the room it was in may not be open any more

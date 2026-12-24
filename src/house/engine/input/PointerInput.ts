@@ -7,6 +7,7 @@ import { clamp, vec } from "../math";
 import { touchableItem, type Touchable } from "../Outline";
 import type { GameControls } from "./game";
 import type { Gesture } from "./Gesture";
+import { keepNextTap } from "./keepNextTap";
 
 const DRAG_THRESHOLD = 6;
 /** A finger covers what it holds: carry it this many pixels above. */
@@ -67,6 +68,7 @@ export class PointerInput {
 		window.addEventListener("pointermove", this.onMove, { signal });
 		window.addEventListener("pointerup", this.onUp, { signal });
 		window.addEventListener("pointercancel", this.onUp, { signal });
+		signal.addEventListener("abort", keepNextTap(canvas));
 	}
 
 	/** Near the edges the view keeps moving even if the pointer does not. */

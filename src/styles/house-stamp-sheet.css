@@ -705,3 +705,26 @@
         padding: 18px;
     }
 }
+
+/* The narrowest phones: the names of the rooms and their counts have to fit */
+@media (max-width: 360px) {
+    .sheet-filters > div {
+        padding-inline: 10px;
+    }
+
+    .sheet-places {
+        gap: 0 4px;
+        margin-inline: -4px;
+    }
+
+    .house .sheet-places button {
+        gap: 6px;
+        padding: 0 4px;
+        font-size: 0.875rem;
+    }
+
+    .sheet-places i {
+        width: 16px;
+        height: 16px;
+    }
+}

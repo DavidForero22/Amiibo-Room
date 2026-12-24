@@ -1,6 +1,7 @@
 import { MeshStandardMaterial } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween } from "../../engine/math";
+import { wallsBeyond } from "../../objects/wallsBeyond";
 
 const TILE = 0.5;
 const THICK = 0.05;
@@ -46,5 +47,7 @@ export const wallTiles = defineObject<WallTilesOptions>((room, _at, { from, heig
 		room.decor(materials.box(depth, height, THICK, 0.01), tiled, [x + (side * THICK) / 2, height / 2, z], { rotation: [0, Math.PI / 2, 0] });
 		room.decor(materials.box(0.1, 0.12, depth, 0.03), trim, [x + side * 0.05, height + 0.06, z]);
 	}
+	wallsBeyond(room, tiled, { bottom: 0, top: height, out: THICK, covers: depth });
+	wallsBeyond(room, trim, { bottom: height, top: height + 0.12, out: 0.1 });
 	return {};
 });

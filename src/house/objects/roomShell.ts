@@ -2,10 +2,9 @@ import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { BoxGeometry, MeshStandardMaterial, PlaneGeometry } from "three";
 import { defineObject } from "../engine/defineObject";
 import { randomBetween } from "../engine/math";
+import { BEYOND, wallsBeyond } from "./wallsBeyond";
 
 const THICK = 0.4;
-/** Floor and ceiling go on towards the camera so their edges are never seen. */
-const BEYOND = 12;
 
 export interface Opening {
 	/** Along the wall, from the back to the front of the room. */
@@ -83,6 +82,8 @@ export const roomShell = defineObject<RoomShellOptions>((room, _at, { wall, trim
 	} else {
 		sideWall(left - THICK / 2, back, front, 0, height);
 	}
+
+	wallsBeyond(room, paint, { bottom: 0, top: height });
 
 	const plaster = materials.matte(ceiling);
 	room.decor(new BoxGeometry(width, 0.3, depth), plaster, [centerX, height + 0.15, centerZ]);

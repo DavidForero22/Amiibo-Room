@@ -1,3 +1,4 @@
+import { keepNextTap } from "../engine/input/keepNextTap";
 import { clamp } from "../engine/math";
 
 export interface SkyControls {
@@ -17,6 +18,7 @@ const ZOOMS: Record<string, number> = { "+": 0.8, "=": 0.8, "-": 1.25 };
 export class SkyInput {
 	private readonly canvas: HTMLCanvasElement;
 	private readonly controls: SkyControls;
+	private readonly letFling: () => void;
 	private readonly pointers = new Map<number, { x: number; y: number }>();
 
 	constructor(canvas: HTMLCanvasElement, controls: SkyControls) {
@@ -28,10 +30,12 @@ export class SkyInput {
 		canvas.addEventListener("pointercancel", this.onUp);
 		canvas.addEventListener("wheel", this.onWheel, { passive: false });
 		canvas.addEventListener("keydown", this.onKey);
+		this.letFling = keepNextTap(canvas);
 	}
 
 	dispose() {
 		const { canvas } = this;
+		this.letFling();
 		canvas.removeEventListener("pointerdown", this.onDown);
 		canvas.removeEventListener("pointermove", this.onMove);
 		canvas.removeEventListener("pointerup", this.onUp);

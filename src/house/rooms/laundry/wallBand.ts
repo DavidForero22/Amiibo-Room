@@ -1,4 +1,5 @@
 import { defineObject } from "../../engine/defineObject";
+import { wallsBeyond } from "../../objects/wallsBeyond";
 
 interface WallBandOptions {
 	/** It starts here on the back wall, to leave room for the doors on its left. */
@@ -20,6 +21,7 @@ export const wallBand = defineObject<WallBandOptions>((room, _at, { from, height
 		for (const [x, side] of [[left, 1], [right, -1]]) {
 			room.decor(materials.box(thick, tall, depth, 0.01), material, [x + (side * thick) / 2, y, middle]);
 		}
+		wallsBeyond(room, material, { bottom: y - tall / 2, top: y + tall / 2, out: thick });
 	}
 	return {};
 });

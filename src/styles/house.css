@@ -1636,6 +1636,18 @@
 }
 
 @media (max-height: 480px) {
+    .house-dialog {
+        max-height: calc(100dvh - 16px);
+    }
+
+    .house-dialog > div {
+        padding-block: 16px;
+    }
+
+    .house-dialog-actions {
+        margin-top: 14px;
+    }
+
     .house-title h1 {
         font-size: 1.4rem;
     }
