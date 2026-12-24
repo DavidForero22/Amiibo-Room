@@ -12,6 +12,10 @@ interface Tone {
 	to?: number;
 	delay?: number;
 	attack?: number;
+	/** Seconds it takes to get to `to`. All of it, unless it says otherwise. */
+	slide?: number;
+	/** Times per second it goes up and down, how far in hertz, and how far by the end. */
+	wobble?: readonly [speed: number, from: number, to: number];
 }
 
 interface Hiss {
@@ -55,6 +59,15 @@ export interface Rub {
 	stop: () => void;
 }
 
+/** Notes of the achievements, one more for each star. */
+const TUNE = [1047, 1319, 1568, 1760, 2093];
+/** How much louder the sounds of the achievements are: they have to be heard over the room. */
+const PRIZE = 1.4;
+/** Achievements in a row sound higher and higher: semitones from one to the next, and how many times it rises. */
+const RISE = { step: 2, most: 4 };
+/** `turn` is the place of an achievement among the ones won in a row, from 0. */
+const rise = (turn: number) => 2 ** ((Math.min(turn, RISE.most) * RISE.step) / 12);
+
 /** Seconds a rub goes on if nobody moves it. */
 const RUB_GRACE = 0.1;
 
@@ -67,9 +80,11 @@ export class Sound {
 	private isHushed = false;
 	private noise?: AudioBuffer;
 	private lastKnock = 0;
+	/** It has just been allowed, and it will be running in a moment. */
+	private isWaking = false;
 
-	/** Browsers only allow audio after a gesture: call it from one. */
-	wake() {
+	/** Browsers only allow audio after a gesture: call it from one, or with `isGesture` false to try without it. */
+	wake(isGesture = true) {
 		if (!this.context) {
 			this.context = new AudioContext();
 			this.connect(this.context);
@@ -77,7 +92,14 @@ export class Sound {
 			const samples = this.noise.getChannelData(0);
 			for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 		}
-		if (this.context.state === "suspended") void this.context.resume();
+		if (this.context.state === "running") return;
+		// Putting a finger down is not yet a gesture for some browsers: lifting it is
+		this.isWaking = isGesture && (navigator.userActivation?.hasBeenActive ?? true);
+		const done = () => {
+			this.isWaking = false;
+		};
+		// It fails if the house closes before it is allowed
+		this.context.resume().then(done, done);
 	}
 
 	/** Fades out what is playing, and lets nothing else be heard until `endHush`. */
@@ -353,6 +375,39 @@ export class Sound {
 		});
 	}
 
+	/** The strip of an achievement comes in: paper, a cork and a xylophone. It lasts as its animation does. */
+	achievement(stars: number, turn: number) {
+		const pitch = rise(turn);
+		this.hiss({ frequency: 700, to: 2600, focus: 0.8, volume: 0.1 * PRIZE, duration: 0.3, attack: 0.12 });
+		this.tone({ frequency: 260 * pitch, to: 950 * pitch, volume: 0.34 * PRIZE, duration: 0.07, shape: "triangle", delay: 0.47 });
+		this.hiss({ frequency: 1700, focus: 0.8, volume: 0.2 * PRIZE, duration: 0.03, delay: 0.47 });
+		const tune = [523, ...TUNE.slice(0, stars)];
+		tune.forEach((frequency, i) => this.xylophone(frequency * pitch, 0.22 * PRIZE, 0.6 + i * 0.1));
+		this.xylophone((stars > 2 ? 1568 : 1047) * pitch, 0.24 * PRIZE, 0.63 + tune.length * 0.1);
+	}
+
+	/** A stamp stretches, comes off and flies away with a slide whistle. */
+	stampFlight(turn: number) {
+		const pitch = rise(turn);
+		this.tone({ frequency: 210 * pitch, to: 330 * pitch, volume: 0.035 * PRIZE, duration: 0.19, shape: "sawtooth", attack: 0.03 });
+		this.tone({
+			frequency: 480 * pitch, to: 1750 * pitch, volume: 0.077 * PRIZE, duration: 0.1, delay: 0.23, attack: 0.53, slide: 0.63,
+			wobble: [9, 6, 34],
+		});
+	}
+
+	/** The button takes the blow like a spring, and bounces twice. */
+	stampLanding(turn: number, isCalm: boolean) {
+		const pitch = rise(turn);
+		if (isCalm) return this.xylophone(784 * pitch, 0.12 * PRIZE);
+		this.hiss({ frequency: 900, focus: 0.8, volume: 0.2 * PRIZE, duration: 0.03 });
+		for (const [delay, from, to, volume, duration, wobble] of [
+			[0, 165, 300, 0.34, 0.42, [23, 60, 10]], [0.346, 240, 400, 0.19, 0.24, [28, 55, 8]], [0.598, 330, 500, 0.1, 0.15, [33, 45, 5]],
+		] as const) {
+			this.tone({ frequency: from * pitch, to: to * pitch, volume: volume * PRIZE, duration, shape: "triangle", delay, wobble });
+		}
+	}
+
 	/** Something longer that has been worked out before, in a single channel. */
 	track(samples: Float32Array<ArrayBuffer>, rate: number, volume: number): Track {
 		let playing: { context: AudioContext; source: AudioBufferSourceNode; gain: GainNode; startedAt: number } | undefined;
@@ -395,6 +450,11 @@ export class Sound {
 		this.context = undefined;
 	}
 
+	/** With the audio still blocked, sounds would wait and be heard all at once later on. */
+	private get isSilent() {
+		return this.muted || this.isHushed || (this.context?.state !== "running" && !this.isWaking);
+	}
+
 	private connect(context: AudioContext) {
 		const limiter = context.createDynamicsCompressor();
 		const volume = context.createGain();
@@ -404,20 +464,37 @@ export class Sound {
 		this.volume = volume;
 	}
 
-	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003 }: Tone) {
-		if (!this.context || this.muted || this.isHushed) return;
+	private xylophone(frequency: number, volume: number, delay = 0) {
+		this.tone({ frequency, volume, duration: 0.28, delay });
+		this.tone({ frequency: frequency * 3, volume: volume * 0.3, duration: 0.09, delay });
+		this.hiss({ frequency: 2600, focus: 0.8, volume: volume * 0.3, duration: 0.012, delay });
+	}
+
+	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003, slide = duration, wobble }: Tone) {
+		if (!this.context || this.isSilent) return;
 		const start = this.context.currentTime + delay;
 		const source = this.context.createOscillator();
 		source.type = shape;
 		source.frequency.setValueAtTime(frequency, start);
-		if (to) source.frequency.exponentialRampToValueAtTime(to, start + duration);
+		if (to) source.frequency.exponentialRampToValueAtTime(to, start + slide);
+		if (wobble) {
+			const [speed, from, end] = wobble;
+			const swing = this.context.createOscillator();
+			const reach = this.context.createGain();
+			swing.frequency.value = speed;
+			reach.gain.setValueAtTime(from, start);
+			reach.gain.linearRampToValueAtTime(end, start + slide);
+			swing.connect(reach).connect(source.frequency);
+			swing.start(start);
+			swing.stop(start + duration + attack + 0.05);
+		}
 		source.connect(this.envelope(volume, attack, duration, start));
 		source.start(start);
 		source.stop(start + duration + attack + 0.05);
 	}
 
 	private hiss({ frequency, focus, volume, duration, filter = "bandpass", to, delay = 0, attack = 0.002 }: Hiss) {
-		if (!this.context || this.muted || this.isHushed) return;
+		if (!this.context || this.isSilent) return;
 		const start = this.context.currentTime + delay;
 		const source = this.context.createBufferSource();
 		source.buffer = this.noise!;

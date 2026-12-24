@@ -364,8 +364,8 @@ const House = () => {
 				isReady={status === "ready" && !isCovered}
 				// The name of a new figure is there after skipping its scene, and it goes first
 				isAway={(isOnShow && screen === null) || revealed !== null || dialog === "achievements"}
+				sound={engine?.sound}
 				onTold={dismiss}
-				onOpen={() => setDialog("achievements")}
 			/>
 
 			{/* Over the room it is the figure itself that is seen */}

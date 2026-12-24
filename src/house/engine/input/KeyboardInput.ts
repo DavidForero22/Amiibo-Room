@@ -55,7 +55,6 @@ export class KeyboardInput {
 
 	private readonly onKey = (event: KeyboardEvent) => {
 		if (!this.context.isEnabled()) return;
-		this.context.room.sound.wake();
 		this.carrying &&= this.context.hand.held !== null;
 		if (this.carrying ? this.whileCarrying(event) : this.whileChoosing(event)) event.preventDefault();
 	};

@@ -360,7 +360,6 @@ const es: Catalog = {
 				soFar: "Ya van {{total}}",
 				many: "{{n}} logros",
 				more: "{{n}} logros más",
-				open: "Ver en el menú de logros",
 			},
 			progress: "{{won}} de {{total}}",
 			locked: "Bloqueado",

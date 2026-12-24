@@ -362,7 +362,6 @@ const en = {
 				soFar: "{{total}} so far",
 				many: "{{n}} achievements",
 				more: "{{n}} more achievements",
-				open: "See it in the achievements",
 			},
 			progress: "{{won}} of {{total}}",
 			locked: "Locked",

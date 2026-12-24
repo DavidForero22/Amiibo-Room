@@ -96,16 +96,13 @@
     line-height: 1.2;
 }
 
-.house .house-won-open,
+/* All of the strip, with its cross in the corner */
 .house .house-won-close {
     position: absolute;
-    padding: 0;
-    background: none;
-}
-
-.house .house-won-open {
     z-index: 2;
     inset: 0 var(--out) 0 0;
+    padding: 0;
+    background: none;
 }
 
 .house .house-won :focus-visible {
@@ -113,42 +110,36 @@
     outline-offset: -4px;
 }
 
-.house .house-won-close {
-    z-index: 3;
-    top: 0;
-    right: calc(var(--out) + env(safe-area-inset-right));
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
+.house-won-close svg {
+    position: absolute;
+    top: 11px;
+    right: calc(11px + env(safe-area-inset-right));
+    width: 22px;
+    height: 22px;
     opacity: 0;
     transition: opacity 150ms;
 }
 
-.house-won:hover .house-won-close,
-.house .house-won-close:focus-visible {
+.house-won-close:is(:hover, :focus-visible) svg {
     opacity: 1;
 }
 
-.house-won-close svg {
-    width: 22px;
-    height: 22px;
-}
-
 @media (hover: none) {
-    .house .house-won-close {
+    .house-won-close svg {
         opacity: 1;
     }
 }
 
 /* Gold and platinum. Cut under the strip, to leave the drawer clear */
 .house-won-rays {
+    --size: calc(var(--h) * 2.1);
+
     position: absolute;
     z-index: -1;
-    top: calc(var(--h) / 2 - 260px);
-    left: calc((var(--at) + 0.5) * (var(--w) - 1px) - 260px);
-    width: 520px;
-    height: calc(var(--h) / 2 + 260px + var(--gap));
+    top: calc((var(--h) - var(--size)) / 2);
+    left: calc((var(--at) + 0.5) * (var(--w) - 1px) - var(--size) / 2);
+    width: var(--size);
+    height: calc((var(--h) + var(--size)) / 2 + var(--gap));
     overflow: hidden;
     pointer-events: none;
 }
@@ -160,8 +151,8 @@
 
 .house-won-rays svg {
     display: block;
-    width: 520px;
-    height: 520px;
+    width: var(--size);
+    height: var(--size);
     animation: house-won-rays 700ms var(--ease-out) 440ms backwards, house-won-turn 26s linear infinite;
 }
 

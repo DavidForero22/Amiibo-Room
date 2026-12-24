@@ -107,6 +107,8 @@ export interface EngineOptions {
 	tag: HTMLElement;
 }
 
+/** Any of these, anywhere on the page, lets the house be heard. */
+const WAKING = ["pointerdown", "pointerup", "keydown"] as const;
 /** To and from the drawer. Seen from so close, figures would look too big. */
 const OUT_FLIGHT = { duration: 0.6, arc: 1.3, size: 0.45 };
 const AWAY_FLIGHT = { duration: 0.48, arc: 0.9, size: 0.45 };
@@ -126,7 +128,7 @@ export class HouseEngine {
 	private readonly camera: RoomCamera;
 	private readonly outline: Outline;
 	private readonly tweens = new Tweens();
-	private readonly sound = new Sound();
+	readonly sound = new Sound();
 	private readonly library = new FigureLibrary();
 	private readonly speed = new SpeedWatch();
 	private adaptsQuality: boolean;
@@ -234,7 +236,6 @@ export class HouseEngine {
 	}
 
 	setMuted(on: boolean) {
-		this.sound.wake();
 		this.sound.muted = on;
 	}
 
@@ -408,7 +409,6 @@ export class HouseEngine {
 	/** Makes everything jump. */
 	shake() {
 		if (!this.room || this.staging) return;
-		this.sound.wake();
 		this.sound.boom();
 		this.camera.shake(1);
 		this.room.shakenAt = this.room.time;
@@ -517,7 +517,6 @@ export class HouseEngine {
 	}
 
 	holdGesture(on: boolean) {
-		this.sound.wake();
 		if (this.gesture) this.gesture.holding = on;
 	}
 
@@ -528,6 +527,7 @@ export class HouseEngine {
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
+		for (const gesture of WAKING) window.removeEventListener(gesture, this.wakeSound, { capture: true });
 		this.view.renderer.setAnimationLoop(null);
 		this.view.canvas.removeEventListener("webglcontextlost", this.onContextLost);
 		this.resizing.disconnect();
@@ -610,7 +610,12 @@ export class HouseEngine {
 		this.room = undefined;
 	}
 
+	private readonly wakeSound = () => this.sound.wake();
+
 	private start() {
+		// Some browsers allow it if the page was already in use before reloading
+		this.sound.wake(false);
+		for (const gesture of WAKING) window.addEventListener(gesture, this.wakeSound, { capture: true, passive: true });
 		this.resizing.observe(this.options.container);
 		this.lastTime = performance.now();
 		this.view.renderer.setAnimationLoop(this.onFrame);

@@ -98,8 +98,7 @@ export class PointerInput {
 	}
 
 	private readonly onDown = (event: PointerEvent) => {
-		const { canvas, room, isEnabled } = this.context;
-		room.sound.wake();
+		const { canvas, isEnabled } = this.context;
 		const gesture = this.context.gesture();
 		if (gesture) {
 			gesture.press(event.clientX);

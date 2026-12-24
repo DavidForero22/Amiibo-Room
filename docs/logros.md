@@ -40,12 +40,13 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 
 ### El aviso
 
-- **Tira:** entra por la derecha y se queda quieta unos segundos, más cuanto más difícil es el logro. Con el cursor encima no se va. Al pulsarla se abre el menú, y se puede cerrar con la X.
+- **Tira:** entra por la derecha y se queda quieta unos segundos, más cuanto más difícil es el logro. Con el cursor encima no se va. Al pulsarla, se va antes: sus sellos vuelan igual.
 - **Varios a la vez:** entran juntos, hasta tres.
 - **Poco a poco:** si llega otro con la tira en pantalla, se recoge y vuelve a salir con el nuevo pegado. Con el cuarto, el más antiguo deja sitio.
 - **Al irse:** cada sello se arranca y vuela hasta el botón «Logros», que rebota. Si el botón no está a la vista (con el mapa abierto o en el telescopio), la tira se va con sus sellos.
 - **Sin perder ninguno:** si algo la quita antes de que dé tiempo a leerla, como un juego, ese logro vuelve a salir después.
-- **Con las animaciones reducidas:** aparece y desaparece sin vuelos.
+- **Sonido:** de dibujos animados, a la vez que cada movimiento. Al salir, un corcho y un xilófono con una nota más por estrella; al volar, un silbato; y al llegar, un muelle con dos rebotes. Si llegan seguidos, cada uno suena un tono más agudo que el anterior, hasta el quinto; la racha se corta a los 10 segundos sin ninguno. Están en `engine/sound.ts` (`achievement`, `stampFlight` y `stampLanding`) y se apagan con el botón «Sonido».
+- **Con las animaciones reducidas:** aparece y desaparece sin vuelos, y solo suena un toque suave al irse.
 
 ### Cómo se han interpretado
 

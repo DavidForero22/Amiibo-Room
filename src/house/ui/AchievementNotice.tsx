@@ -33,13 +33,8 @@ const Rays: React.FC<Pick<Strip, "shown" | "batch">> = ({ shown, batch }) => {
 
 const starsOf = (id: Strip["batch"][number]) => RARITIES[ACHIEVEMENTS[id].rarity].stars;
 
-interface Props extends StripOptions {
-	/** To the window with all of them. */
-	onOpen: () => void;
-}
-
-/** Says what has just been won, on a strip of stamps that comes from the right. */
-const AchievementNotice: React.FC<Props> = ({ onOpen, ...options }) => {
+/** Says what has just been won, on a strip of stamps that comes from the right. Tap it to send it away. */
+const AchievementNotice: React.FC<StripOptions> = (options) => {
 	const { t } = useTranslation();
 	const { reduceMotion } = useMotion();
 	const box = useRef<HTMLDivElement>(null);
@@ -86,15 +81,6 @@ const AchievementNotice: React.FC<Props> = ({ onOpen, ...options }) => {
 							<span>{words.text}</span>
 						</p>
 					</div>
-					<button
-						type="button"
-						className="house-won-open"
-						aria-label={t("house.achievements.notice.open")}
-						onClick={() => {
-							dismiss();
-							onOpen();
-						}}
-					/>
 					<button type="button" className="house-won-close" aria-label={t("house.achievements.close")} onClick={dismiss}>
 						<IoClose aria-hidden="true" />
 					</button>

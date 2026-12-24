@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useMotion } from "../../../context/MotionContext";
 import { ACHIEVEMENTS, type AchievementId } from "../../achievements/catalogue";
 import { RARITIES } from "../../achievements/stamps/stamp";
+import type { Sound } from "../../engine/sound";
 import { arrive, comeOut, leave, tuck } from "./stripMotion";
 
 /** The stamps that fit on the strip. */
@@ -13,6 +14,8 @@ const STAR_MS = 900;
 /** What a text stays before the next achievement can take its place. */
 const READ_MS = 1300;
 const TICK_MS = 50;
+/** What can go by with no strip for the next achievement to still be in a row. */
+const ROW_MS = 10_000;
 
 export interface Strip {
 	/** Another one each time it comes from out of the screen. */
@@ -20,6 +23,8 @@ export interface Strip {
 	shown: readonly AchievementId[];
 	/** The last ones of `shown`, that have just come: the text is about them. */
 	batch: readonly AchievementId[];
+	/** Place of the first of `shown` among the ones won in a row. */
+	first: number;
 	/** Since it came, with the ones that have already left. */
 	total: number;
 }
@@ -31,9 +36,13 @@ export interface StripOptions {
 	isReady: boolean;
 	/** Something else is going on: what is on the strip has to go at once. */
 	isAway: boolean;
+	sound?: Sound;
 	/** The first `count` of `news` have been told. */
 	onTold: (count: number) => void;
 }
+
+/** Of the best one. */
+const starsIn = (ids: readonly AchievementId[]) => Math.max(...ids.map((id) => RARITIES[ACHIEVEMENTS[id].rarity].stars));
 
 /**
  * Tells what has been won on a strip of stamps. What is won meanwhile joins it,
@@ -46,6 +55,8 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 	/** Of the one telling, so that no two do it at once. */
 	const teller = useRef<symbol | null>(null);
 	const isDismissed = useRef(false);
+	/** How many go in a row, and when the last strip left. */
+	const row = useRef({ count: 0, leftAt: -Infinity });
 
 	useLayoutEffect(() => {
 		latest.current = { ...options, reduceMotion };
@@ -64,7 +75,7 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 	 */
 	const read = ({ shown, batch }: Strip, isTelling: () => boolean) =>
 		new Promise<boolean>((resolve) => {
-			let left = SHOWN_MS + Math.max(...shown.map((id) => RARITIES[ACHIEVEMENTS[id].rarity].stars - 1)) * STAR_MS;
+			let left = SHOWN_MS + (starsIn(shown) - 1) * STAR_MS;
 			let spent = 0;
 			let last = performance.now();
 			const tick = () => {
@@ -95,17 +106,22 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 			if (batch.length) {
 				if (!now) {
 					isDismissed.current = false;
-					const next: Strip = { key: performance.now(), shown: batch, batch, total: batch.length };
+					const at = performance.now();
+					const first = at - row.current.leftAt < ROW_MS ? row.current.count : 0;
+					const next: Strip = { key: at, shown: batch, batch, first, total: batch.length };
 					flushSync(() => setStrip(next));
 					now = next;
+					latest.current.sound?.achievement(starsIn(batch), first);
 					if (box.current) await arrive(box.current, isCalm());
 				} else {
 					const all = [...now.shown, ...batch];
 					const shown = all.slice(-MOST);
 					const told = now.batch.length;
-					const next: Strip = { key: now.key, shown, batch, total: now.total + batch.length };
+					const gone = { ids: all.slice(0, -MOST), first: now.first };
+					const first = now.first + gone.ids.length;
+					const next: Strip = { key: now.key, shown, batch, first, total: now.total + batch.length };
 					if (box.current && layer.current) {
-						await tuck(box.current, layer.current, all.slice(0, -MOST), shown.length, isCalm());
+						await tuck(box.current, layer.current, gone, shown.length, isCalm(), latest.current.sound);
 					}
 					if (!isTelling()) return;
 					flushSync(() => {
@@ -113,6 +129,7 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 						setStrip(next);
 					});
 					now = next;
+					latest.current.sound?.achievement(starsIn(batch), first + shown.length - batch.length);
 					if (box.current) await comeOut(box.current, batch.length, isCalm());
 				}
 			} else if (!now) break;
@@ -122,7 +139,10 @@ export const useStrip = (options: StripOptions, box: RefObject<HTMLElement | nul
 			if (!isTelling()) return;
 			if (!isDismissed.current && waiting(now.batch.length).length) continue;
 
-			if (box.current && layer.current) await leave(box.current, layer.current, now.shown, isCalm());
+			if (box.current && layer.current) {
+				await leave(box.current, layer.current, { ids: now.shown, first: now.first }, isCalm(), latest.current.sound);
+			}
+			row.current = { count: now.first + now.shown.length, leftAt: performance.now() };
 			if (!isTelling()) return;
 			const told = isRead ? now.batch.length : 0;
 			flushSync(() => {

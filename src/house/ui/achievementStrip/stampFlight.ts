@@ -1,5 +1,6 @@
 import { RARITIES } from "../../achievements/stamps/stamp";
 import type { Rarity } from "../../achievements/catalogue";
+import type { Sound } from "../../engine/sound";
 
 const LIT = "#ffb046";
 const PAPER = "#f6ead0";
@@ -67,10 +68,11 @@ const burst = (layer: HTMLElement, { x, y, isNamed }: Target, rarity: Rarity) =>
 	}
 };
 
-/** The icon takes the blow: it squashes, jumps and settles, and lets a few bits out. */
-export const land = (layer: HTMLElement, rarity: Rarity, isCalm: boolean) => {
+/** The icon takes the blow: it squashes, jumps and settles, and lets a few bits out. `turn` is the place of the achievement among the ones won in a row. */
+export const land = (layer: HTMLElement, rarity: Rarity, turn: number, isCalm: boolean, sound?: Sound) => {
 	const target = findTarget();
 	if (!target) return;
+	sound?.stampLanding(turn, isCalm);
 	const { button, icon } = target;
 	button.animate([{ color: LIT }, { color: LIT, offset: 0.55 }, {}], { duration: 1100, easing: "ease-out" });
 	if (isCalm) return;
@@ -91,7 +93,7 @@ export const land = (layer: HTMLElement, rarity: Rarity, isCalm: boolean) => {
 };
 
 /** A stamp comes off the strip, rises in an arc and drops into the icon. */
-export const fly = (layer: HTMLElement, stamp: HTMLElement, to: Target, rarity: Rarity, delay: number) => {
+export const fly = (layer: HTMLElement, stamp: HTMLElement, to: Target, rarity: Rarity, turn: number, delay: number, sound?: Sound) => {
 	const place = stamp.getBoundingClientRect();
 	const { offsetWidth: width, offsetHeight: height } = stamp;
 	const from = { x: place.x + place.width / 2, y: place.y + place.height / 2 };
@@ -125,11 +127,12 @@ export const fly = (layer: HTMLElement, stamp: HTMLElement, to: Target, rarity: 
 	flying.style.width = `${width}px`;
 	flying.style.height = `${height}px`;
 	const takeOff = () => {
+		sound?.stampFlight(turn);
 		layer.append(flying);
 		stamp.style.visibility = "hidden";
 		flying.animate(frames, { duration: FLIGHT_MS, fill: "forwards" }).onfinish = () => {
 			flying.remove();
-			land(layer, rarity, false);
+			land(layer, rarity, turn, false, sound);
 		};
 	};
 	if (delay) setTimeout(takeOff, delay);
