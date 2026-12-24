@@ -10,7 +10,7 @@ Amiibo Room runs in the browser at <https://amiiboroom.vercel.app>. There is no 
 
 ## Getting figures
 
-1. Every two hours a van leaves a parcel at the front door. Press **Get the parcel**, or go outside through the bedroom window.
+1. Every two hours a van leaves a parcel at the front door. Press **Get the parcel**, or go outside from the map.
 2. Open it: drag the tape, or hold down the button. **Skip** goes past the van or the opening.
 3. The new figure moves into the house. It is always one you do not own yet.
 

@@ -78,6 +78,7 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 - **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del mapa. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
 - **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La caja se aplasta como un muelle y lanza la figura hacia arriba, se cierra para recogerla encima y la figura entra en casa. Dobla la esquina antes de que se cierre la puerta, para que no se la vea desaparecer. Va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
 - **Saltar:** las dos escenas tienen un botón «Saltar» arriba a la derecha (`ui/SkipButton.tsx`), que también responde a `Esc`. Mientras se despega la cinta, `Esc` deja el paquete cerrado y el botón lo abre. Todo ocurre igual, pero de golpe, a oscuras y sin sonido (`skipScene` en el motor y `skip` en `tweens.ts`), así que una escena nueva se puede saltar si se mueve con `tweens`.
+- **Al exterior solo se sale desde el mapa** o con el botón del paquete. La puerta de la calle solo sirve para entrar (`WAY_IN` en `plan.ts`).
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
 - Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete, y al abrirlo la figura sale ya encima de la caja.
 
@@ -98,11 +99,13 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 |---|---|
 | Estantería del dormitorio | 1 |
 | Neón del mando | 3 |
+| Estantería pequeña del dormitorio | 5 |
 | Baldas izquierdas de la cocina | 8 |
 | Balda derecha de la cocina | 11 |
 
 ## El telescopio
 
+- Está en el dormitorio, asomado a la ventana (`rooms/bedroom/telescope.ts`).
 - Al tocarlo, la cámara va hasta el ocular y se abre una pantalla de la página encima del cuarto, que se para mientras tanto (`openScreen` en `LiveRoom`). El cielo es un dibujo 2D: siempre es una noche despejada.
 - Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`. `TelescopeLoader.tsx` lo descarga la primera vez que se usa: nada más de la casa debe importarlo, o volvería a cargarse siempre.
 - El bloc está en `src/house/notebook/`. `Notebook` es lo escrito y los botones, `PageTurner` pasa las hojas, `Leaf` es la hoja que se dobla en el aire, y `sketch` y `Pencil` hacen los dibujos a lápiz a partir de los mismos datos del cielo.

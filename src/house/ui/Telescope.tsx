@@ -81,7 +81,7 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 			className="telescope"
 			role="dialog"
 			aria-modal="true"
-			aria-label={t("house.roof.objects.telescope")}
+			aria-label={t("house.bedroom.objects.telescope")}
 			onKeyDown={({ key }) => {
 				if (key === "Escape") screen.close();
 			}}

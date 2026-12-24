@@ -1,14 +1,17 @@
 import type { CATALOGUE } from "../catalogue";
-import { at, cushion, disc, figure, moon, oval, paper, rays, rect, shape, star, stroke, times, word, type Ink } from "./ink";
+import { at, cushion, disc, figure, moon, paper, rect, ring, shape, star, stroke, times, word, type Ink } from "./ink";
 
-const cartridge = (ink: Ink) => shape("M-9 -12H9V9H6V12H-6V9H-9Z", ink) + rect(-6, -8, 12, 11, "p", 1);
-const strangeFace = (ink: Ink) => shape("M0 30C-13 26 -30 6 -28 -11C-26 -34 26 -34 28 -11C30 6 13 26 0 30Z", ink);
+const telescope = (tube: Ink, line: Ink) =>
+	stroke("M0 0L-14 38M0 0L14 38M0 0V36", line, 4) + at(0, -4, rect(-28, -7, 34, 14, tube, 1) + rect(6, -9, 24, 18, tube, 1) + rect(28, -11, 6, 22, line, 1) + rect(-34, -4, 8, 8, line, 1) + rect(4, -9, 3.5, 18, line), 1, -34);
+
+const saturn = (x: number, y: number, size: number, ink: Ink, ringInk: Ink) =>
+	at(x, y, disc(0, 0, 9, ink) + `<ellipse rx="16" ry="4.5" fill="none" stroke="var(--${ringInk})" stroke-width="2.6"/>` + shape("M-9 0A9 9 0 0 1 9 0Z", ink), size, -18);
+
+/** Stars joined by their lines, one after another. */
+const constellation = (points: readonly (readonly [number, number])[], line: Ink, light: Ink, radius = 5) =>
+	stroke(`M${points.map((point) => point.join(" ")).join("L")}`, line, 1.8) + points.map(([x, y], i) => star(x, y, i % 2 ? radius * 0.8 : radius, light)).join("");
 
 export const bedroom = {
-	lastGame:
-		paper("a") + rays(50, 40, "b", 14) + stroke("M50 14L36 2M50 14L64 2", "k", 3) + rect(12, 12, 76, 56, "k", 7) + rect(18, 18, 54, 44, "p", 6) +
-		times(4, (i) => rect(20 + i * 13, 21, 13, 38, (["b", "a", "k", "b"] as const)[i])) + disc(80, 28, 3.4, "b") + disc(80, 40, 3.4, "b") + rect(24, 68, 8, 5, "k") + rect(68, 68, 8, 5, "k") + rect(0, 73, 100, 39, "k") +
-		times(4, (i) => at(16 + i * 22.7, 91, cartridge(i % 2 ? "a" : "b"), 1, [-6, 4, -3, 7][i])),
 	cushionFort:
 		paper("k") + moon(18, 20, 9, "b") + star(84, 40, 3.6, "p") + star(34, 12, 2.8, "p") + cushion(50, 92, 82, 22, "a", "p") + cushion(50, 71, 70, 20, "b", "k") + cushion(50, 51, 58, 19, "p", "a") +
 		rect(49, 8, 3, 34, "p") + shape("M52 9H78L71 17L78 25H52Z", "a") + rect(0, 104, 100, 8, "b"),
@@ -16,7 +19,12 @@ export const bedroom = {
 		paper("a") + moon(16, 18, 10, "b") + word(76, 26, 22, "Z", "p") + word(62, 18, 14, "z", "p") + word(90, 14, 12, "z", "p") + rect(6, 40, 88, 30, "k", 8) +
 		times(3, (i) => cushion(21 + i * 29, 58, 27, 17, "p", "p") + figure(20 + i * 28, 94, 1.08, { body: "b", face: i === 1 ? "b" : "p", hat: "night", trim: i === 1 ? "a" : "b", isAsleep: true, base: null, line: "k" })) +
 		shape("M4 72Q50 66 96 72V112H4Z", "b") + shape("M4 72Q50 66 96 72V80Q50 74 4 80Z", "p") + times(3, (i) => star(22 + i * 28, 96, 6.5, "k")),
-	unknownSignal:
-		paper("k") + times(14, (i) => rect(0, 3 + i * 8, 100, 3, "a")) + disc(50, 54, 47, "k") + at(50, 56, strangeFace("p"), 1.52) + at(50, 56, strangeFace("k"), 1.34) +
-		stroke("M43 101Q42 108 30 116M57 101Q58 108 70 116", "p", 5) + at(33, 50, oval(0, 0, 9, 15, "b"), 1, -28) + at(67, 50, oval(0, 0, 9, 15, "b"), 1, 28) + oval(50, 81, 5, 4, "b"),
+	astronomer:
+		paper("k") + shape("M54 50L70 -10H112V20Z", "a") + at(46, 66, telescope("b", "p"), 1.12) + moon(84, 22, 9, "b") + saturn(26, 24, 0.95, "b", "p") + disc(56, 14, 6, "p") + star(12, 50, 3, "p") + star(90, 58, 3, "p") + star(40, 42, 2.4, "p") + rect(0, 106, 100, 6, "p"),
+	lostConstellation:
+		paper("k") + times(16, (i) => disc((i * 37 + 7) % 100, (i * 53 + 11) % 112, 1.1, "a")) +
+		constellation([[30, 34], [50, 38], [70, 34], [86, 46], [93, 76], [82, 84], [68, 66], [50, 68], [32, 66], [18, 84], [7, 76], [14, 46], [30, 34]], "a", "b", 5.5) + stroke("M23 50H35M29 44V56", "p", 3) + disc(66, 50, 2.6, "p") + disc(75, 50, 2.6, "p") + star(50, 14, 5, "p", 4, 0.3) + star(50, 100, 4, "p", 4, 0.3),
+	wholeSky:
+		paper("a") + disc(50, 56, 47, "b") + disc(50, 56, 44, "k") + ring(50, 56, 30, "a", 1.4) + ring(50, 56, 15, "a", 1.4) + times(12, (i) => at(50, 56, stroke("M0 -40V-44", "b", 2), 1, i * 30)) + moon(50, 56, 9, "b") + saturn(30, 38, 0.62, "p", "b") + disc(74, 50, 4, "b") + disc(60, 82, 3.4, "a") +
+		constellation([[40, 22], [52, 28], [64, 22], [72, 32]], "a", "p", 3.6) + constellation([[16, 58], [24, 68], [22, 80], [34, 86], [40, 78]], "a", "p", 3.6) + constellation([[84, 62], [76, 72], [80, 80]], "a", "p", 3.6) + [[6, 8], [94, 8], [6, 105], [94, 105]].map(([x, y]) => star(x, y, 5.5, "b")).join(""),
 } satisfies Record<keyof (typeof CATALOGUE)["bedroom"], string>;

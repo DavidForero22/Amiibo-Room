@@ -1,7 +1,6 @@
 import { defineRoom } from "../../engine/defineRoom";
 import { place } from "../../engine/defineObject";
 import { blindWindow } from "../../objects/blindWindow";
-import { cartridge } from "../../objects/cartridge";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
@@ -14,7 +13,7 @@ import { weather } from "../../objects/weather/weather";
 import { achievements } from "./achievements";
 import { ambience } from "./ambience";
 import { GAMEPAD_TUBES } from "./gamepadTubes";
-import { television } from "./television";
+import { telescope } from "./telescope";
 
 const COLORS = {
 	wall: 0x5b2f33,
@@ -32,6 +31,8 @@ const LIBRARY_DOOR_X = -6.85;
 const KITCHEN_DOOR_X = 6.6;
 const BATHROOM_DOOR_X = 8.85;
 const WINDOW = { from: -2.7, to: 1.7, bottom: 1.5, top: 4.7 };
+/** The blind is up from the back to here, for the telescope. */
+const RAISED_TO = -0.5;
 
 /** Midnight bedroom: where the house starts. x goes right, y up, z towards you. */
 export default defineRoom({
@@ -47,7 +48,7 @@ export default defineRoom({
 		turn: 0.55,
 		tilt: [1.12, 1.6],
 	},
-	stops: { window: -6.6, shelf: -2.2, television: 2.9, doors: 7.7 },
+	stops: { telescope: -6.6, shelf: -2.2, neon: 2.9, doors: 7.7 },
 	firstStop: "shelf",
 
 	// Figures fill the furniture in this order
@@ -60,7 +61,10 @@ export default defineRoom({
 			at: [-2.55, 0, -3.4], width: 5.1, boards: [0.22, 1.86, 3.5, 5.14], perBoard: 4,
 			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 1,
 		}),
-		place(television, { at: [3.1, 0, -3.15], cabinet: COLORS.walnut, doors: 0x5f3722 }),
+		place(shelf, {
+			at: [3.1, 0, -3.4], width: 3.9, boards: [0.22, 1.86, 3.5], perBoard: 3,
+			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 5, strength: 0.6,
+		}),
 		place(neonSign, {
 			at: [3.1, 5.15, -3.9], tubes: GAMEPAD_TUBES, width: 3.4, height: 1.6, light: 0xff4b2e, litAt: 3,
 			label: "house.bedroom.objects.neon",
@@ -70,15 +74,12 @@ export default defineRoom({
 		place(door, { at: [BATHROOM_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x3c6d6c, light: 0xbfe6dc }),
 		place(floorLamp, { at: [9.3, 0, 0.4], pole: COLORS.dark, shade: 0xe9c99a, light: 0xffa84d }),
 		place(coffeeTable, { at: [-0.9, 0, 2], top: COLORS.walnut, legs: COLORS.dark, rug: ["#c8452c", "#e8a03a", "#1f5b57", "#e9d6b0", "#c8452c"] }),
-		place(blindWindow, { side: "out", opening: WINDOW, frame: COLORS.cream, sill: COLORS.walnut }),
+		place(blindWindow, { opening: WINDOW, raisedTo: RAISED_TO, frame: COLORS.cream, sill: COLORS.walnut }),
+		place(telescope, { at: [-6.95, 0, -1.3], towards: [-1, 0.42, -0.1], tube: COLORS.cream, brass: 0xd9a441, legs: 0x4b2f22 }),
 
 		place(cushion, { at: [2.6, 0.4, 1.9], color: COLORS.mustard }),
 		place(cushion, { at: [3.6, 0.4, 2.9], color: COLORS.teal }),
 		place(cushion, { at: [-4.4, 0.4, 2], color: COLORS.red }),
-		place(cartridge, { at: [4.95, 1.2, -2.85], shell: 0x8f8f8a, sticker: COLORS.cream }),
-		place(cartridge, { at: [4.95, 1.34, -2.85], shell: 0x8f8f8a, sticker: COLORS.red }),
-		place(cartridge, { at: [4.95, 1.48, -2.85], shell: 0xd8a13a, sticker: 0x222222 }),
-		place(cartridge, { at: [4.95, 1.62, -2.85], shell: 0x3d6f9e, sticker: COLORS.mustard }),
 		place(sodaCan, { at: [-0.9, 1.1, 3.2], color: 0xd9382a }),
 		place(achievements, {}),
 	],

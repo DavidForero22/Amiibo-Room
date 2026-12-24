@@ -27,7 +27,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Figuras | Habitación | Planta | Se entra desde |
 |---|---|---|---|
 | 0 | [Dormitorio](#dormitorio) | Primera | Es el cuarto inicial |
-| 0 | [Exterior](#exterior) | Baja | Dormitorio, por la ventana |
+| 0 | [Exterior](#exterior) | Baja | Solo desde el mapa |
 | 6 | [Cocina](#cocina) | Baja | Dormitorio |
 | 14 | [Baño](#baño) | Primera | Dormitorio |
 | 24 | [Garaje](#garaje) | Baja | Cocina |
@@ -59,13 +59,14 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Televisión | Se enciende y se apaga. Muestra la hora. A las 3:33 de la madrugada se enciende sola y, durante un minuto, sale otra cosa |
+| Telescopio | Se mira por él y se recorre el cielo libremente, también de día o con nubes. Hay 19 constelaciones, siete planetas y la luna por descubrir: se dejan en el centro de la lente un momento, y a los planetas hay que acercarse. Lo encontrado queda en un bloc de anillas, con una hoja de apuntes a mano por hallazgo y su fecha; lo que falta es una hoja con una interrogación. Las hojas se pasan tirando de ellas, con los botones o con las flechas |
 | Neón del mando | Se enciende y se apaga (desde 3 figuras) |
-| Luz de la estantería | Se enciende y se apaga (desde 1 figura) |
+| Luz de la estantería grande | Se enciende y se apaga (desde 1 figura) |
+| Luz de la estantería pequeña | Se enciende y se apaga (desde 5 figuras) |
 | Lámpara de pie | Se enciende y se apaga |
 
-**Sueltos:** tres cojines, cuatro cartuchos y una lata.
-**Pasos:** ventana al exterior, y puertas a la cocina, el baño y la biblioteca.
+**Sueltos:** tres cojines y una lata.
+**Pasos:** puertas a la cocina, el baño y la biblioteca.
 
 ## Exterior
 
@@ -80,7 +81,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 **Cielo:** sigue la hora del día. Con permiso, también el clima real de la zona. De día se apagan la farola y las ventanas.
 **Sueltos:** una pelota.
-**Pasos:** puerta de la casa, al dormitorio.
+**Pasos:** se sale con el mapa, y se vuelve también por la puerta de la casa, al dormitorio.
 **Ventanas:** se iluminan al abrirse el dormitorio, la cocina, el baño, el salón y la biblioteca.
 
 ## Cocina
@@ -152,10 +153,11 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Reloj de péndulo | Da las horas. Marca la hora real |
 | Cuadro | Se balancea en su clavo |
 | Lámpara de techo | Se enciende y se apaga |
+| Televisión | Se enciende y se apaga. Muestra la hora. A las 3:33 de la madrugada se enciende sola y, durante un minuto, sale otra cosa |
 | Luz de las baldas de los discos | Se enciende y se apaga (desde 41 figuras) |
-| Luz de la estantería | Se enciende y se apaga (desde 45 figuras) |
+| Luz de la balda de la televisión | Se enciende y se apaga (desde 45 figuras) |
 
-**Sueltos:** dos cojines.
+**Sueltos:** dos cojines y cuatro cartuchos.
 **Pasos:** puertas a la cocina y al invernadero.
 
 ## Lavadero
@@ -216,7 +218,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Libro rojo | Con 165 figuras abre el paso al cuarto oscuro. Antes suena hueco y dice cuántas faltan |
+| Librería pequeña | Se sacude un poco |
+| Libro rojo | Uno más entre los de la librería pequeña, en la fila de arriba. Con 165 figuras abre el paso al cuarto oscuro. Antes suena hueco y dice cuántas faltan. Nada avisa de que ya se puede abrir |
 | Escalera de los libros | Rueda hasta el otro extremo de la estantería |
 | Globo terráqueo | Gira hasta que se cansa |
 | Lámpara del escritorio | Se enciende y se apaga |
@@ -263,7 +266,6 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Telescopio | Se mira por él y se recorre el cielo libremente, también de día o con nubes. Hay 19 constelaciones, siete planetas y la luna por descubrir: se dejan en el centro de la lente un momento, y a los planetas hay que acercarse. Lo encontrado queda en un bloc de anillas, con una hoja de apuntes a mano por hallazgo y su fecha; lo que falta es una hoja con una interrogación. Las hojas se pasan tirando de ellas, con los botones o con las flechas |
 | Fuegos artificiales | Lanza cohetes. También saltan solos al subir con la colección completa |
 | Antena | Tiembla y capta una emisora lejana |
 | Chimenea | Tose humo |

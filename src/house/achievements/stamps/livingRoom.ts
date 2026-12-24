@@ -1,6 +1,6 @@
 import type { CATALOGUE } from "../catalogue";
 import {
-	at, cushion, disc, figure, flame, notes, note, paper, rays, record, rect, shape, sparkle, steam, stroke, tiles, times, type Hat,
+	at, cushion, disc, figure, flame, notes, note, oval, paper, rays, record, rect, shape, sparkle, steam, stroke, tiles, times, type Hat,
 	type Ink,
 } from "./ink";
 
@@ -8,6 +8,9 @@ const HATS: Hat[] = ["ears", "crown", "none", "sprout", "horns", "cap", "bun", "
 
 const mantel = (stone: Ink, line: Ink) =>
 	rect(6, 46, 88, 9, line, 1) + rect(12, 55, 76, 57, stone) + times(4, (row) => stroke(`M12 ${67 + row * 13}H88`, line, 1.6)) + shape("M26 112V84A24 22 0 0 1 74 84V112Z", line);
+
+const cartridge = (ink: Ink) => shape("M-9 -12H9V9H6V12H-6V9H-9Z", ink) + rect(-6, -8, 12, 11, "p", 1);
+const strangeFace = (ink: Ink) => shape("M0 30C-13 26 -30 6 -28 -11C-26 -34 26 -34 28 -11C30 6 13 26 0 30Z", ink);
 
 export const livingRoom = {
 	waltz:
@@ -28,4 +31,11 @@ export const livingRoom = {
 	tooClose:
 		paper("k") + rays(50, 80, "a", 14) + flame(72, 56, 1.25, "a", "b") + flame(50, 52, 0.8, "b", "p") + cushion(48, 76, 74, 46, "p", "k") + shape("M62 54Q72 50 86 53Q81 64 81 74Q76 66 72 72Q68 62 62 54Z", "k") +
 		stroke("M22 64Q28 66 30 72M20 92Q28 90 30 84M74 96Q68 92 66 86", "b", 2.6) + steam(24, 46, 34, "p", 3.6) + sparkle(90, 16, 6, "b") + sparkle(44, 12, 5, "b"),
+	lastGame:
+		paper("a") + rays(50, 40, "b", 14) + stroke("M50 14L36 2M50 14L64 2", "k", 3) + rect(12, 12, 76, 56, "k", 7) + rect(18, 18, 54, 44, "p", 6) +
+		times(4, (i) => rect(20 + i * 13, 21, 13, 38, (["b", "a", "k", "b"] as const)[i])) + disc(80, 28, 3.4, "b") + disc(80, 40, 3.4, "b") + rect(24, 68, 8, 5, "k") + rect(68, 68, 8, 5, "k") + rect(0, 73, 100, 39, "k") +
+		times(4, (i) => at(16 + i * 22.7, 91, cartridge(i % 2 ? "a" : "b"), 1, [-6, 4, -3, 7][i])),
+	unknownSignal:
+		paper("k") + times(14, (i) => rect(0, 3 + i * 8, 100, 3, "a")) + disc(50, 54, 47, "k") + at(50, 56, strangeFace("p"), 1.52) + at(50, 56, strangeFace("k"), 1.34) +
+		stroke("M43 101Q42 108 30 116M57 101Q58 108 70 116", "p", 5) + at(33, 50, oval(0, 0, 9, 15, "b"), 1, -28) + at(67, 50, oval(0, 0, 9, 15, "b"), 1, 28) + oval(50, 81, 5, 4, "b"),
 } satisfies Record<keyof (typeof CATALOGUE)["livingRoom"], string>;

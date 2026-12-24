@@ -35,6 +35,7 @@ export const CATALOGUE = {
 		houseIsYours: gold(),
 		favouriteCorner: silver(7),
 		nightOwl: silver(),
+		twoHoursLater: silver(),
 		toyPlatinum: { rarity: "platinum", goal: 1 },
 	},
 	outside: {
@@ -47,10 +48,11 @@ export const CATALOGUE = {
 		notOutside: bronze(),
 	},
 	bedroom: {
-		lastGame: silver(),
 		cushionFort: silver(),
 		pyjamaParty: silver(),
-		unknownSignal: gold(),
+		astronomer: silver(3),
+		lostConstellation: silver(),
+		wholeSky: gold(),
 	},
 	kitchen: {
 		surpriseBreakfast: bronze(),
@@ -88,11 +90,14 @@ export const CATALOGUE = {
 		springs: silver(),
 		hearthWarmth: bronze(),
 		tooClose: silver(),
+		lastGame: silver(),
+		unknownSignal: gold(),
 	},
 	arcade: {
 		firstToken: bronze(),
 		hopper: bronze(),
 		rooftopKing: gold(),
+		goliath: gold(),
 		outOfService: bronze(10),
 		goal: bronze(5),
 		humanGoalkeeper: bronze(),
@@ -136,9 +141,6 @@ export const CATALOGUE = {
 	},
 	roof: {
 		summit: gold(),
-		astronomer: silver(3),
-		lostConstellation: silver(),
-		wholeSky: gold(),
 		grandFinale: silver(10),
 		distantSignal: bronze(),
 		rooftopParty: gold(),

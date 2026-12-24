@@ -1,5 +1,5 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
-import { BoxGeometry, LatheGeometry, MeshStandardMaterial, PointLight, Vector2 } from "three";
+import { BoxGeometry, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, PointLight, Vector2 } from "three";
 import { placedByHand } from "../../achievements/scene";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween, vec } from "../../engine/math";
@@ -73,12 +73,18 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 	}
 	const outer = materials.glow(0xff6a1c, 1.5);
 	const inner = materials.glow(0xffc04a, 2);
-	const flames = FLAMES.map((flame) => {
-		const at = (deep: number) => [x + flame.x, y + 0.3, z + deep] as const;
-		const shape = (radius: number) => new LatheGeometry(OUTLINE.map(([wide, up]) => new Vector2(wide * radius, up)), 14);
-		const still = { castShadow: false, receiveShadow: false, moves: true };
-		return { ...flame, tongues: [room.decor(shape(0.24), outer, at(0.68), still), room.decor(shape(0.13), inner, at(0.84), still)] };
-	});
+	/** All the flames of a layer in a single draw. */
+	const layer = (radius: number, deep: number, glow: typeof outer) => {
+		const shape = new LatheGeometry(OUTLINE.map(([wide, up]) => new Vector2(wide * radius, up)), 14);
+		const mesh = new InstancedMesh(materials.keep(shape), materials.keep(glow), FLAMES.length);
+		mesh.position.set(x, y + 0.3, z + deep);
+		mesh.frustumCulled = false;
+		room.group.add(mesh);
+		materials.keep({ dispose: () => mesh.dispose() });
+		return mesh;
+	};
+	const layers = [layer(0.24, 0.68, outer), layer(0.13, 0.84, inner)];
+	const pose = new Object3D();
 
 	const light = room.ambientLight(new PointLight(0xff8a3c, LIGHT, 9, 1.6));
 	light.position.set(x, y + 1, z + depth + 1.1);
@@ -106,13 +112,17 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 			if (heat > 0 && room.itemsOf("cushion").some((cushion) => cushion.thrown && isAtFire(cushion))) room.achieve("tooClose");
 			const { time } = room;
 			const sway = tweens.reducedMotion ? 0 : 1;
-			for (const { size, pace, tongues } of flames) {
+			FLAMES.forEach(({ x: across, size, pace }, flame) => {
 				const dance = (Math.sin(time * pace) + Math.sin(time * pace * 1.7 + 1)) * 0.09 * sway;
-				tongues.forEach((tongue, i) => {
-					tongue.scale.set(1 + heat * 0.3, size * (i ? 0.62 : 1) * (1 + dance + heat * 0.35), 1);
-					tongue.rotation.z = dance * 0.6;
+				pose.position.x = across;
+				pose.rotation.z = dance * 0.6;
+				layers.forEach((mesh, i) => {
+					pose.scale.set(1 + heat * 0.3, size * (i ? 0.62 : 1) * (1 + dance + heat * 0.35), 1);
+					pose.updateMatrix();
+					mesh.setMatrixAt(flame, pose.matrix);
 				});
-			}
+			});
+			for (const mesh of layers) mesh.instanceMatrix.needsUpdate = true;
 			light.intensity = LIGHT * (1 + heat * 0.5 + (Math.sin(time * 9) + Math.sin(time * 13.7)) * 0.05 * sway);
 			if (time < crackleAt) return;
 			crackleAt = time + randomBetween(2, 6);

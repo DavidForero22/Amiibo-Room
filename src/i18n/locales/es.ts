@@ -28,7 +28,7 @@ const es: Catalog = {
 			short: "Dormi\u00ADtorio",
 			door: "Puerta del dormitorio",
 			objects: {
-				television: "Televisión",
+				telescope: "Telescopio",
 				neon: "Neón del mando",
 			},
 		},
@@ -37,7 +37,7 @@ const es: Catalog = {
 			name: "el exterior",
 			to: "al exterior",
 			short: "Exterior",
-			door: "Ventana a la calle",
+			door: "Salida a la calle",
 			parcel: {
 				gesture: "Despegar la cinta",
 				hint: "Arrastra a los lados para despegar la cinta, o mantén pulsado el botón",
@@ -115,6 +115,8 @@ const es: Catalog = {
 				clock: "Reloj de péndulo",
 				picture: "Cuadro",
 				lamp: "Lámpara de techo",
+				television: "Televisión",
+				televisionShelf: "Luz de la balda de la televisión",
 				shelf: "Luz de las baldas de los discos",
 			},
 		},
@@ -199,6 +201,7 @@ const es: Catalog = {
 			hollow_one: "Suena hueco detrás. Con {{count}} figura más quizá se mueva",
 			hollow_other: "Suena hueco detrás. Con {{count}} figuras más quizá se mueva",
 			objects: {
+				bookcase: "Librería",
 				ladder: "Escalera de los libros",
 				globe: "Globo terráqueo",
 				deskLamp: "Lámpara del escritorio",
@@ -241,7 +244,6 @@ const es: Catalog = {
 			short: "Tejado",
 			door: "Puerta del tejado",
 			objects: {
-				telescope: "Telescopio",
 				fireworks: "Fuegos artificiales",
 				chimney: "Chimenea",
 				antenna: "Antena",

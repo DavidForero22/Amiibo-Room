@@ -1,11 +1,12 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
+import { cartridge } from "../../objects/cartridge";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
 import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
-import { shelf } from "../../objects/shelf";
+import { stool } from "../../objects/seats";
 import { wallShelf } from "../../objects/wallShelf";
 import { achievements } from "./achievements";
 import { ambience } from "./ambience";
@@ -15,6 +16,7 @@ import { picture } from "./picture";
 import { recordSleeve } from "./recordSleeve";
 import { sideboard } from "./sideboard";
 import { sofa } from "./sofa";
+import { television } from "./television";
 import { turntable } from "./turntable";
 
 const COLORS = {
@@ -33,7 +35,8 @@ const COLORS = {
 
 const KITCHEN_DOOR_X = 7;
 const GREENHOUSE_DOOR_X = -8.85;
-const MUSIC = { x: 3.75, z: -3.2, top: 1.35 };
+const MUSIC = { x: -4.1, z: -3.2, top: 1.35 };
+const TV_X = 3.75;
 
 /** Living room by the fire, with a record always at hand. */
 export default defineRoom({
@@ -49,7 +52,7 @@ export default defineRoom({
 		turn: 0.55,
 		tilt: [1.1, 1.6],
 	},
-	stops: { greenhouse: -8.1, clock: -6.4, sofa: -4, fire: 0, records: 3.6, door: 6.4 },
+	stops: { sofa: -7.6, records: -4.1, fire: 0, television: 3.6, door: 6.4 },
 	firstStop: "records",
 
 	// Figures fill the furniture in this order
@@ -58,18 +61,21 @@ export default defineRoom({
 		place(ambience, {}),
 
 		place(fireplace, { at: [0, 0, -4], plaster: COLORS.plaster, brick: "#7d3f2c", mortar: "#33231d", mantel: COLORS.walnut, log: COLORS.darkWood }),
-		place(sofa, { at: [-4.1, 0, 0.6], color: COLORS.rust, legs: COLORS.darkWood }),
+		place(sofa, { at: [-7.2, 0, 1.2], color: COLORS.rust, legs: COLORS.darkWood }),
 		place(coffeeTable, { at: [3.6, 0, 2], top: COLORS.walnut, legs: COLORS.dark, rug: ["#d8c39a", "#a94f2f", "#d8c39a", "#2f6a70", "#e8a03a"] }),
 		place(wallShelf, {
 			at: [MUSIC.x, 3.65, -4], width: 3.9, boards: 2, perBoard: 3, wood: COLORS.walnut, light: COLORS.warmLight,
 			litAt: 41, strength: 0.8, label: "house.livingRoom.objects.shelf",
 		}),
-		place(shelf, {
-			at: [-4, 0, -3.4], width: 3.5, boards: [0.6, 2.2, 3.8], perBoard: 3,
-			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 45, strength: 0.6,
+		place(television, { at: [TV_X, 0, -3.15], cabinet: COLORS.walnut, doors: 0x5f3722 }),
+		place(wallShelf, {
+			at: [TV_X, 5.25, -4], width: 4.4, boards: 1, perBoard: 4, wood: COLORS.walnut, light: COLORS.warmLight,
+			litAt: 45, strength: 0.6, label: "house.livingRoom.objects.televisionShelf",
 		}),
+		place(stool, { at: [-1.6, 0, 1.2], legs: COLORS.darkWood, seat: COLORS.mustard }),
+		place(stool, { at: [6.5, 0, 1.3], legs: COLORS.darkWood, seat: 0x2f6a70 }),
 
-		place(sideboard, { at: [MUSIC.x, 0, MUSIC.z], width: 4, height: MUSIC.top, wood: COLORS.walnut, doors: 0x5f3722, legs: COLORS.brass }),
+		place(sideboard, { at: [MUSIC.x, 0, MUSIC.z], width: 3.9, height: MUSIC.top, wood: COLORS.walnut, doors: 0x5f3722, legs: COLORS.brass }),
 		place(turntable, { at: [MUSIC.x - 0.95, MUSIC.top, MUSIC.z + 0.02], wood: COLORS.darkWood, metal: 0xb9b4aa, song: "bossa" }),
 		place(recordSleeve, { at: [MUSIC.x + 0.45, MUSIC.top, -3.72], song: "bossa", label: "house.livingRoom.objects.bossa" }),
 		place(recordSleeve, { at: [MUSIC.x + 0.95, MUSIC.top, -3.5], song: "waltz", label: "house.livingRoom.objects.waltz" }),
@@ -82,7 +88,11 @@ export default defineRoom({
 		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x35645a, light: 0xffc675 }),
 
 		place(cushion, { at: [-0.6, 0.4, 2.9], color: COLORS.mustard }),
-		place(cushion, { at: [-6.6, 0.4, 2.9], color: 0x2f6a70 }),
+		place(cushion, { at: [-5, 0.4, 3.2], color: 0x2f6a70 }),
+		place(cartridge, { at: [TV_X + 1.85, 1.2, -2.85], shell: 0x8f8f8a, sticker: COLORS.cream }),
+		place(cartridge, { at: [TV_X + 1.85, 1.34, -2.85], shell: 0x8f8f8a, sticker: 0xc8452c }),
+		place(cartridge, { at: [TV_X + 1.85, 1.48, -2.85], shell: 0xd8a13a, sticker: 0x222222 }),
+		place(cartridge, { at: [TV_X + 1.85, 1.62, -2.85], shell: 0x3d6f9e, sticker: COLORS.mustard }),
 		place(achievements, {}),
 	],
 });

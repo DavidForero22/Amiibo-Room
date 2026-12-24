@@ -2,7 +2,7 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**97 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
+**99 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
 
 **Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
@@ -35,7 +35,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Bloqueado:** el sello está sin imprimir. Solo se ven su número y sus estrellas.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
-- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; los números libres antes de él (del 97 al 99) son huecos para logros futuros.
+- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; el único número libre antes de él, el 99, es el hueco para un logro futuro.
 - **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa la misma hoja; el sello en grande sí se dibuja al momento.
 
 ### El aviso
@@ -52,6 +52,8 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Descartados** por ser casi imposibles: «Efecto dominó», «Terremoto» y «Centrifugado sísmico», porque la peana de las figuras pesa tanto que casi nunca caen varias a la vez, y «Encestada», porque la lata nunca queda de pie al lanzarla. «Aterrizaje perfecto» y «Castillo de naipes», por lo contrario: salían casi solos.
 - **Sin accidentes:** «Ordenar» y las figuras que llegan ocupan solas los sitios libres, como la cisterna, el sofá o el capó. Los logros de colocar figuras solo cuentan las que alguien ha dejado ahí con la mano (`placedByHand`); al ordenar o volver a entrar en el cuarto hay que colocarlas otra vez.
 - **Señal desconocida** pide ver diez segundos de la emisión, que dura el minuto de las 3:33 según el reloj del ordenador, todas las noches. Es un guiño a la televisión de Animal Crossing.
+- **Dos horas después…** solo cuenta con la pestaña a la vista. Una pausa de hasta cinco minutos o recargar no cortan la cuenta; con una más larga, o al cerrar la pestaña, empieza de cero (`state/sitting.ts`).
+- **Goliat** pide más de 2000 puntos, que son unos tres minutos sin un fallo. La cifra está en `rooms/arcade/rooftopScores.ts`.
 - **Fiesta en la azotea** no vale con los cohetes que dan la bienvenida al subir: hay que lanzarlos.
 - **Huracán de vapor** vale si la figura se cae o si sale de la encimera.
 - **Que se haga la luz** se consigue cuarto a cuarto: hay que haber visto encendidas todas las lámparas de cada uno, no todas a la vez.
@@ -79,6 +81,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | La casa es tuya | Entra en todas las habitaciones. | Oro |
 | Rincón favorito | Vuelve a entrar en la casa siete días distintos. | Plata |
 | Noctámbulo | Juega entre las 3 y las 4 de la madrugada. | Plata |
+| Dos horas después… | Pasa dos horas seguidas en la casa. | Plata |
 | Platino de juguete | Consigue todos los demás logros. | Platino |
 
 ## Exterior
@@ -97,10 +100,11 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 
 | Logro | Cómo se consigue | Rareza |
 |---|---|---|
-| Última partida | Mete los cuatro cartuchos junto a la televisión encendida. | Plata |
 | Fuerte de cojines | Apila los tres cojines uno sobre otro. | Plata |
 | Fiesta de pijamas | Acuesta tres figuras sobre los cojines. | Plata |
-| Señal desconocida | Pilla la emisión de las 3:33 en la televisión del dormitorio. | Oro |
+| Astrónomo | Descubre tres astros con el telescopio, entre la luna y los planetas. | Plata |
+| Constelación perdida | Encuentra la constelación con forma de mando. | Plata |
+| El cielo entero | Descubre todo lo que se ve por el telescopio. | Oro |
 
 ## Cocina
 
@@ -150,6 +154,8 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Muelles | Sienta tú a tres figuras en el sofá y lánzalas a la vez. | Plata |
 | Calor de hogar | Coloca tú tres figuras en la repisa y aviva el fuego. | Bronce |
 | Demasiado cerca | Lanza un cojín contra la chimenea con el fuego avivado. | Plata |
+| Última partida | Mete los cuatro cartuchos junto a la televisión encendida. | Plata |
+| Señal desconocida | Pilla la emisión de las 3:33 en la televisión del salón. | Oro |
 
 ## Sala recreativa
 
@@ -158,6 +164,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Primera ficha | Juega a «Tejados». | Bronce |
 | Saltarín | Consigue 100 puntos en «Tejados». | Bronce |
 | Rey de los tejados | Consigue 500 puntos en «Tejados». | Oro |
+| Goliat | Supera el récord de David en «Tejados». | Oro |
 | Fuera de servicio | Toca diez veces la máquina averiada, por si acaso. | Bronce |
 | Gol | Marca cinco goles en el futbolín. | Bronce |
 | Portero humano | Coloca una figura en el campo del futbolín. | Bronce |
@@ -221,9 +228,6 @@ El cuarto es secreto: la pista debe ser «???» hasta que se entre por primera v
 | Logro | Cómo se consigue | Rareza |
 |---|---|---|
 | En la cima | Llega al tejado. | Oro |
-| Astrónomo | Descubre tres astros con el telescopio, entre la luna y los planetas. | Plata |
-| Constelación perdida | Encuentra la constelación con forma de mando. | Plata |
-| El cielo entero | Descubre todo lo que se ve por el telescopio. | Oro |
 | Gran final | Lanza fuegos artificiales diez veces. | Plata |
 | Señal lejana | Capta la emisora de la antena con la guirnalda encendida. | Bronce |
 | Fiesta en la azotea | Reúne diez figuras en el tejado, enciende la guirnalda y lanza fuegos artificiales. | Oro |

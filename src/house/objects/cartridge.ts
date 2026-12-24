@@ -12,7 +12,7 @@ interface CartridgeOptions {
 export const cartridge = defineObject<CartridgeOptions>((room, at, { shell, sticker }) => {
 	const { materials } = room;
 	const mesh = new Group();
-	const label = new Mesh(materials.box(0.44, 0.015, 0.36, 0.005), materials.matte(sticker));
+	const label = new Mesh(materials.box(0.44, 0.015, 0.36, 0.005), materials.plastic(sticker));
 	label.position.set(0, 0.066, 0.03);
 	mesh.add(new Mesh(materials.box(0.62, 0.13, 0.56, 0.03), materials.plastic(shell)), label);
 	room.loose(

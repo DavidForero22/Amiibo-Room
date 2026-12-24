@@ -8,7 +8,7 @@ import { readRecords, saveRecord } from "../../state/record";
 import { buildCabinet, SCREEN, type CabinetColors } from "./cabinetBody";
 import { RooftopGame, WORLD, type GameEvent } from "./rooftopGame";
 import { drawGame, buttonAt, type Overlay } from "./rooftopPicture";
-import { rankScores } from "./rooftopScores";
+import { rankScores, TOP_POINTS } from "./rooftopScores";
 import { jukebox } from "./jukebox";
 
 /** After a crash the table waits for a moment: nobody means to press its button yet. */
@@ -168,6 +168,7 @@ export const rooftopMachine = defineObject<CabinetColors>((room, at, colors) => 
 				for (const event of game.step(dt)) react[event]();
 				if (game.score >= 100) room.achieve("hopper");
 				if (game.score >= 500) room.achieve("rooftopKing");
+				if (game.score > TOP_POINTS) room.achieve("goliath");
 			} else {
 				// Nobody at the controls: it plays by itself, in silence
 				if (sinceDrawn < IDLE_PACE) return;

@@ -36,11 +36,11 @@ export const START_BOX = boxOf(START);
 
 /** What there is in each room, from the top left corner of its box. */
 const THINGS: Partial<Record<RoomId, string>> = {
-	bedroom: "M24 79V62h52v17M32 62V34h36v28zM38 40h24v14H38zM100 79V44M86 44h28l-6-20H92z",
+	bedroom: "M54 79V20h34v59M54 40h34M54 60h34M104 79V44M92 44h24l-5-18H97zM12 26l24 12-4 8-24-12zM24 41L14 79M24 41L36 79",
 	kitchen: "M16 79V24h26v55M16 44h26M58 79V52h56v27M86 52v27M78 52V42h16v10M66 24h40",
 	bathroom: "M16 48h98q0 24-20 24H36q-20 0-20-24zM36 72v7M94 72v7M98 48V24q0-8-8-8t-8 8",
 	laundry: "M24 79V34h38v45zM43 48a11 11 0 1 1-.01 0M76 79V34h38v45zM95 48a11 11 0 1 1-.01 0M140 20q50 10 100 0M158 23v26h20V25M204 25v34h22V22",
-	livingRoom: "M30 60V40q0-6 6-6h58q6 0 6 6v20M18 52h12v10h70V52h12v25H18zM65 34v28",
+	livingRoom: "M18 62V48q0-5 5-5h30q5 0 5 5v14M10 56h8v7h40v-7h8v21H10zM76 79V64h44v15M82 64V38h32v26zM87 43h16v15H87zM98 38l-8-14M98 38l8-14",
 	arcade: "M26 79V16h32v22l10 10v31zM34 24h16v14H34M96 79V16h32v22l10 10v31zM104 24h16v14h-16M166 79V16h32v22l10 10v31zM174 24h16v14h-16",
 	garage: "M40 45a16 16 0 1 1-.01 0M40 55a6 6 0 1 1-.01 0M74 24h42M74 46h42M82 24V14h14v10M98 46V34h12v12M82 79V60h26v19",
 	greenhouse: "M28 60h26l-4 19H32zM41 60V34M41 44q-18 0-18-16 18 0 18 16q0-20 18-20 0 20-18 20M78 60h26l-4 19H82zM91 60V26M91 40q-14 0-14-14M91 34q12 0 12-14",
@@ -51,7 +51,8 @@ const THINGS: Partial<Record<RoomId, string>> = {
 
 /** The roof is the space under the ridge, which is not a box. */
 const ROOF_MIDDLE = { x: ORIGIN.x + CELL.width * 2, y: 72 };
-const TELESCOPE = "M-22 2L16-18l6 11-38 20zM-4 4L-16 24M2 1L12 24";
+/** The aerial. */
+const ANTENNA = "M0 26V-26M-20-18H20M-14-6H14M-8 6H8";
 
 const readJson = (key: string): unknown => {
 	try {
@@ -86,7 +87,7 @@ const drawRoom = (room: RoomId, isRoomOpen: boolean) => {
 
 const drawRoof = (isRoofOpen: boolean) => {
 	const { x, y } = ROOF_MIDDLE;
-	const things = isRoofOpen ? `<path transform="translate(${x} ${y})" d="${TELESCOPE}"/>` : unknown(x, y + 18);
+	const things = isRoofOpen ? `<path transform="translate(${x} ${y})" d="${ANTENNA}"/>` : unknown(x, y + 18);
 	const right = ORIGIN.x + CELL.width * 4;
 	const eaves = ORIGIN.y - CELL.height;
 	return `<path d="M${ORIGIN.x - 24} ${eaves}L${x} 10 ${right + 24} ${eaves}M${x + 92} 66V24h30v60" stroke-width="4"/>${things}`;

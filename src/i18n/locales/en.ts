@@ -30,7 +30,7 @@ const en = {
 			short: "Bedroom",
 			door: "Bedroom door",
 			objects: {
-				television: "Television",
+				telescope: "Telescope",
 				neon: "Gamepad neon sign",
 			},
 		},
@@ -39,7 +39,7 @@ const en = {
 			name: "the front of the house",
 			to: "outside",
 			short: "Outside",
-			door: "Window to the street",
+			door: "Way out to the street",
 			parcel: {
 				gesture: "Peel the tape",
 				hint: "Drag sideways to peel off the tape, or hold the button",
@@ -117,6 +117,8 @@ const en = {
 				clock: "Pendulum clock",
 				picture: "Picture",
 				lamp: "Ceiling lamp",
+				television: "Television",
+				televisionShelf: "Light of the shelf over the television",
 				shelf: "Light over the records",
 			},
 		},
@@ -201,6 +203,7 @@ const en = {
 			hollow_one: "It sounds hollow. With {{count}} more figure it might move",
 			hollow_other: "It sounds hollow. With {{count}} more figures it might move",
 			objects: {
+				bookcase: "Bookcase",
 				ladder: "Book ladder",
 				globe: "Globe",
 				deskLamp: "Desk lamp",
@@ -243,7 +246,6 @@ const en = {
 			short: "Roof",
 			door: "Roof door",
 			objects: {
-				telescope: "Telescope",
 				fireworks: "Fireworks",
 				chimney: "Chimney",
 				antenna: "Aerial",

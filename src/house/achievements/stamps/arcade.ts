@@ -17,6 +17,9 @@ export const arcade = {
 		times(6, (i) => disc(14 + i * 6, 60 - i * 9 + i * i * 0.5, 1.6, "p")) + figure(52, 58, 1.02, { body: "p", hat: "ears", trim: "p", turn: 14, hasArmsUp: true }) + word(26, 24, 17, "100", "p"),
 	rooftopKing:
 		paper("b") + rays(50, 50, "p", 16) + shape("M50 62L104 100V112H-4V100Z", "a") + stroke("M50 62L104 100M50 62L-4 100", "k", 6) + rect(74, 66, 12, 22, "k") + figure(50, 69, 1.28, { body: "k", face: "p", hat: "crown", trim: "a", base: "a" }) + word(50, 105, 17, "500", "p"),
+	goliath:
+		paper("k") + rays(50, 34, "a", 16) + shape("M4 112V84H34V66H66V84H96V112Z", "p") + rect(34, 66, 32, 5, "b") + rect(4, 84, 30, 4, "a") + rect(66, 84, 30, 4, "a") + word(50, 104, 21, "2000", "k") + stroke("M22 100L78 95", "a", 4) +
+		figure(50, 65, 1.25, { body: "b", face: "p", hat: "crown", trim: "p", hasArmsUp: true, base: null }) + figure(70, 46, 0.72, { body: "p", hat: "cap", trim: "a", turn: 108, isScared: true, hasArmsUp: true, base: null }) + star(16, 66, 6, "b") + star(14, 22, 4, "p") + star(88, 16, 4, "p"),
 	outOfService:
 		paper("b") + rays(50, 48, "p", 12) + at(50, 108, machine("a", "k", "p", "b"), 1.1) + stroke("M36 40L46 46L42 52L52 58M62 36L56 44L64 52", "k", 2.6) + at(50, 72, rect(-42, -10, 84, 20, "k", 2) + rect(-40, -8, 80, 16, "p", 1) + times(8, (i) => shape(`M${-40 + i * 10.5} 8l6 -16h5l-6 16Z`, i % 2 ? "a" : "k")), 1, -12),
 	goal:

@@ -1,8 +1,7 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { BoxGeometry, PlaneGeometry, SpotLight } from "three";
 import { defineObject } from "../engine/defineObject";
-import { vec } from "../engine/math";
-import type { Side } from "../engine/passage";
+import type { Triple } from "../engine/math";
 import type { Opening } from "./roomShell";
 import { followDaylight } from "./weather/daylight";
 import { skyGlass } from "./weather/skyGlass";
@@ -14,15 +13,15 @@ interface BlindWindowOptions {
 	opening: Opening;
 	frame: number;
 	sill: number;
-	/** Where it leads, if one can go out through it. */
-	side?: Side;
+	/** The blind is up as far as here, from the back of the room, and that part of the window is open. */
+	raisedTo?: number;
 }
 
 /**
  * Window on the left wall: blinds, the city and the light that comes through
  * them, from a street lamp or from the sun. That light is the room's only one with shadows.
  */
-export const blindWindow = defineObject<BlindWindowOptions>((room, _at, { opening, frame, sill, side }) => {
+export const blindWindow = defineObject<BlindWindowOptions>((room, _at, { opening, frame, sill, raisedTo = opening.from }) => {
 	const { left } = room.definition.bounds;
 	const { from, to, bottom, top } = opening;
 	const { materials } = room;
@@ -34,12 +33,17 @@ export const blindWindow = defineObject<BlindWindowOptions>((room, _at, { openin
 	room.block([1, 0.14, width + 0.4], materials.matte(sill, { roughness: 0.55 }), [left + 0.2, bottom, middle.z], {
 		surface: "wood",
 	});
-	room.slotRow([left + 0.25, bottom + 0.08, from + 0.9], [left + 0.25, bottom + 0.08, to - 0.8], 2);
+	const isOpen = raisedTo > from;
+	// Whatever looks out of the open part needs its sill
+	const slot = (z: number): Triple => [left + 0.25, bottom + 0.08, z];
+	if (isOpen) room.slotRow(slot((raisedTo + to) / 2), slot((raisedTo + to) / 2), 1);
+	else room.slotRow(slot(from + 0.9), slot(to - 0.8), 2);
 
 	room.decor(materials.box(0.1, height, 0.12, 0.02), wood, [left - 0.2, middle.y, middle.z]);
-	for (let y = top - 0.12; y > bottom + 0.6; y -= SLAT_GAP) {
-		room.decor(new BoxGeometry(0.24, 0.025, width), wood, [left - 0.06, y, middle.z], { rotation: [0, 0, -0.5] });
-	}
+	const slat = (y: number, start: number, end: number, tilt: number) =>
+		room.decor(new BoxGeometry(0.24, 0.025, end - start), wood, [left - 0.06, y, (start + end) / 2], { rotation: [0, 0, tilt] });
+	for (let y = top - 0.12; y > bottom + 0.6; y -= SLAT_GAP) slat(y, raisedTo + (isOpen ? 0.06 : 0), to, -0.5);
+	if (isOpen) for (let i = 0; i < 9; i++) slat(top - 0.08 - i * 0.045, from, raisedTo - 0.06, 0);
 	room.collider(ColliderDesc.cuboid(0.05, height / 2, width / 2), [left - 0.2, middle.y, middle.z]);
 
 	room.decor(new PlaneGeometry(11, 8), skyGlass(room, 11 / 8), [left - 2.3, 3.4, middle.z - 1], {
@@ -57,16 +61,5 @@ export const blindWindow = defineObject<BlindWindowOptions>((room, _at, { openin
 	room.scene.add(street.target);
 	room.shadowLight = street;
 
-	if (!side) return {};
-	// Stands for the whole hole, between slats included
-	const pane = room.decor(materials.box(0.3, height, width), wood, [left, middle.y, middle.z], { moves: true });
-	pane.visible = false;
-	room.doorways.set(side, {
-		front: vec(left, middle.y, middle.z), inwards: vec(1, 0, 0), swing: () => Promise.resolve(),
-	});
-	return {
-		label: room.passage(side).label,
-		touch: [pane],
-		onTap: () => room.leaveBy(side),
-	};
+	return {};
 });

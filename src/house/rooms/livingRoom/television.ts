@@ -136,7 +136,7 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 	};
 
 	return {
-		label: "house.bedroom.objects.television",
+		label: "house.livingRoom.objects.television",
 		touch: [shell, screen],
 		onTap: () => {
 			power.toggle();

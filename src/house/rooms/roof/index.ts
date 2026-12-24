@@ -12,8 +12,8 @@ import { achievements } from "./achievements";
 import { antenna } from "./antenna";
 import { chimney } from "./chimney";
 import { fireworks } from "./fireworks";
+import { moon } from "./moon";
 import { stringLights } from "./stringLights";
-import { telescope } from "./telescope";
 import { terrace } from "./terrace";
 import { weathervane } from "./weathervane";
 
@@ -62,7 +62,7 @@ export default defineRoom({
 		turn: 0.55,
 		tilt: [1.1, 1.62],
 	},
-	stops: { chimney: -5.6, steps: -1.6, telescope: 2.4, door: 5 },
+	stops: { chimney: -5.6, steps: -1.6, antenna: 2.4, door: 5 },
 	firstStop: "steps",
 
 	// Figures fill the furniture in this order
@@ -73,6 +73,7 @@ export default defineRoom({
 		place(skyline, { at: [0, -STREET, 0], height: 140 }),
 		place(rain, { area: OPEN_AIR }),
 		place(snow, { area: OPEN_AIR, layers: SNOW_LAYERS, ground: FLOOR }),
+		place(moon, {}),
 		place(terrace, { wall: COLORS.wall, coping: COLORS.coping, roof: COLORS.roof, door: DOOR_X }),
 
 		place(steps, { at: [-1.4, 0, -3.7], width: 6, perStep: 5, wood: COLORS.wood, legs: COLORS.darkWood }),
@@ -82,7 +83,6 @@ export default defineRoom({
 		place(stool, { at: [-0.7, 0, 1.6], legs: COLORS.darkWood, seat: COLORS.teal }),
 		place(stool, { at: [1, 0, 2.3], legs: COLORS.darkWood, seat: COLORS.red }),
 
-		place(telescope, { at: [2.9, 0, -0.9], tube: COLORS.cream, brass: COLORS.brass, legs: COLORS.darkWood }),
 		place(chimney, { at: [-6.2, 0, -2.7], brick: 0x9a4f38, cap: COLORS.coping }),
 		place(antenna, { at: [2.6, 0, -3.5], metal: COLORS.steel, height: 5.4 }),
 		place(weathervane, { at: [DOOR_X - 1.2, 5.18, -4.4], iron: COLORS.iron, gold: COLORS.brass }),

@@ -10,7 +10,7 @@ import { ambience } from "./ambience";
 import { desk } from "./desk";
 import { globe } from "./globe";
 import { ladder } from "./ladder";
-import { secretBookcase, secretOpening } from "./secretBookcase";
+import { redBook, secretBookcase, secretOpening } from "./secretBookcase";
 
 const COLORS = {
 	wall: 0x3a4a3c,
@@ -19,7 +19,7 @@ const COLORS = {
 	darkWood: 0x3f241a,
 	leather: 0x2f5a44,
 	brass: 0xd9a441,
-	red: 0xb8432e,
+	red: 0x6e2a20,
 	warmLight: 0xffc98a,
 };
 /** Leather and cloth, dark so that figures stand out in front. */
@@ -65,7 +65,8 @@ export default defineRoom({
 		place(bench, { at: [3.9, 0, 1.9], width: 3.1, wood: COLORS.darkWood, seat: COLORS.mahogany }),
 		place(stool, { at: [0.2, 0, 2], legs: COLORS.darkWood, seat: COLORS.leather }),
 
-		place(secretBookcase, { at: [SECRET_X, 0, -4], side: "left", wood: COLORS.mahogany, books: BOOKS, book: COLORS.red, light: 0xff2a1a }),
+		place(secretBookcase, { at: [SECRET_X, 0, -4], side: "left", wood: COLORS.mahogany, books: BOOKS, light: 0xff2a1a }),
+		place(redBook, { side: "left", color: COLORS.red }),
 		place(ladder, { at: [0, 0, -2.7], height: 5.3, from: CASE.x - 2.6, to: CASE.x + 2.6, wood: COLORS.mahogany, metal: COLORS.brass }),
 		place(globe, { at: [5, 0, -2.9], wood: COLORS.darkWood, brass: COLORS.brass }),
 		place(pendantLamp, { at: [0.9, 5.3, 1.9], shade: 0x2f7a55, light: 0xffd29a, strength: 0.95, label: "house.library.objects.lamp" }),

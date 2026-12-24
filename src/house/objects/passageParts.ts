@@ -35,13 +35,13 @@ interface PassageLeaf {
 	dropPoint: Vector3;
 	/** Where it disappears on the way to the other room. */
 	beyond: Vector3;
-	/** What it says while it is closed, if it must not name the room. */
-	locked?: TextKey;
+	/** What a hidden door says while it is closed. It never names the room, nor shows that it can be opened. */
+	secret?: TextKey;
 }
 
 /** What doors and trapdoors have in common: they lock, open, light up and let figures through. */
 export const passageParts = (
-	room: LiveRoom, side: Side, { turn, touch, bulbs, front, inwards, dropPoint, beyond, locked = "house.say.locked" }: PassageLeaf
+	room: LiveRoom, side: Side, { turn, touch, bulbs, front, inwards, dropPoint, beyond, secret }: PassageLeaf
 ): ObjectParts => {
 	const { sound, tweens } = room;
 	let angle = 0;
@@ -59,7 +59,7 @@ export const passageParts = (
 	};
 	const refuse = () => {
 		const { isOpen, name, missing } = room.passage(side);
-		room.notice(isOpen ? "house.say.full" : locked, { room: room.text(name), count: missing });
+		room.notice(isOpen ? "house.say.full" : (secret ?? "house.say.locked"), { room: room.text(name), count: missing });
 		sound.knock("wood", 5, "wood");
 		void tweens.run(0.4, (t) => turn(Math.sin(t * Math.PI * 5) * 0.02 * (1 - t)));
 	};
@@ -67,7 +67,7 @@ export const passageParts = (
 	let known = room.passage(side);
 	const show = () => {
 		bulbs?.show(known.isNew ? DOOR_BULBS : known.bulbs);
-		if (!isSwinging) void turnTo(known.isNew ? AJAR_ANGLE : 0, 0.8);
+		if (!isSwinging) void turnTo(known.isNew && !secret ? AJAR_ANGLE : 0, 0.8);
 	};
 	show();
 	room.doorways.set(side, { front, inwards, swing });
@@ -106,7 +106,7 @@ export const passageParts = (
 			const hasJustOpened = now.isOpen && !known.isOpen;
 			known = now;
 			show();
-			if (!hasJustOpened) return;
+			if (!hasJustOpened || secret) return;
 			sound.creak();
 			sound.fanfare(392);
 			room.notice("house.say.opened", { room: room.text(now.name) });

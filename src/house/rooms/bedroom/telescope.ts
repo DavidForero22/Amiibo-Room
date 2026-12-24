@@ -1,10 +1,20 @@
 import { defineObject } from "../../engine/defineObject";
-import { vec } from "../../engine/math";
+import { vec, type Triple } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
-import { buildMoon } from "./moon";
+
+interface TelescopeOptions {
+	/** Where it points, from its tripod. */
+	towards: Triple;
+	tube: number;
+	brass: number;
+	legs: number;
+}
+
+/** How far the tube sticks out of its mount, to lean out of the window. */
+const REACH = 0.4;
 
 /** Telescope on a tripod. Tap it to look through it, at a sky of its own that sees through clouds and daylight: src/house/telescope. */
-export const telescope = defineObject<{ tube: number; brass: number; legs: number }>((room, { x, y, z }, { tube, brass, legs }) => {
+export const telescope = defineObject<TelescopeOptions>((room, { x, y, z }, { towards, tube, brass, legs }) => {
 	const { materials, sound, camera } = room;
 	const timber = materials.matte(legs, { roughness: 0.55 });
 	const metal = materials.matte(brass, { roughness: 0.55 });
@@ -24,21 +34,21 @@ export const telescope = defineObject<{ tube: number; brass: number; legs: numbe
 	const lying = { ...part, rotation: [Math.PI / 2, 0, 0] } as const;
 	const paint = materials.matte(tube, { roughness: 0.55 });
 	const pieces = [
-		room.decor(materials.cylinder(0.17, 0.2, 1.5, 24), paint, [0, 0, -0.35], lying),
-		room.decor(materials.cylinder(0.12, 0.12, 0.5, 20), paint, [0, 0, 0.6], lying),
-		room.decor(materials.cylinder(0.225, 0.225, 0.12, 24), metal, [0, 0, -1.08], lying),
-		room.decor(materials.cylinder(0.14, 0.14, 0.08, 20), metal, [0, 0, 0.42], lying),
-		room.decor(materials.cylinder(0.075, 0.095, 0.16, 16), metal, [0, 0, 0.9], lying),
+		room.decor(materials.cylinder(0.17, 0.2, 1.5, 24), paint, [0, 0, -0.35 - REACH], lying),
+		room.decor(materials.cylinder(0.12, 0.12, 0.5, 20), paint, [0, 0, 0.6 - REACH], lying),
+		room.decor(materials.cylinder(0.225, 0.225, 0.12, 24), metal, [0, 0, -1.08 - REACH], lying),
+		room.decor(materials.cylinder(0.14, 0.14, 0.08, 20), metal, [0, 0, 0.42 - REACH], lying),
+		room.decor(materials.cylinder(0.075, 0.095, 0.16, 16), metal, [0, 0, 0.9 - REACH], lying),
 	];
 
 	// Its front is -Z
-	mount.lookAt(mount.position.clone().multiplyScalar(2).sub(buildMoon(room)));
+	mount.lookAt(mount.position.clone().sub(vec(...towards)));
 	mount.updateMatrixWorld();
-	const eyepiece = mount.localToWorld(vec(0, 0, 0.98));
-	const eye = mount.localToWorld(vec(0, 0.12, 1.9));
+	const eyepiece = mount.localToWorld(vec(0, 0, 0.98 - REACH));
+	const eye = mount.localToWorld(vec(0, 0.12, 1.9 - REACH));
 
 	return {
-		label: "house.roof.objects.telescope",
+		label: "house.bedroom.objects.telescope",
 		touch: pieces,
 		onTap: () => {
 			sound.whoosh(10);

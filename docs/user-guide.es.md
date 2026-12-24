@@ -10,7 +10,7 @@ Amiibo Room funciona en el navegador, en <https://amiiboroom.vercel.app>. No hac
 
 ## Conseguir figuras
 
-1. Cada dos horas, un camión deja un paquete en la puerta. Pulsa **Ir a por el paquete**, o sal por la ventana del dormitorio.
+1. Cada dos horas, un camión deja un paquete en la puerta. Pulsa **Ir a por el paquete**, o sal al exterior desde el mapa.
 2. Ábrelo: arrastra la cinta o mantén pulsado el botón. Con **Saltar** no hace falta ver al camión ni la apertura.
 3. La figura nueva se muda a la casa. Siempre es una que todavía no tienes.
 

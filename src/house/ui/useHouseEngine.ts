@@ -15,7 +15,6 @@ import type { Screen } from "../engine/screen";
 import type { Sky } from "../engine/sky";
 import type { TextKey, TextParams } from "../engine/text";
 import { DOORSTEP } from "../plan";
-import { doorsOf } from "../planQueries";
 import { loadRoom, type BuiltRoomId } from "../rooms";
 import { roomBehind } from "../state/passages";
 import type { Home, Placements } from "../state/placements";
@@ -179,11 +178,8 @@ export const useHouseEngine = (options: HouseOptions) => {
 		return !engine.isDisposed;
 	}, [engine]);
 
-	/** Goes to the front of the house, by its door if there is one here. */
-	const goToDoor = useCallback(() => {
-		const door = doorsOf(onScreen.current).find(({ to }) => to === DOORSTEP);
-		return travel(DOORSTEP, door?.side);
-	}, [travel]);
+	/** Goes to the front of the house. */
+	const goToDoor = useCallback(() => travel(DOORSTEP), [travel]);
 
 	/** Hides the rest of the page during a scene of the parcel. */
 	const present = useCallback(async (scene: () => Promise<void>) => {

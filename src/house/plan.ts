@@ -42,7 +42,6 @@ export const DOORSTEP = "outside" satisfies RoomId;
 
 /** Which side of each room a door is on is worked out from the plan. */
 export const DOORS = [
-	["bedroom", "outside"],
 	["bedroom", "kitchen"],
 	["bedroom", "bathroom"],
 	["bedroom", "library"],
@@ -55,5 +54,8 @@ export const DOORS = [
 	["library", "attic"],
 	["attic", "roof"],
 ] as const satisfies readonly (readonly [RoomId, RoomId])[];
+
+/** The front door only leads in: one goes out from the map. */
+export const WAY_IN = { from: DOORSTEP, to: "bedroom" } as const satisfies { from: RoomId; to: RoomId };
 
 export const ROOM_IDS = Object.keys(PLAN) as RoomId[];

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { isOpen, isOutdoors } from "../planQueries";
 import { BUILT_ROOMS, type BuiltRoomId } from "../rooms";
 import { DRAWER, type Home } from "../state/placements";
+import { keepSitting } from "../state/sitting";
 import type { useAchievements } from "./useAchievements";
 import type { useHouse } from "./useHouse";
 
@@ -11,6 +12,7 @@ const GROWN_UP = 5;
 /** From 3:00 to 3:59. */
 const SMALL_HOURS = 3;
 const MINUTE = 60_000;
+const LONG_SITTING = 120 * MINUTE;
 
 const today = () => {
 	const now = new Date();
@@ -35,11 +37,17 @@ export const useHouseAchievements = (house: House, achieve: ReturnType<typeof us
 	useEffect(() => {
 		achieve("favouriteCorner", today());
 		const lookAtClock = () => {
-			if (new Date().getHours() === SMALL_HOURS && document.visibilityState === "visible") achieve("nightOwl");
+			if (document.visibilityState !== "visible") return;
+			if (new Date().getHours() === SMALL_HOURS) achieve("nightOwl");
+			if (keepSitting() >= LONG_SITTING) achieve("twoHoursLater");
 		};
 		lookAtClock();
 		const timer = setInterval(lookAtClock, MINUTE);
-		return () => clearInterval(timer);
+		document.addEventListener("visibilitychange", lookAtClock);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener("visibilitychange", lookAtClock);
+		};
 	}, [achieve]);
 
 	const moveNoting = (ids: readonly string[], to: Home) => {

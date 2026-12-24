@@ -23,8 +23,9 @@ export const STORAGE_KEYS = {
 	houseWrittenMoves: `${NAMESPACE}:house-written-moves`,
 	houseQuality: `${NAMESPACE}:house-quality`,
 	houseDiscoveries: `${NAMESPACE}:house-discoveries`,
-	/** These two in sessionStorage, unlike the others. */
+	/** These three in sessionStorage, unlike the others. */
 	introSeen: `${NAMESPACE}:intro-seen`,
 	houseGraphicsSeen: `${NAMESPACE}:house-graphics-seen`,
+	houseSitting: `${NAMESPACE}:house-sitting`,
 	houseAchievements: `${NAMESPACE}:house-achievements`,
 } as const;
