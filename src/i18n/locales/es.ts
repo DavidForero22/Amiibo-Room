@@ -11,7 +11,7 @@ const es: Catalog = {
 	seo: {
 		home: {
 			title: "Amiibo Room: colecciona figuras Amiibo",
-			description: "Una casa en 3D para llenar de figuras Amiibo. Cada dos horas llega un paquete: ábrelo, coloca tu figura nueva y descubre trece habitaciones.",
+			description: "Una casa en 3D para llenar de figuras Amiibo. Cada dos horas llega un paquete: ábrelo, coloca tu figura nueva y descubre trece lugares.",
 		},
 		notFound: {
 			title: "Amiibo Room: página no encontrada",
@@ -322,6 +322,35 @@ const es: Catalog = {
 			notices: "Licencias de terceros",
 			disclaimer: "Proyecto hecho por fans, sin afiliación ni respaldo de Nintendo. Amiibo y Nintendo son marcas de Nintendo; las imágenes de las figuras pertenecen a sus respectivos titulares.",
 		},
+		privacy: {
+			title: "Privacidad",
+			close: "Cerrar",
+			intro: "Amiibo Room no tiene cuentas, publicidad ni seguimiento, y no usa cookies. El autor no recopila datos tuyos.",
+			who: {
+				title: "Quién es el responsable",
+				body: "Davitroon, autor de este proyecto personal y sin ánimo de lucro. Para cualquier duda sobre privacidad, puedes contactar por <github>GitHub</github> o <linkedin>LinkedIn</linkedin>.",
+			},
+			kept: {
+				title: "Qué se guarda en tu navegador",
+				game: "Tu partida: figuras y dónde están, la espera, lugares visitados, logros y récords.",
+				choices: "Tus preferencias: idioma, animaciones, teclas, avisos, calidad gráfica y si usas el tiempo de tu zona.",
+				copies: "Copias para cargar antes: la lista de figuras, sus fotos y el último tiempo recibido.",
+				until: "Se queda ahí hasta que lo borres con «Borrar todo», en Opciones, o en los ajustes de tu navegador.",
+			},
+			others: {
+				title: "Con quién se conecta la web",
+				body: "Como al visitar cualquier página, estos servicios reciben tu dirección IP y datos técnicos de tu navegador. Algunos están fuera de la Unión Europea.",
+				vercel: "<a>Vercel</a> aloja la web.",
+				api: "<a>AmiiboAPI</a> da la lista de figuras.",
+				github: "<a>GitHub</a> sirve las fotos de las figuras.",
+				weather: "<a>Open-Meteo</a> da el tiempo, solo si lo activas. Recibe tu ubicación redondeada a unos 10 km.",
+			},
+			rights: {
+				title: "Por qué, y tus derechos",
+				body: "Esas conexiones son necesarias para que el juego funcione. La del tiempo depende de tu consentimiento, que puedes retirar en Opciones. Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad, y reclamar ante la <a>Agencia Española de Protección de Datos</a>.",
+			},
+			updated: "Actualizado el 24 de diciembre de 2026.",
+		},
 		weather: {
 			title: "El tiempo de tu zona",
 			off: "La calle y las ventanas siguen la hora de tu dispositivo.",
@@ -473,6 +502,16 @@ const es: Catalog = {
 			collection: "Tu colección",
 			saved_one: "{{count}} figura, guardada solo en este navegador. Expórtala para tener una copia o llevarla a otro.",
 			saved_other: "{{count}} figuras, guardadas solo en este navegador. Expórtalas para tener una copia o llevarlas a otro.",
+			unsaved: "Este navegador no deja que la web guarde nada: tus figuras se perderán al cerrar o recargar la página. Expórtalas para tener una copia.",
+			privacy: "Sin cuentas, cookies ni seguimiento. Todo se guarda en tu navegador y puedes borrarlo cuando quieras.",
+			readPrivacy: "Leer más",
+			erase: {
+				open: "Borrar todo",
+				title: "¿Borrar todo y empezar de cero?",
+				body: "Se eliminará de este navegador todo lo que ha guardado la web: figuras, logros, récords, la espera y tus preferencias. No se puede deshacer. Si quieres conservar tus figuras, exporta antes tu colección.",
+				yes: "Borrar todo",
+				no: "Conservarlo",
+			},
 			export: "Exportar",
 			exported: "Colección exportada como archivo .json.",
 			import: "Importar",
@@ -483,8 +522,8 @@ const es: Catalog = {
 			delete: "Borrar",
 			confirm: {
 				deleteTitle: "¿Vaciar toda la casa?",
-				deleteBody_one: "Tu única figura se eliminará de este navegador. No se puede deshacer. Si quieres una copia de seguridad, exporta antes tu colección.",
-				deleteBody_other: "Se eliminarán las {{count}} figuras de este navegador. No se puede deshacer. Si quieres una copia de seguridad, exporta antes tu colección.",
+				deleteBody_one: "Tu única figura se eliminará de este navegador. No se puede deshacer. Se conservan tus logros y la espera. Si quieres una copia de seguridad, exporta antes tu colección.",
+				deleteBody_other: "Se eliminarán las {{count}} figuras de este navegador. No se puede deshacer. Se conservan tus logros y la espera. Si quieres una copia de seguridad, exporta antes tu colección.",
 				deleteYes: "Borrar colección",
 				replaceTitle: "¿Reemplazar tu colección?",
 				replaceBody: "Tu colección actual ({{current}}) se reemplazará por la del archivo ({{incoming}}). No se puede deshacer. Si quieres una copia de seguridad, exporta antes tu colección.",
@@ -509,6 +548,7 @@ const es: Catalog = {
 			skipScene: "Saltar cinemática",
 			empty: "Tu primera figura te espera en la puerta, dentro de un paquete.",
 			tip: "Arrastra una figura para colocarla. Suéltala en movimiento para lanzarla, o sobre otra para cambiarlas.",
+			unsaved: "Este navegador no deja guardar: al cerrar la página perderás lo que consigas.",
 			emptyRoom: "Aquí aún no vive nadie. Trae figuras de otro cuarto en el cajón, o arrástralas hasta la puerta.",
 			tipSlide: "Desliza el fondo para recorrer el cuarto.",
 			canvas: "Habitación 3D. Las flechas eligen figura, Intro la coge o la suelta, las flechas la mueven, Re Pág y Av Pág cambian de balda o la llevan a una puerta, T la lanza, G la guarda en el cajón y Escape cancela. M abre el mapa y C, el cajón. O ordena, S sacude, N quita o pone el sonido, L abre los logros y P, las opciones.",

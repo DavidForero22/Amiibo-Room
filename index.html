@@ -13,9 +13,12 @@
     <script>
       /* The van plays once per session, unless animations are reduced; otherwise, the plan of the house. Decided here so that nothing is painted before them */
       (function () {
-        var motion = localStorage.getItem("amiibo-room:7b8ce5f9:motion");
+        var motion = null, isSeen = null;
+        try {
+          motion = localStorage.getItem("amiibo-room:7b8ce5f9:motion");
+          isSeen = sessionStorage.getItem("amiibo-room:7b8ce5f9:intro-seen");
+        } catch (error) { /* The browser does not let the page save */ }
         var isReduced = motion ? motion === "reduce" : matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var isSeen = sessionStorage.getItem("amiibo-room:7b8ce5f9:intro-seen");
         document.documentElement.dataset.intro = isReduced || isSeen ? "plan" : "van";
       })();
     </script>

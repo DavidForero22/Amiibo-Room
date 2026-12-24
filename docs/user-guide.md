@@ -53,6 +53,11 @@ Your collection is saved only in your browser. Clearing the site data, or using 
 - **Export:** downloads a `.json` file with your figures. Use it as a backup or to move to another browser. It does not include achievements or where each figure is.
 - **Import:** loads an exported file. If you already have figures, you are asked before they are replaced.
 - **Delete:** removes your figures after a confirmation. It cannot be undone, and it does not reset the current wait or the achievements.
+- **Erase everything:** removes all that the site has saved in this browser, including achievements, the wait and your preferences, and starts over.
+
+When importing, the site only loads images from the AmiiboAPI project. If your browser does not allow saving, you can still play, but a notice reminds you that closing the page will lose it all.
+
+The [privacy](https://amiiboroom.vercel.app/#privacy) notice says what is saved and which services the site connects to. It is also in **Options** and on the sign out in the street.
 
 ## Accessibility
 

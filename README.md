@@ -38,6 +38,8 @@ Built with React, TypeScript, Three.js, Rapier and Vite. Figure data comes from 
 
 Released under the [MIT License](LICENSE). This is a fan-made project, not affiliated with or endorsed by Nintendo.
 
+There are no accounts, cookies or tracking. The [privacy](https://amiiboroom.vercel.app/#privacy) notice explains what is saved in the browser and which services the site connects to.
+
 ## Documentation
 
 | Document | Contents |

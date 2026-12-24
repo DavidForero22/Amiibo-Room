@@ -1,3 +1,4 @@
+import { FIGURES_DATABASE } from "../../../storageKeys";
 import { CUTOUT_VERSION, type Cutout } from "./cutout";
 
 /** Photos and their cutouts, kept in the browser so the next visit skips both. */
@@ -6,14 +7,13 @@ export interface CachedFigure {
 	cutout: Cutout;
 }
 
-const DATABASE = "amiibo-room:7b8ce5f9:figures";
 const STORE = "cutouts";
 
 let opening: Promise<IDBDatabase> | undefined;
 
 const open = () =>
 	(opening ??= new Promise((resolve, reject) => {
-		const request = indexedDB.open(DATABASE, CUTOUT_VERSION);
+		const request = indexedDB.open(FIGURES_DATABASE, CUTOUT_VERSION);
 		request.onupgradeneeded = () => {
 			// A new version measures differently: start over
 			if (request.result.objectStoreNames.contains(STORE)) request.result.deleteObjectStore(STORE);

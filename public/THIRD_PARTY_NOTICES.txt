@@ -6,7 +6,7 @@ It is not affiliated with or endorsed by Nintendo. Amiibo and Nintendo are
 trademarks of Nintendo; the figure images belong to their respective owners.
 
 This file lists the third-party software, fonts, icons and data the site uses,
-with their licenses. Last reviewed: 2026-12-23.
+with their licenses. Last reviewed: 2026-12-24.
 
 
 1. LIBRARIES (shipped in the production bundle)
@@ -118,12 +118,13 @@ used through react-icons (MIT).
 
 4. FIGURE DATA AND IMAGES
 -------------------------
-Figure data and artwork are loaded at run time from the community AmiiboAPI
-(https://amiiboapi.org/, source: https://github.com/8bitDream/AmiiboAPI).
+Figure data is loaded at run time from the community AmiiboAPI
+(https://amiiboapi.org/, source: https://github.com/8bitDream/AmiiboAPI), and
+the artwork from that project's repository on GitHub (raw.githubusercontent.com).
 The project's code is MIT-licensed; it states no separate license for the data
 or images, and the service describes itself as "for education purposes only".
-The artwork is the property of Nintendo and its respective owners; it is linked
-from its host, not copied into this project. The app is non-commercial and has
+The artwork is the property of Nintendo and its respective owners; it is loaded
+from its host and kept in the visitor's browser, not copied into this project. The app is non-commercial and has
 no monetization.
 
 Weather: Open-Meteo (https://open-meteo.com/), CC BY 4.0. Only asked for

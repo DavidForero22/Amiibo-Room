@@ -53,6 +53,11 @@ La colección se guarda solo en tu navegador. Si borras los datos del sitio, o u
 - **Exportar:** descarga un archivo `.json` con tus figuras. Sirve como copia de seguridad o para pasar a otro navegador. No incluye los logros ni el sitio de cada figura.
 - **Importar:** carga un archivo exportado. Si ya tienes figuras, se pide confirmación antes de reemplazarlas.
 - **Borrar:** elimina tus figuras tras una confirmación. No se puede deshacer, y no reinicia la espera en curso ni los logros.
+- **Borrar todo:** elimina de este navegador todo lo que ha guardado la web, también los logros, la espera y tus preferencias, y empieza de cero.
+
+Al importar, la web solo carga imágenes del proyecto AmiiboAPI. Si tu navegador no deja guardar, puedes jugar igual, pero un aviso te recuerda que lo perderás al cerrar la página.
+
+El texto de [privacidad](https://amiiboroom.vercel.app/#privacy) cuenta qué se guarda y con qué servicios se conecta la web. También está en **Opciones** y en el cartel de la calle.
 
 ## Accesibilidad
 

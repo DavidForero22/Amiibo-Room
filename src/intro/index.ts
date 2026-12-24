@@ -1,3 +1,4 @@
+import { session } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 import { play, type Player } from "./play";
 import { playReload } from "./reload";
@@ -16,8 +17,7 @@ const listeners = new Set<() => void>();
 export const playIntro = () => {
 	const { intro } = document.documentElement.dataset;
 	if (intro === undefined) return;
-	// index.html could read the storage, so it can be written
-	if (intro === "van") sessionStorage.setItem(STORAGE_KEYS.introSeen, "1");
+	if (intro === "van") session.setItem(STORAGE_KEYS.introSeen, "1");
 	playing = (intro === "van" ? play : playReload)(() => {
 		playing = null;
 		delete document.documentElement.dataset.intro;

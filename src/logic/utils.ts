@@ -1,5 +1,6 @@
 import i18n from "../i18n";
 import type { Amiibo } from "../context/AmiiboContext";
+import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 
 const API_URL = "https://amiiboapi.org/api/amiibo/?type=figure";
@@ -40,12 +41,34 @@ const isAmiibo = (value: unknown): value is Amiibo => {
 export const isAmiiboList = (value: unknown): value is Amiibo[] =>
     Array.isArray(value) && value.every(isAmiibo);
 
+/** Where the figures' images are, now and in collections saved before the API switch. */
+const IMAGES = "https://raw.githubusercontent.com/8bitDream/AmiiboAPI/";
+const KNOWN_IMAGES = [IMAGES, "https://raw.githubusercontent.com/N3evin/AmiiboAPI/"];
+
+const isKnownImage = (address: unknown) => {
+    if (typeof address !== "string" || !URL.canParse(address)) return false;
+    // Resolved first, or "/../" could lead somewhere else
+    const { href } = new URL(address);
+    return KNOWN_IMAGES.some((known) => href.startsWith(known));
+};
+
+/** For figures that come in a file: whoever wrote it must not choose which servers the page calls. */
+export const withKnownImages = (amiibo: Amiibo): Amiibo => {
+    const { imgwebp, ...rest } = amiibo;
+    const name = encodeURIComponent(`icon_${amiibo.head}-${amiibo.tail}.png`);
+    return {
+        ...rest,
+        image: isKnownImage(amiibo.image) ? amiibo.image : `${IMAGES}master/images/${name}`,
+        ...(isKnownImage(imgwebp) && { imgwebp }),
+    };
+};
+
 /**
  * Returns the cached catalog if present and fresh, without touching the network.
  */
 export const readCachedAmiiboList = (): Amiibo[] | null => {
     try {
-        const raw = localStorage.getItem(STORAGE_KEYS.catalog);
+        const raw = local.getItem(STORAGE_KEYS.catalog);
         if (!raw) return null;
         const cache = JSON.parse(raw) as CatalogCache;
         if (Date.now() - cache.savedAt > CACHE_TTL || !isAmiiboList(cache.list)) {
@@ -90,7 +113,7 @@ export const getFullAmiiboList = async (): Promise<Amiibo[]> => {
 
     try {
         const cache: CatalogCache = { savedAt: Date.now(), list };
-        localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(cache));
+        local.setItem(STORAGE_KEYS.catalog, JSON.stringify(cache));
     } catch {
         // Cache is best-effort; quota errors must not break the unlock.
     }

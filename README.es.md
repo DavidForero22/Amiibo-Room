@@ -38,6 +38,8 @@ Hecho con React, TypeScript, Three.js, Rapier y Vite. Los datos de las figuras p
 
 Publicado bajo la [licencia MIT](LICENSE). Es un proyecto hecho por fans, sin afiliación ni respaldo de Nintendo.
 
+No hay cuentas, cookies ni seguimiento. El texto de [privacidad](https://amiiboroom.vercel.app/#privacy) explica qué se guarda en el navegador y con qué servicios se conecta la web.
+
 ## Documentación
 
 | Documento | Contenido |

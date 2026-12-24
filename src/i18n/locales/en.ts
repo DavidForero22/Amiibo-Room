@@ -13,7 +13,7 @@ const en = {
 	seo: {
 		home: {
 			title: "Amiibo Room: collect Amiibo figures",
-			description: "A 3D house to fill with Amiibo figures. A parcel arrives every two hours: open it, place your new figure and unlock thirteen rooms.",
+			description: "A 3D house to fill with Amiibo figures. A parcel arrives every two hours: open it, place your new figure and discover thirteen places.",
 		},
 		notFound: {
 			title: "Amiibo Room: Page not found",
@@ -324,6 +324,35 @@ const en = {
 			notices: "Third-party licenses",
 			disclaimer: "Fan-made project, not affiliated with or endorsed by Nintendo. Amiibo and Nintendo are trademarks of Nintendo; the figure images belong to their respective owners.",
 		},
+		privacy: {
+			title: "Privacy",
+			close: "Close",
+			intro: "Amiibo Room has no accounts, ads or tracking, and uses no cookies. The author does not collect any data about you.",
+			who: {
+				title: "Who is responsible",
+				body: "Davitroon, author of this personal, non-profit project. For any question about privacy, get in touch on <github>GitHub</github> or <linkedin>LinkedIn</linkedin>.",
+			},
+			kept: {
+				title: "What is saved in your browser",
+				game: "Your game: figures and where they are, the wait, places visited, achievements and records.",
+				choices: "Your preferences: language, animations, keys, messages, graphics quality and whether you use your local weather.",
+				copies: "Copies to load faster: the list of figures, their photos and the last weather received.",
+				until: "It stays there until you remove it with “Erase everything”, in Options, or in your browser settings.",
+			},
+			others: {
+				title: "Who the site connects to",
+				body: "As when visiting any page, these services receive your IP address and technical data about your browser. Some are outside the European Union.",
+				vercel: "<a>Vercel</a> hosts the site.",
+				api: "<a>AmiiboAPI</a> gives the list of figures.",
+				github: "<a>GitHub</a> serves the photos of the figures.",
+				weather: "<a>Open-Meteo</a> gives the weather, only if you turn it on. It receives your location rounded to about 10 km.",
+			},
+			rights: {
+				title: "Why, and your rights",
+				body: "Those connections are needed for the game to work. The weather one depends on your consent, which you can withdraw in Options. You can exercise your rights of access, rectification, erasure, objection, restriction and portability, and complain to the <a>Spanish Data Protection Agency</a>.",
+			},
+			updated: "Updated on 24 December 2026.",
+		},
 		weather: {
 			title: "Your local weather",
 			off: "The street and the windows follow the clock of your device.",
@@ -475,6 +504,16 @@ const en = {
 			collection: "Your collection",
 			saved_one: "{{count}} figure, saved only in this browser. Export it to keep a copy or take it to another one.",
 			saved_other: "{{count}} figures, saved only in this browser. Export them to keep a copy or take them to another one.",
+			unsaved: "This browser doesn't let the site save anything: your figures will be lost when you close or reload the page. Export them to keep a copy.",
+			privacy: "No accounts, cookies or tracking. Everything is saved in your browser and you can erase it at any time.",
+			readPrivacy: "Read more",
+			erase: {
+				open: "Erase everything",
+				title: "Erase everything and start over?",
+				body: "Everything the site has saved in this browser will be removed: figures, achievements, records, the wait and your preferences. This can't be undone. Export your collection first if you want to keep your figures.",
+				yes: "Erase everything",
+				no: "Keep it",
+			},
 			export: "Export",
 			exported: "Collection exported as a .json file.",
 			import: "Import",
@@ -485,8 +524,8 @@ const en = {
 			delete: "Delete",
 			confirm: {
 				deleteTitle: "Empty the whole house?",
-				deleteBody_one: "Your only figure will be removed from this browser. This can't be undone. Export your collection first if you want a backup.",
-				deleteBody_other: "All {{count}} figures will be removed from this browser. This can't be undone. Export your collection first if you want a backup.",
+				deleteBody_one: "Your only figure will be removed from this browser. This can't be undone. Your achievements and the wait are kept. Export your collection first if you want a backup.",
+				deleteBody_other: "All {{count}} figures will be removed from this browser. This can't be undone. Your achievements and the wait are kept. Export your collection first if you want a backup.",
 				deleteYes: "Delete collection",
 				replaceTitle: "Replace your collection?",
 				replaceBody: "Your current collection ({{current}}) will be replaced by the one in the file ({{incoming}}). This can't be undone. Export your collection first if you want a backup.",
@@ -511,6 +550,7 @@ const en = {
 			skipScene: "Skip the scene",
 			empty: "Your first figure is waiting at the door, inside a parcel.",
 			tip: "Drag a figure to place it. Let go while moving to throw it, or over another one to swap them.",
+			unsaved: "This browser doesn't allow saving: closing the page will lose what you get.",
 			emptyRoom: "Nobody lives here yet. Bring figures from another room in the drawer, or drag them to the door.",
 			tipSlide: "Swipe the background to look around the room.",
 			canvas: "3D room. Arrow keys choose a figure, Enter picks it up or puts it down, arrow keys move it, Page Up and Page Down change shelf or take it to a door, T throws it, G puts it in the drawer, Escape cancels. M opens the map and C the drawer. O tidies up, S shakes the room, N turns the sound on or off, L opens the achievements and P the options.",

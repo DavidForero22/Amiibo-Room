@@ -52,18 +52,18 @@
     }
 }
 
-.house-options header {
+:is(.house-options, .house-privacy) header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
 }
 
-.house-options header h2 {
+:is(.house-options, .house-privacy) header h2 {
     margin: 0;
 }
 
-.house-options header button {
+:is(.house-options, .house-privacy) header button {
     display: grid;
     flex: none;
     place-items: center;
@@ -74,23 +74,36 @@
     background: none;
 }
 
-.house-options header svg {
+:is(.house-options, .house-privacy) header svg {
     width: 26px;
     height: 26px;
 }
 
-.house-options section {
+:is(.house-options, .house-privacy) section {
     margin-top: 14px;
     padding-top: 14px;
     border-top: 1px solid var(--house-line);
 }
 
-.house-options :is(h3, legend) {
+:is(.house-options, .house-privacy) :is(h3, legend) {
     padding: 0;
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 1rem;
     letter-spacing: 0;
+}
+
+.house .house-privacy {
+    width: min(620px, calc(100vw - 32px));
+}
+
+.house-privacy :is(p, ul) {
+    margin-top: 6px;
+}
+
+.house-privacy a {
+    color: inherit;
+    text-underline-offset: 4px;
 }
 
 .house-options fieldset {

@@ -62,9 +62,11 @@ The full catalog is cached in the browser for 24 hours (`src/logic/utils.ts`). T
 
 All keys are declared in `src/storageKeys.ts` with the prefix `amiibo-room:7b8ce5f9:`. They hold the collection, the cached catalog, the gift wait, the motion preference, the language and everything about the house. `index.html` repeats the motion and seen-intro keys to use them before the app loads, so they must be changed together. The intro one is in `sessionStorage`.
 
+If the browser does not allow saving, `src/storage.ts` keeps it in memory while the page is open and the house says so. “Erase everything” happens when the page loads again, before anything is read, because the house saves itself on the way out. A new key is erased by itself, but it has to be told in `ui/PrivacyNotice.tsx`, like a new server.
+
 ### Export format
 
-An export is a JSON array of figures. On import, every entry must have `head`, `tail`, `name`, `image` and `gameSeries`.
+An export is a JSON array of figures. On import, every entry must have `head`, `tail`, `name`, `image` and `gameSeries`. An image that is not from the AmiiboAPI project is replaced by its own, so that a file cannot choose which servers the site calls.
 
 ## Loading screens
 

@@ -116,10 +116,21 @@
     margin-top: 8px;
 }
 
-.house-about nav a {
+.house-about nav :is(a, button) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+}
+
+/* It opens a window, but it reads like the links next to it */
+.house-about nav button {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 @media (hover: hover) {
@@ -127,7 +138,7 @@
         background: rgb(74 23 18 / 0.12);
     }
 
-    .house-about a:hover {
+    .house-about :is(a, nav button):hover {
         text-decoration-thickness: 2px;
     }
 }

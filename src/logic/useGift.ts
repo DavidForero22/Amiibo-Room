@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAmiibo, type Amiibo } from "../context/AmiiboContext";
+import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 import {
 	amiiboId,
@@ -14,7 +15,7 @@ import {
 const WAIT_MS = 2 * 60 * 60 * 1000;
 
 const readWait = () => {
-	const last = parseInt(localStorage.getItem(STORAGE_KEYS.lastUnlockTime) ?? "", 10);
+	const last = parseInt(local.getItem(STORAGE_KEYS.lastUnlockTime) ?? "", 10);
 	return Number.isNaN(last) ? 0 : Math.max(0, last + WAIT_MS - Date.now());
 };
 
@@ -23,12 +24,12 @@ const readWait = () => {
  * walking away or reloading is not a way to draw again.
  */
 const chooseFrom = (available: readonly Amiibo[]): Amiibo | null => {
-	const chosen = localStorage.getItem(STORAGE_KEYS.pendingGift);
+	const chosen = local.getItem(STORAGE_KEYS.pendingGift);
 	const gift =
 		available.find((amiibo) => amiiboId(amiibo) === chosen) ??
 		available[Math.floor(Math.random() * available.length)];
 	if (!gift) return null;
-	localStorage.setItem(STORAGE_KEYS.pendingGift, amiiboId(gift));
+	local.setItem(STORAGE_KEYS.pendingGift, amiiboId(gift));
 	return gift;
 };
 
@@ -56,9 +57,9 @@ export const useGift = () => {
 		const check = (isFirst: boolean) => {
 			const left = readWait();
 			setRemainingTime(left);
-			if (left > 0) return localStorage.setItem(STORAGE_KEYS.notificationSent, "false");
-			if (localStorage.getItem(STORAGE_KEYS.notificationSent) !== "false") return;
-			localStorage.setItem(STORAGE_KEYS.notificationSent, "true");
+			if (left > 0) return local.setItem(STORAGE_KEYS.notificationSent, "false");
+			if (local.getItem(STORAGE_KEYS.notificationSent) !== "false") return;
+			local.setItem(STORAGE_KEYS.notificationSent, "true");
 			// Only if the wait ends with the page open, not on finding it over
 			if (!isFirst) triggerBrowserNotification();
 		};
@@ -92,9 +93,9 @@ export const useGift = () => {
 		// It may have been opened in another tab meanwhile
 		if (latest.current.ownedIds.has(amiiboId(gift))) return saved;
 		latest.current.unlockAmiibo(saved);
-		localStorage.setItem(STORAGE_KEYS.lastUnlockTime, Date.now().toString());
-		localStorage.setItem(STORAGE_KEYS.notificationSent, "false");
-		localStorage.removeItem(STORAGE_KEYS.pendingGift);
+		local.setItem(STORAGE_KEYS.lastUnlockTime, Date.now().toString());
+		local.setItem(STORAGE_KEYS.notificationSent, "false");
+		local.removeItem(STORAGE_KEYS.pendingGift);
 		setRemainingTime(WAIT_MS);
 		return saved;
 	}, []);

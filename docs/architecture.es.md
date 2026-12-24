@@ -62,9 +62,11 @@ El catálogo completo se guarda en el navegador durante 24 horas (`src/logic/uti
 
 Todas las claves se declaran en `src/storageKeys.ts` con el prefijo `amiibo-room:7b8ce5f9:`. Guardan la colección, el catálogo en caché, la espera del regalo, la preferencia de movimiento, el idioma y todo lo de la casa. `index.html` repite las claves del movimiento y de la entrada ya vista para usarlas antes de que cargue la aplicación, así que hay que cambiarlas a la vez. La de la entrada está en `sessionStorage`.
 
+Si el navegador no deja guardar, `src/storage.ts` lo guarda en memoria mientras la página esté abierta y la casa lo avisa. «Borrar todo» se hace al volver a cargar la página, antes de leer nada, porque la casa se guarda al salir. Una clave nueva se borra sola, pero hay que contarla en `ui/PrivacyNotice.tsx`, igual que un servidor nuevo.
+
 ### Formato de exportación
 
-Una exportación es un array JSON de figuras. Al importar, cada elemento debe tener `head`, `tail`, `name`, `image` y `gameSeries`.
+Una exportación es un array JSON de figuras. Al importar, cada elemento debe tener `head`, `tail`, `name`, `image` y `gameSeries`. Si una imagen no es del proyecto AmiiboAPI, se cambia por la suya, para que un archivo no elija a qué servidores llama la web.
 
 ## Pantallas de carga
 

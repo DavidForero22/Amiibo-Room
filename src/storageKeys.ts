@@ -24,9 +24,13 @@ export const STORAGE_KEYS = {
 	houseKeyHints: `${NAMESPACE}:house-key-hints`,
 	houseQuality: `${NAMESPACE}:house-quality`,
 	houseDiscoveries: `${NAMESPACE}:house-discoveries`,
-	/** These three in sessionStorage, unlike the others. */
+	/** These four in sessionStorage, unlike the others. */
+	eraseAsked: `${NAMESPACE}:erase-asked`,
 	introSeen: `${NAMESPACE}:intro-seen`,
 	houseGraphicsSeen: `${NAMESPACE}:house-graphics-seen`,
 	houseSitting: `${NAMESPACE}:house-sitting`,
 	houseAchievements: `${NAMESPACE}:house-achievements`,
 } as const;
+
+/** The IndexedDB with the photos of the figures and their cutouts. */
+export const FIGURES_DATABASE = `${NAMESPACE}:figures`;

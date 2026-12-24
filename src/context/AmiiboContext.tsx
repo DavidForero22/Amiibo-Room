@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
-import { isAmiiboList } from "../logic/utils";
+import { isAmiiboList, withKnownImages } from "../logic/utils";
+import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 
 /**
@@ -48,7 +49,7 @@ interface AmiiboContextType {
 
 const AmiiboContext = createContext<AmiiboContextType | undefined>(undefined);
 
-const readCollection = (): Amiibo[] => JSON.parse(localStorage.getItem(STORAGE_KEYS.collection) ?? "[]");
+const readCollection = (): Amiibo[] => JSON.parse(local.getItem(STORAGE_KEYS.collection) ?? "[]");
 
 /**
  * Provider component.
@@ -75,7 +76,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	 */
 	const saveToStorage = (list: Amiibo[]) => {
 		setUserAmiibos(list);
-		localStorage.setItem(STORAGE_KEYS.collection, JSON.stringify(list));
+		local.setItem(STORAGE_KEYS.collection, JSON.stringify(list));
 	};
 
 	/**
@@ -124,7 +125,7 @@ export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 				try {
 					const json: unknown = JSON.parse(event.target?.result as string);
 					if (isAmiiboList(json)) {
-						resolve({ status: "ok", list: json });
+						resolve({ status: "ok", list: json.map(withKnownImages) });
 					} else {
 						console.error("Invalid format: not an Amiibo list");
 						resolve({ status: "invalid" });

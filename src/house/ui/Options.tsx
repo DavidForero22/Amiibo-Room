@@ -4,6 +4,7 @@ import { IoClose } from "react-icons/io5";
 import { useAmiibo, type Amiibo } from "../../context/AmiiboContext";
 import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
+import { eraseEverything, isSaving } from "../../storage";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
 import type { KeyHints } from "./useKeyHints";
@@ -19,6 +20,7 @@ interface Props {
 	onClose: () => void;
 	/** Asks for help with the graphics card. */
 	onGraphics: () => void;
+	onPrivacy: () => void;
 	writtenMoves: WrittenMoves;
 	keyHints: KeyHints;
 	quality: QualityControls;
@@ -26,7 +28,7 @@ interface Props {
 }
 
 /** Language, accessibility, the quality of the 3D, the weather and the saved collection. Everything has its key. */
-const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, keyHints, quality, weather }) => {
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writtenMoves, keyHints, quality, weather }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -34,12 +36,14 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 	/** What would take the place of the collection: nothing at all, to delete it. */
 	const [incoming, setIncoming] = useState<Amiibo[] | null>(null);
 	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
+	const [isErasing, setIsErasing] = useState(false);
 	const [isLeaving, setIsLeaving] = useState(false);
 	const leave = () => setIsLeaving(true);
-	const isAsking = incoming !== null || weatherQuestion === "asking";
+	const isAsking = incoming !== null || isErasing || weatherQuestion === "asking";
 	/** One thing at a time: the question, and then the window. */
 	const stepBack = () => {
 		if (incoming) setIncoming(null);
+		else if (isErasing) setIsErasing(false);
 		else if (weatherQuestion === "asking") setWeatherQuestion("answered");
 		else leave();
 	};
@@ -69,6 +73,11 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 
 	const replace = (list: Amiibo[]) => {
 		replaceCollection(list);
+		// Without a place to save it, starting over would lose it
+		if (!isSaving && list.length > 0) {
+			setIncoming(null);
+			return leave();
+		}
 		// The house starts over: the room it was in may not be open any more
 		window.location.reload();
 	};
@@ -91,6 +100,8 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 		>
 			{incoming ? (
 				<Confirm titleId={titleId} incoming={incoming.length} onCancel={() => setIncoming(null)} onConfirm={() => replace(incoming)} />
+			) : isErasing ? (
+				<EraseQuestion titleId={titleId} onCancel={() => setIsErasing(false)} />
 			) : weatherQuestion === "asking" ? (
 				<WeatherQuestion
 					titleId={titleId}
@@ -125,6 +136,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
+					<Privacy onRead={onPrivacy} onErase={() => setIsErasing(true)} />
 				</div>
 			)}
 		</dialog>
@@ -266,7 +278,7 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 	return (
 		<section>
 			<h3>{t("house.options.collection")}</h3>
-			<p>{t("house.options.saved", { count: userAmiibos.length })}</p>
+			<p>{isSaving ? t("house.options.saved", { count: userAmiibos.length }) : t("house.options.unsaved")}</p>
 			<div className="house-dialog-actions">
 				{!isEmpty && (
 					<button type="button" aria-keyshortcuts="E" onClick={save}>
@@ -288,6 +300,55 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 			<input ref={file} type="file" hidden accept=".json,application/json" onChange={(event) => void readFile(event)} />
 			<p role="status">{message}</p>
 		</section>
+	);
+};
+
+interface PrivacyProps {
+	onRead: () => void;
+	onErase: () => void;
+}
+
+const Privacy: React.FC<PrivacyProps> = ({ onRead, onErase }) => {
+	const { t } = useTranslation();
+	useShortcuts({ d: onRead, x: onErase });
+
+	return (
+		<section>
+			<h3>{t("house.privacy.title")}</h3>
+			<p>{t("house.options.privacy")}</p>
+			<div className="house-dialog-actions">
+				<button type="button" aria-keyshortcuts="D" onClick={onRead}>
+					{t("house.options.readPrivacy")}
+					<kbd aria-hidden="true">D</kbd>
+				</button>
+				<button type="button" aria-keyshortcuts="X" onClick={onErase}>
+					{t("house.options.erase.open")}
+					<kbd aria-hidden="true">X</kbd>
+				</button>
+			</div>
+		</section>
+	);
+};
+
+/** Unlike deleting the collection, nothing at all is left. */
+const EraseQuestion: React.FC<{ titleId: string; onCancel: () => void }> = ({ titleId, onCancel }) => {
+	const { t } = useTranslation();
+	return (
+		<div role="alert">
+			<h2 id={titleId}>{t("house.options.erase.title")}</h2>
+			<p>{t("house.options.erase.body")}</p>
+			<div className="house-dialog-actions">
+				<button type="button" onClick={eraseEverything}>
+					{t("house.options.erase.yes")}
+				</button>
+				<button type="button" className="house-go" autoFocus aria-keyshortcuts="Escape" onClick={onCancel}>
+					<span>
+						{t("house.options.erase.no")}
+						<kbd aria-hidden="true">Esc</kbd>
+					</span>
+				</button>
+			</div>
+		</div>
 	);
 };
 

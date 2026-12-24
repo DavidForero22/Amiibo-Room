@@ -160,7 +160,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 - Qué cuartos están abiertos **no se guarda**: se calcula con el número de figuras.
 - Las figuras que vivían en un cuarto que ahora está cerrado pierden su sitio, para que no se queden donde nadie llega.
 - Las figuras sin sitio guardado aparecen en el dormitorio y, si está lleno, en el siguiente cuarto que se visite. Si no queda sitio en ninguno, no se ven hasta que se abra otro.
-- Al importar o borrar la colección, la página se recarga: puede que el cuarto en el que se estaba ya no esté abierto.
+- Al importar o borrar la colección, la página se recarga: puede que el cuarto en el que se estaba ya no esté abierto. Si el navegador no deja guardar, al importar no se recarga, o se perdería lo importado.
 
 ## Añadir una habitación
 

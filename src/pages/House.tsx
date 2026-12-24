@@ -23,6 +23,7 @@ import GiftAction from "../house/ui/GiftAction";
 import GraphicsHelp from "../house/ui/GraphicsHelp";
 import Minimap from "../house/ui/Minimap";
 import Options from "../house/ui/Options";
+import PrivacyNotice from "../house/ui/PrivacyNotice";
 import RoomStatus from "../house/ui/RoomStatus";
 import RoomTools from "../house/ui/RoomTools";
 import SkipButton from "../house/ui/SkipButton";
@@ -46,6 +47,7 @@ import { useIntroPlaying } from "../intro/useIntroPlaying";
 import { useGift } from "../logic/useGift";
 import FigureImage from "../modules/FigureImage";
 import { useHead } from "../seo/useHead";
+import { isSaving, session } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
 import "../styles/house.css";
 import "../styles/house-achievements.css";
@@ -53,17 +55,22 @@ import "../styles/house-stamp-sheet.css";
 
 const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
 
+/** The address that opens the privacy notice, for links from outside. */
+const PRIVACY_HASH = "#privacy";
+
 /** The 3D house, one room at a time. New figures come in a parcel, at the front door. */
 const House = () => {
 	const { t } = useTranslation();
 	const { userAmiibos } = useAmiibo();
 	const { reduceMotion } = useMotion();
 	const [samples, setSamples] = useState<Figure[]>([]);
-	const [dialog, setDialog] = useState<"achievements" | "options" | "graphics" | null>(null);
+	const [dialog, setDialog] = useState<"achievements" | "options" | "graphics" | "privacy" | null>(() =>
+		window.location.hash === PRIVACY_HASH ? "privacy" : null
+	);
 	const [optionsOpener, setOptionsOpener] = useState<HTMLElement | null>(null);
 	/** Said once per visit, and always there in the options. */
 	const [isSlownessTold, setIsSlownessTold] = useState(
-		() => graphics() !== "software" || sessionStorage.getItem(STORAGE_KEYS.houseGraphicsSeen) !== null
+		() => graphics() !== "software" || session.getItem(STORAGE_KEYS.houseGraphicsSeen) !== null
 	);
 	const gift = useGift();
 	const container = useRef<HTMLDivElement>(null);
@@ -142,9 +149,15 @@ const House = () => {
 	};
 
 	const closeGraphics = () => {
-		sessionStorage.setItem(STORAGE_KEYS.houseGraphicsSeen, "1");
+		session.setItem(STORAGE_KEYS.houseGraphicsSeen, "1");
 		setIsSlownessTold(true);
 		setDialog(null);
+	};
+
+	const closePrivacy = () => {
+		if (window.location.hash === PRIVACY_HASH) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+		// Back to where it was opened from
+		setDialog(optionsOpener ? "options" : null);
 	};
 
 	const openParcel = async () => {
@@ -221,6 +234,7 @@ const House = () => {
 			<header className="house-title">
 				<h1>{t(title)}</h1>
 				{status === "ready" && <p>{count}</p>}
+				{status === "ready" && !isOnShow && !isSaving && <p className="house-hint">{t("house.ui.unsaved")}</p>}
 				{status === "ready" && !isOnShow && (
 					<RoomStatus
 						notice={notice}
@@ -359,8 +373,10 @@ const House = () => {
 					weather={weather}
 					onClose={() => setDialog(null)}
 					onGraphics={() => setDialog("graphics")}
+					onPrivacy={() => setDialog("privacy")}
 				/>
 			)}
+			{dialog === "privacy" && !isCovered && <PrivacyNotice onClose={closePrivacy} />}
 			{(dialog === "graphics" || (status === "ready" && !isCovered && !isSlownessTold && !dialog)) && (
 				<GraphicsHelp onClose={closeGraphics} />
 			)}
