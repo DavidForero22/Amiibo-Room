@@ -74,6 +74,7 @@ export const CATALOGUE = {
 		brave: bronze(),
 		paperAtHand: gold(),
 		sauna: silver(),
+		onYourRight: gold(),
 	},
 	laundry: {
 		delicateCycle: bronze(),

@@ -72,8 +72,10 @@ const es: Catalog = {
 			to: "al baño",
 			short: "Baño",
 			door: "Puerta del baño",
+			write: "Escribir con el dedo",
 			objects: {
 				bathtub: "Bañera",
+				shower: "Ducha",
 				mirror: "Espejo",
 				toilet: "Cisterna",
 				faucet: "Grifo del lavabo",

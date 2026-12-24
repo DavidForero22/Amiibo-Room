@@ -1,4 +1,4 @@
-import type { ScreenId } from "./screen";
+import type { ScreenId, TouchSurface } from "./screen";
 import { ColliderDesc, Ray, RigidBodyDesc, World, type Collider } from "@dimforge/rapier3d-compat";
 import {
 	Color,
@@ -20,7 +20,7 @@ import { Item, PUSHER, type ItemKind, type ItemOptions, type Thrower } from "./I
 import type { Doorway, Passage, Side } from "./passage";
 import { LightSwitch } from "./lights";
 import { Materials } from "./Materials";
-import { randomBetween, vec, type Triple } from "./math";
+import { lerp, randomBetween, vec, type Triple } from "./math";
 import { mergeStatics } from "./mergeStatics";
 import { meshesOf, type Touchable } from "./Outline";
 import type { RoomCamera } from "./RoomCamera";
@@ -42,6 +42,8 @@ const UNDER_FLOOR = -2;
 const SECONDS_OUT = 3;
 /** How much of a knock down in the street is heard from above. */
 const FROM_AFAR = 0.25;
+/** What is left of the light that comes from everywhere, with no power. */
+const DARKEST = 0.12;
 
 /** What changes in a room as the collection grows. */
 export interface RoomProgress {
@@ -61,7 +63,7 @@ export interface RoomServices {
 	/** Hands the camera and the only button to a game until `play` resolves. */
 	playGame: (controls: GameControls, play: () => Promise<void>) => Promise<void>;
 	/** Goes up to something with `approach` and leaves it to a screen of the page, until the person closes it. */
-	openScreen: (id: ScreenId, approach: () => Promise<void>) => Promise<void>;
+	openScreen: (id: ScreenId, approach: () => Promise<void>, surface?: TouchSurface) => Promise<void>;
 	/** Creates a figure in the room. It starts guided by whoever asked for it. */
 	addFigure: (figure: Figure, position: Vector3, facing?: number) => Promise<Item>;
 	/** Takes away a figure that in the end did not arrive. */
@@ -189,6 +191,10 @@ export class LiveRoom implements RoomServices {
 	private timers = new Set<ReturnType<typeof setTimeout>>();
 	private pendingTime = 0;
 	private isNight: boolean;
+	/** Power that gets to all the lamps, from 0 to 1. With less than 1 the water stops too. */
+	power = 1;
+	private shownPower = 1;
+	private readonly ambients: [Light, number][] = [];
 
 	constructor(definition: RoomDefinition, services: RoomServices, progress: RoomProgress, sky: Sky) {
 		this.progress = progress;
@@ -333,6 +339,7 @@ export class LiveRoom implements RoomServices {
 	/** A light that is always on. */
 	ambientLight<T extends Light>(light: T): T {
 		this.scene.add(light);
+		this.ambients.push([light, light.intensity]);
 		return light;
 	}
 
@@ -530,7 +537,13 @@ export class LiveRoom implements RoomServices {
 			this.isNight = isNight;
 			for (const light of this.switches) light.followDark(isNight);
 		}
-		for (const light of this.switches) light.update(dt);
+		for (const light of this.switches) light.update(dt, this.power);
+		if (this.power !== this.shownPower) {
+			this.shownPower = this.power;
+			const share = lerp(DARKEST, 1, this.power);
+			for (const [light, full] of this.ambients) light.intensity = full * share;
+			this.scene.environmentIntensity = this.definition.look.reflections * share;
+		}
 	}
 
 	dispose() {

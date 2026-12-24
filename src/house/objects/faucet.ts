@@ -56,7 +56,8 @@ export const faucet = defineObject<FaucetOptions, FaucetApi>((room, at, { fall, 
 				stream.scale.x = 1 + Math.sin(room.time * 31) * 0.08;
 				if (untilSound > 0) return;
 				untilSound = 0.4;
-				return sound.fizz(0.04, 0.6);
+				if (room.power === 1) sound.fizz(0.04, 0.6);
+				return;
 			}
 			const before = drip;
 			drip = (drip + dt) % DRIP_EVERY;

@@ -16,7 +16,7 @@ import type { Side } from "./passage";
 import { Outline } from "./Outline";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
-import type { Screen, ScreenId } from "./screen";
+import type { Screen, ScreenId, TouchSurface } from "./screen";
 import type { Sky } from "./sky";
 import type { Achieve } from "../achievements/catalogue";
 import { Sound } from "./sound";
@@ -548,7 +548,7 @@ export class HouseEngine {
 			text: this.options.text,
 			askGesture: (request) => this.askGesture(request),
 			playGame: (controls, play) => this.playGame(controls, play),
-			openScreen: (id, approach) => this.openScreen(id, approach),
+			openScreen: (id, approach, surface) => this.openScreen(id, approach, surface),
 			addFigure: (figure, position, facing) => this.addFigure(figure, position, facing),
 			discard: (item) => this.removeFigure(item),
 			reveal: (figure) => this.events.onReveal(figure),
@@ -626,7 +626,7 @@ export class HouseEngine {
 		if (this.adaptsQuality && this.speed.isStruggling(interval) && this.quality !== "low") this.setQuality(lowerQuality(this.quality));
 
 		// With everything still, phones draw half of the frames
-		const idle = !this.itemsMoved && !this.viewMoved && !this.outlineChanging && !this.tweens.active && !this.gesture && !this.game;
+		const idle = !this.itemsMoved && !this.viewMoved && !this.outlineChanging && !this.tweens.active && !this.gesture && !this.staging;
 		if (idle && this.sinceDrawn < 1 / QUALITY[this.quality].idleFps - 0.004) return;
 		const dt = Math.min(this.sinceDrawn, 0.05);
 		this.sinceDrawn = 0;
@@ -689,7 +689,7 @@ export class HouseEngine {
 		this.staging = false;
 	}
 
-	private async openScreen(id: ScreenId, approach: () => Promise<void>) {
+	private async openScreen(id: ScreenId, approach: () => Promise<void>, surface?: TouchSurface) {
 		if (this.staging) return;
 		this.hand?.cancel();
 		this.showTag(null);
@@ -697,9 +697,9 @@ export class HouseEngine {
 		this.camera.beginStage();
 		await approach();
 		await new Promise<void>((close) => {
-			// The sign is read with the street behind
-			this.isCovered = id !== "about";
-			this.events.onScreen({ id, sound: this.sound, close });
+			// The others are seen with the room behind
+			this.isCovered = id === "telescope";
+			this.events.onScreen({ id, sound: this.sound, close, surface });
 		});
 		this.isCovered = false;
 		this.events.onScreen(null);

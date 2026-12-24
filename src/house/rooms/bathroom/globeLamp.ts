@@ -2,7 +2,7 @@ import { SphereGeometry, SpotLight } from "three";
 import { defineObject } from "../../engine/defineObject";
 
 /** Milk glass globe on the ceiling. It is the room's only light with shadows. */
-export const globeLamp = defineObject<{ metal: number; light: number }>((room, at, { metal, light }) => {
+export const globeLamp = defineObject<{ metal: number; light: number }, { isOn: () => boolean }>((room, at, { metal, light }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const { height } = room.definition.bounds;
@@ -29,5 +29,6 @@ export const globeLamp = defineObject<{ metal: number; light: number }>((room, a
 		label: "house.bathroom.objects.lamp",
 		touch: [globe, base],
 		onTap: () => room.tapLamp(power),
+		api: { isOn: () => power.on },
 	};
 });

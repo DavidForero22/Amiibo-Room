@@ -45,6 +45,7 @@ const achievements = {
 	brave: { name: "Valiente", how: "Sienta tú una figura en la cisterna y tira de la cadena." },
 	paperAtHand: { name: "Papel a mano", how: "Deja un rollo de papel sobre la tapa del váter y tira de la cadena." },
 	sauna: { name: "Sauna", how: "Con la bañera y el grifo abiertos, dibuja en el vaho del espejo." },
+	onYourRight: { name: "A tu derecha", how: "Escribe de noche la misma palabra tres veces en el vaho del espejo del baño." },
 	delicateCycle: { name: "Ciclo delicado", how: "Dale una vuelta a una figura en la lavadora." },
 	laundryDuet: { name: "Colada a dúo", how: "Lavadora y secadora girando a la vez, cada una con una figura." },
 	threePointer: { name: "Triple", how: "Encesta los tres pares de calcetines lanzándolos." },

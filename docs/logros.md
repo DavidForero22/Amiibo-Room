@@ -2,7 +2,7 @@
 
 Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**99 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
+**100 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
 
 **Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
@@ -35,7 +35,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Bloqueado:** el sello está sin imprimir. Solo se ven su número y sus estrellas.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
-- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; el único número libre antes de él, el 99, es el hueco para un logro futuro.
+- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100. Ya no queda ningún número libre: para añadir otro logro hay que subir `TOTAL` en el catálogo o quitar uno.
 - **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa la misma hoja; el sello en grande sí se dibuja al momento.
 
 ### El aviso
@@ -132,6 +132,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Valiente | Sienta tú una figura en la cisterna y tira de la cadena. | Bronce |
 | Papel a mano | Deja un rollo de papel sobre la tapa del váter y tira de la cadena. | Oro |
 | Sauna | Con la bañera y el grifo abiertos, dibuja en el vaho del espejo. | Plata |
+| A tu derecha | Escribe de noche la misma palabra tres veces en el vaho del espejo del baño. | Oro |
 
 ## Lavadero
 

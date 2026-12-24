@@ -51,6 +51,14 @@ export class RoomCamera {
 		return camera.position.clone().addScaledVector(towards, Math.min(toRoom, toFloor));
 	}
 
+	/** What is seen at a point of the window, on a wall across the room at that `z`. */
+	pointOnWall(x: number, y: number, z: number) {
+		const { left, top, width, height } = this.canvas.getBoundingClientRect();
+		const { position } = this.camera;
+		const towards = vec(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2, 0.5).unproject(this.camera).sub(position);
+		return position.clone().addScaledVector(towards, (z - position.z) / towards.z);
+	}
+
 	enter(room: RoomDefinition) {
 		this.room = room;
 		this.camera.fov = room.camera.fieldOfView;

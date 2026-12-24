@@ -64,9 +64,10 @@ export class LightSwitch {
 		this.flickering = seconds;
 	}
 
-	update(dt: number) {
+	/** `supply` is the power that gets to the room, from 0 to 1. */
+	update(dt: number, supply: number) {
 		this.level = approach(this.level, this.on ? 1 : 0, 9, dt);
-		let power = this.level;
+		let power = this.level * supply;
 		if (this.flickering > 0) {
 			this.flickering -= dt;
 			if (Math.random() < 0.4) power *= 0.15;

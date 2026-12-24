@@ -74,8 +74,10 @@ const en = {
 			to: "to the bathroom",
 			short: "Bathroom",
 			door: "Bathroom door",
+			write: "Write with a finger",
 			objects: {
 				bathtub: "Bathtub",
+				shower: "Shower",
 				mirror: "Mirror",
 				toilet: "Toilet flush",
 				faucet: "Basin tap",

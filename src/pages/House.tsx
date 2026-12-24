@@ -26,6 +26,7 @@ import Options from "../house/ui/Options";
 import RoomStatus from "../house/ui/RoomStatus";
 import RoomTools from "../house/ui/RoomTools";
 import SkipButton from "../house/ui/SkipButton";
+import MirrorScreen from "../house/ui/MirrorScreen";
 import TelescopeLoader from "../house/ui/TelescopeLoader";
 import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
@@ -342,6 +343,7 @@ const House = () => {
 			)}
 
 			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
+			{screen?.id === "mirror" && <MirrorScreen screen={screen} />}
 			{screen?.id === "about" && <AboutSign screen={screen} />}
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
 			{dialog === "options" && (

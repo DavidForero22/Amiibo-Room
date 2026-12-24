@@ -15,6 +15,10 @@ const roll = (x: number, y: number, size: number, ink: Ink, line: Ink) =>
 const toilet = (ink: Ink, line: Ink) =>
 	rect(-24, -72, 48, 30, ink, 4) + rect(-27, -76, 54, 7, ink, 3) + stroke("M-23 -67H23", line, 1.6) + shape("M-12 -24H12L16 0H-16Z", ink) + shape("M-26 -40H26C26 -22 16 -14 0 -14S-26 -22 -26 -40Z", ink) + rect(-28, -44, 56, 7, line, 3);
 
+/** Heads and shoulders from behind: whoever looks in the mirror, and somebody else. */
+const you = (ink: Ink) => shape("M-46 60C-44 36 -34 30 -17 25C-9 22 -9 18 -9 13C-20 4 -20 -28 0 -28S20 4 9 13C9 18 9 22 17 25C34 30 44 36 46 60Z", ink);
+const shadow = (ink: Ink) => shape("M-30 74C-28 30 -24 12 -9 5C-6 3 -6 0 -7 -3C-15 -13 -12 -38 0 -38S15 -13 7 -3C6 0 6 3 9 5C24 12 28 30 30 74Z", ink);
+
 export const bathroom = {
 	duckAfloat:
 		paper("a") + rays(50, 70, "p", 14) + disc(50, 60, 34, "a") + at(48, 72, duck("b", "k"), 1.45) + wave(82, "k") + wave(93, "p") + wave(103, "k") + ring(16, 18, 6, "k", 2.6) + ring(30, 10, 3.4, "k", 2.2) + ring(89, 14, 5, "k", 2.4),
@@ -30,4 +34,6 @@ export const bathroom = {
 	sauna:
 		paper("a") + rect(48, 8, 42, 48, "k", 20) + rect(52, 12, 34, 40, "p", 17) + disc(62, 27, 2.4, "a") + disc(76, 27, 2.4, "a") + stroke("M60 36Q69 45 78 36", "a", 3) + figure(30, 104, 1.5, { body: "b", hat: "bun", trim: "p", isAsleep: true }) + rect(17, 84, 26, 14, "p", 3) +
 		steam(62, 104, 42, "p", 5) + steam(77, 104, 34, "p", 5) + steam(91, 104, 42, "p", 5) + steam(8, 50, 38, "p", 4) + drop(46, 72, 0.5, "k"),
+	onYourRight:
+		paper("a") + rect(0, 88, 100, 24, "k") + at(70, 50, shadow("p"), 1.24) + at(70, 50, shadow("k"), 1.16) + at(30, 82, you("p"), 1.08) + at(30, 84, you("b")) + disc(16, 17, 10, "b") + disc(11, 13, 9, "a"),
 } satisfies Record<keyof (typeof CATALOGUE)["bathroom"], string>;

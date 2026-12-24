@@ -113,6 +113,7 @@ export const bathtub = defineObject<BathtubOptions, Bathtub>((room, at, { enamel
 				untilSound -= dt;
 				if (untilSound <= 0) {
 					untilSound = isFilling ? 0.4 : 0.32;
+					if (room.power < 1) return;
 					if (isFilling) sound.fizz(0.07, 0.6);
 					else sound.gurgle();
 				}

@@ -1,0 +1,38 @@
+/* In front of the bathroom mirror. The glass is seen through it: it is the one in the room. */
+
+.mirror {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    user-select: none;
+}
+
+.mirror > div {
+    position: absolute;
+    inset: 0;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.mirror > button {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 14px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 1.5px solid;
+    border-radius: 10px;
+    background: rgb(12 28 31 / 0.92);
+    color: #f3e3c8;
+}
+
+.mirror > .mirror-write {
+    left: auto;
+    right: 14px;
+}
+
+.mirror > .mirror-write:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+}

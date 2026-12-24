@@ -110,7 +110,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Objeto | Qué hace |
 |---|---|
 | Bañera | Se llena de agua y espuma, o se vacía. Lo que haya dentro flota |
-| Espejo | Se empaña y un dedo dibuja una cara, una estrella o un corazón |
+| Ducha | Echa agua sobre la bañera |
+| Espejo | Se empaña más con cada grifo abierto (bañera, lavabo y ducha). Al tocarlo te acercas, y con dos grifos ya se puede escribir en el vaho. De noche, escribir tres veces la misma palabra tiene consecuencias |
 | Cisterna | Tira de la cadena y hace temblar la tapa. Encima cabe una figura |
 | Grifo del lavabo | Deja correr el agua |
 | Lámpara del techo | Se enciende y se apaga |

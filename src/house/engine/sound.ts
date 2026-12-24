@@ -1,4 +1,4 @@
-import { clamp, randomBetween } from "./math";
+import { clamp, lerp, randomBetween, smoothstep } from "./math";
 
 /** What a surface is made of, for the noise it makes when something lands on it. */
 export type SoundMaterial = "soft" | "wood" | "plastic" | "floor" | "metal";
@@ -47,6 +47,16 @@ export interface Track {
 	play: (seconds: number, dt: number) => number;
 	stop: () => void;
 }
+
+/** A finger sliding over glass. */
+export interface Rub {
+	/** To be called every frame while it touches. Both from 0 to 1: how fast it goes, and how wet the glass is. */
+	move: (speed: number, wetness: number) => void;
+	stop: () => void;
+}
+
+/** Seconds a rub goes on if nobody moves it. */
+const RUB_GRACE = 0.1;
 
 /** Sounds made on the fly, with no audio files to download. */
 export class Sound {
@@ -223,6 +233,85 @@ export class Sound {
 	motor(seconds: number, pitch: number) {
 		this.tone({ frequency: 62, to: 62 * pitch, volume: 0.16, duration: seconds, attack: 0.6, shape: "sawtooth" });
 		this.hiss({ frequency: 300, to: 300 * pitch, focus: 0.6, volume: 0.22, duration: seconds, attack: 0.8, filter: "lowpass" });
+	}
+
+	/** The power goes, and what was running stops. */
+	outage() {
+		this.tone({ frequency: 90, to: 38, volume: 0.35, duration: 0.5 });
+	}
+
+	/** A bad contact. */
+	buzz() {
+		this.tone({ frequency: 100, to: 98, volume: 0.12, duration: 0.16, shape: "sawtooth" });
+		this.hiss({ frequency: 4200, to: 3000, focus: 2, volume: 0.16, duration: 0.1 });
+	}
+
+	/** Almost silence. */
+	stillness() {
+		this.tone({ frequency: 46, to: 44, volume: 0.2, duration: 2.6, attack: 1 });
+	}
+
+	/** Warm air on cold glass. */
+	mist() {
+		this.hiss({ frequency: 1500, to: 500, focus: 0.8, volume: 0.18, duration: 2.4, attack: 0.7 });
+	}
+
+	/** A finger on wet glass. */
+	squeak() {
+		this.tone({ frequency: 1500, to: randomBetween(1900, 2400), volume: 0.03, duration: 0.2, attack: 0.04 });
+		this.hiss({ frequency: 2600, to: 3600, focus: 9, volume: 0.12, duration: 0.24, attack: 0.04 });
+	}
+
+	/** A fingertip landing on glass. Mist muffles it. */
+	glassTap(wetness: number) {
+		const pitch = randomBetween(0.94, 1.06) * lerp(1, 0.72, wetness);
+		this.tone({ frequency: 310 * pitch, to: 190 * pitch, volume: 0.3, duration: 0.07 });
+		this.tone({ frequency: 2150 * pitch, volume: lerp(0.09, 0.04, wetness), duration: 0.12 });
+		this.tone({ frequency: 3480 * pitch, volume: lerp(0.05, 0.015, wetness), duration: 0.08 });
+		this.hiss({ frequency: 2600 * pitch, focus: 1.2, volume: 0.12, duration: 0.03 });
+	}
+
+	/** Starts silent, and sounds as the finger moves. */
+	glassRub(): Rub {
+		const { context } = this;
+		if (!context || this.isHushed) return { move: () => {}, stop: () => {} };
+		const skin = context.createBufferSource();
+		skin.buffer = this.noise!;
+		skin.loop = true;
+		const shaper = context.createBiquadFilter();
+		shaper.type = "bandpass";
+		shaper.Q.value = 1.6;
+		const squeal = context.createOscillator();
+		squeal.type = "triangle";
+		const [skinGain, squealGain] = [context.createGain(), context.createGain()];
+		skinGain.gain.value = squealGain.gain.value = 0;
+		skin.connect(shaper).connect(skinGain).connect(this.output!);
+		squeal.connect(squealGain).connect(this.output!);
+		skin.start(0, Math.random());
+		squeal.start();
+		const tend = (param: AudioParam, value: number, seconds: number) => {
+			param.cancelScheduledValues(context.currentTime);
+			param.setTargetAtTime(value, context.currentTime, seconds);
+		};
+		const sound = (gain: AudioParam, level: number) => {
+			tend(gain, this.muted ? 0 : level, 0.025);
+			gain.setTargetAtTime(0, context.currentTime + RUB_GRACE, 0.03);
+		};
+		return {
+			move: (speed, wetness) => {
+				// Skin catches on the glass and lets go, never at the same pitch
+				tend(shaper.frequency, lerp(700, 2300, speed) * randomBetween(0.9, 1.1), 0.03);
+				tend(squeal.frequency, lerp(780, 1750, speed) * randomBetween(0.95, 1.05), 0.04);
+				sound(skinGain.gain, Math.sqrt(speed) * lerp(0.38, 0.45, wetness));
+				sound(squealGain.gain, smoothstep(speed, 0.12, 0.6) * lerp(0.01, 0.075, wetness));
+			},
+			stop: () => {
+				tend(skinGain.gain, 0, 0.02);
+				tend(squealGain.gain, 0, 0.02);
+				skin.stop(context.currentTime + 0.15);
+				squeal.stop(context.currentTime + 0.15);
+			},
+		};
 	}
 
 	/** Two short beeps. */

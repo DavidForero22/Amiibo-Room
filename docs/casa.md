@@ -113,6 +113,17 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 - **Para añadir una constelación**, una entrada en `constellations.ts` con sus estrellas y sus líneas. **Para un astro**, una en `bodies.ts`. En los dos casos, su nombre y su nota van en `src/i18n/locales/sights.es.ts` y `sights.en.ts`, y sus apuntes en `notes.es.ts` y `notes.en.ts`; si faltan, no compila. Lo demás sale solo: se descubre, se guarda y entra en el cuaderno.
 - Las constelaciones están en su sitio aproximado, menos El Mando, que es inventada. Los planetas están en sitios fijos, no en los de esa noche.
 
+## El espejo del baño
+
+- Está en `rooms/bathroom/mirror.ts` y sus piezas en `rooms/bathroom/glass/`: `mistedGlass` pinta el cristal y el vaho, `reflection` lo que se refleja, `handwriting` compara lo escrito y `apparition` lleva los tiempos de la escena.
+- **Vaho:** depende de cuántos grifos hay abiertos entre bañera, lavabo y ducha. Con uno se empaña un poco; con dos ya se puede escribir.
+- Al tocarlo, la cámara se acerca y la página solo recoge el dedo (`ui/MirrorScreen.tsx`): se dibuja en el cristal del propio cuarto, que sigue vivo. Con teclado, un botón escribe «BOO».
+- **Sonido:** tocar el cristal da un golpecito, y arrastrar un roce que sigue la velocidad del dedo (`glassTap` y `glassRub` en `engine/sound.ts`). El roce solo suena si hay vaho para escribir.
+- **La palabra** no se lee: se compara la forma de los trazos, así que vale cualquier idioma o garabato. Hace falta dejar un hueco entre una y otra.
+- **La escena** solo ocurre de noche, con el sol puesto en el cielo de la casa. La sombra se ve tres segundos.
+- **Destellos:** nunca más de tres por segundo, por seguridad con la epilepsia. Con las animaciones reducidas la luz baja y sube sin parpadear.
+- `room.power` es la corriente que llega a todas las lámparas del cuarto, de 0 a 1.
+
 ## El cielo
 
 - La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.

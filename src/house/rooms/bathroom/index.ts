@@ -12,6 +12,7 @@ import { bathMat } from "./bathMat";
 import { bathtub } from "./bathtub";
 import { globeLamp } from "./globeLamp";
 import { mirror } from "./mirror";
+import { shower } from "./shower";
 import { toilet } from "./toilet";
 import { paperRoll } from "./paperRoll";
 import { wallTiles } from "./wallTiles";
@@ -59,6 +60,7 @@ export default defineRoom({
 		place(ambience, {}),
 
 		place(bathtub, { at: [4.75, 0, -1.95], enamel: COLORS.porcelain, metal: COLORS.brass, ledge: 0x4f8478 }),
+		place(shower, { at: [7.2, 4.75, -1.95], metal: COLORS.brass, fall: 3.4 }),
 		place(wallShelf, {
 			at: [4.75, 3.65, -4], width: 3.8, boards: 2, perBoard: 3, wood: COLORS.wood, light: COLORS.warmLight,
 			litAt: 17, label: "house.bathroom.objects.bathShelf",

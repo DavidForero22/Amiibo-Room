@@ -45,6 +45,7 @@ const achievements = {
 	brave: { name: "Brave one", how: "Sit a figure on the cistern yourself and flush." },
 	paperAtHand: { name: "Paper at hand", how: "Leave a roll of paper on the toilet lid and flush." },
 	sauna: { name: "Sauna", how: "With the bath and the tap running, draw on the misted mirror." },
+	onYourRight: { name: "On your right", how: "At night, write the same word three times on the misted bathroom mirror." },
 	delicateCycle: { name: "Delicate cycle", how: "Give a figure a spin in the washing machine." },
 	laundryDuet: { name: "Laundry duet", how: "Have the washer and the dryer going at once, each with a figure." },
 	threePointer: { name: "Three-pointer", how: "Throw the three pairs of socks into the basket." },

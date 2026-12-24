@@ -1,35 +1,32 @@
 import { MeshBasicMaterial, PlaneGeometry, PointLight } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { approach } from "../../engine/math";
+import { approach, clamp, vec } from "../../engine/math";
+import type { Rub } from "../../engine/sound";
+import { faucet } from "../../objects/faucet";
 import { bathtub } from "./bathtub";
+import { APPARITION } from "./glass/apparition";
+import { timesWritten, writeBoo } from "./glass/handwriting";
+import { createMistedGlass, GLASS_PIXELS } from "./glass/mistedGlass";
+import { globeLamp } from "./globeLamp";
+import { shower } from "./shower";
 
 const SIZE = { width: 2.7, height: 2.2 };
-const CANVAS = { width: 320, height: 260 };
-const DRAW_SECONDS = 1.3;
-/** Seconds the drawing lasts before the glass clears. */
-const LASTS = 7;
-
-/** Drawn with one finger: points from 0 to 1, a line for each stroke. */
-type Stroke = readonly (readonly [number, number])[];
-
-const arc = (x: number, y: number, radius: number, from: number, to: number): Stroke =>
-	Array.from({ length: 25 }, (_, i) => {
-		const angle = from + ((to - from) * i) / 24;
-		return [x + Math.cos(angle) * radius * (CANVAS.height / CANVAS.width), y + Math.sin(angle) * radius] as const;
-	});
-
-const DRAWINGS: readonly (readonly Stroke[])[] = [
-	[arc(0.5, 0.5, 0.36, 0, Math.PI * 2), [[0.42, 0.36], [0.42, 0.46]], [[0.58, 0.36], [0.58, 0.46]], arc(0.5, 0.54, 0.2, 0.3, Math.PI - 0.3)],
-	[Array.from({ length: 6 }, (_, i) => {
-		const angle = -Math.PI / 2 + (i * Math.PI * 4) / 5;
-		return [0.5 + Math.cos(angle) * 0.32, 0.53 + Math.sin(angle) * 0.4] as const;
-	})],
-	[Array.from({ length: 33 }, (_, i) => {
-		const t = (i / 32) * Math.PI * 2;
-		const up = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-		return [0.5 + 0.017 * 16 * Math.sin(t) ** 3, 0.48 - up * 0.023] as const;
-	})],
-];
+/** Mist for each tap with hot water that is open: none, one, two or three. */
+const MIST = [0, 0.42, 0.8, 1];
+/** From this on a finger leaves a mark. */
+const WRITABLE = 0.6;
+/** With less than this, what was written is gone. */
+const FADED = 0.25;
+/** It takes longer to clear than to mist up. */
+const SPEED = { misting: 0.7, clearing: 0.16 };
+/** Seconds without writing to take a word as finished. */
+const PAUSE = 0.7;
+/** Widths of the mirror per second a hurried finger does. */
+const FAST = 2.2;
+/** What the glass reflects with the lamps off, and what each one adds. */
+const LIGHT = { none: 0.3, ceiling: 0.45, own: 0.25 };
+/** From afar it is only drawn again this often. */
+const FAR_SECONDS = 0.2;
 
 interface MirrorOptions {
 	frame: number;
@@ -38,50 +35,22 @@ interface MirrorOptions {
 }
 
 interface MirrorApi {
-	/** Somebody has drawn on the mist and it is still there. */
+	/** Somebody has written on the mist and it is still there. */
 	isDrawnOn: () => boolean;
 }
 
-/** It mists up with the bath. Tap it and a finger draws on the mist. `at` is its middle, on the wall. */
+/** It mists up with each open tap. Tap it to go up to it and write with a finger. `at` is its middle, on the wall. */
 export const mirror = defineObject<MirrorOptions, MirrorApi>((room, at, { frame, light, litAt }) => {
-	const { materials, sound, tweens } = room;
+	const { materials, sound, tweens, camera } = room;
 	const { x, y, z } = at;
 	const { width, height } = SIZE;
 	const label = "house.bathroom.objects.mirror";
+	const front = z + 0.105;
 
 	room.decor(materials.box(width + 0.2, height + 0.2, 0.1, 0.05), materials.plastic(frame, { metalness: 0.5 }), [x, y, z + 0.05]);
-	// The reflection is painted: a dim room with a lamp in it
-	const picture = materials.paint(CANVAS.width, CANVAS.height, (context, across, down) => {
-		const room = context.createLinearGradient(0, 0, across, down);
-		room.addColorStop(0, "#3d5f66");
-		room.addColorStop(0.5, "#22383f");
-		room.addColorStop(1, "#182a30");
-		context.fillStyle = room;
-		context.fillRect(0, 0, across, down);
-		context.fillStyle = "rgba(220,240,240,0.09)";
-		for (const [from, thick] of [[60, 46], [130, 16]]) {
-			context.beginPath();
-			context.moveTo(from + 90, 0);
-			context.lineTo(from + 90 + thick, 0);
-			context.lineTo(from - 60 + thick, down);
-			context.lineTo(from - 60, down);
-			context.fill();
-		}
-	});
-	const glass = room.decor(new PlaneGeometry(width, height), new MeshBasicMaterial({ map: picture }), [x, y, z + 0.105], { castShadow: false });
-
-	const mist = materials.paint(CANVAS.width, CANVAS.height, () => {});
-	const canvas = (mist.image as HTMLCanvasElement).getContext("2d")!;
-	const veil = new MeshBasicMaterial({ map: mist, transparent: true, opacity: 0, depthWrite: false });
-	room.decor(new PlaneGeometry(width, height), veil, [x, y, z + 0.11], { castShadow: false, receiveShadow: false, moves: true });
-	const breathe = () => {
-		canvas.globalCompositeOperation = "source-over";
-		canvas.clearRect(0, 0, CANVAS.width, CANVAS.height);
-		canvas.fillStyle = "rgba(178,202,202,0.85)";
-		canvas.fillRect(0, 0, CANVAS.width, CANVAS.height);
-		mist.needsUpdate = true;
-	};
-	breathe();
+	const picture = materials.paint(GLASS_PIXELS.width, GLASS_PIXELS.height, () => {});
+	const glass = createMistedGlass((picture.image as HTMLCanvasElement).getContext("2d")!);
+	const pane = room.decor(new PlaneGeometry(width, height), new MeshBasicMaterial({ map: picture }), [x, y, front], { castShadow: false });
 
 	const bar = materials.glow(light, 2.6);
 	for (const side of [-1, 1]) {
@@ -89,46 +58,136 @@ export const mirror = defineObject<MirrorOptions, MirrorApi>((room, at, { frame,
 	}
 	const lamp = new PointLight(light, 5, 8, 1.5);
 	lamp.position.set(x, y, z + 2.6);
-	room.lamp({ lights: [lamp], glows: [bar], litAt, label });
+	const own = room.lamp({ lights: [lamp], glows: [bar], litAt, label });
 
-	let next = 0;
-	let isDrawing = false;
-	let lastsUntil = 0;
-	const isDrawnOn = () => isDrawing || room.time < lastsUntil;
-	const draw = async (strokes: readonly Stroke[]) => {
-		isDrawing = true;
-		breathe();
-		sound.fizz(0.06, 0.7);
-		await tweens.wait(0.5);
-		canvas.globalCompositeOperation = "destination-out";
-		canvas.lineWidth = 15;
-		canvas.lineCap = canvas.lineJoin = "round";
-		for (const stroke of strokes) {
-			sound.whoosh(3);
-			let done = 0;
-			await tweens.run(DRAW_SECONDS / strokes.length, (t) => {
-				const upTo = Math.ceil(t * (stroke.length - 1));
-				canvas.beginPath();
-				stroke.slice(done, upTo + 1).forEach(([across, down]) => canvas.lineTo(across * CANVAS.width, down * CANVAS.height));
-				canvas.stroke();
-				done = upTo;
-				mist.needsUpdate = true;
-			});
+	let lit = 1;
+	let isClose = false;
+	let isPressed = false;
+	let leaning = 0;
+	/** Second of the apparition, while it lasts. */
+	let scene: number | null = null;
+	/** Seconds since the finger moved, and strokes there were the last time they were read. */
+	let quiet = 0;
+	let read = 0;
+	/** The finger on the glass, which writes or not, and how far it has gone since the last frame. */
+	let finger: { rub: Rub; across: number; down: number; travelled: number } | null = null;
+	let speed = 0;
+	let untilDrawn = 0;
+	const isNight = () => room.sky.sunHeight < 0;
+	const openTaps = () => [room.get(bathtub).isOpen(), room.get(faucet).isRunning(), room.get(shower).isRunning()].filter(Boolean).length;
+
+	const lift = () => {
+		if (isPressed) glass.lift();
+		isPressed = false;
+		finger?.rub.stop();
+		finger = null;
+		speed = 0;
+	};
+	room.onLeave(lift);
+	const point = (screenX: number, screenY: number, isDown: boolean) => {
+		const spot = camera.pointOnWall(screenX, screenY, front);
+		const across = (spot.x - x) / width + 0.5;
+		const down = (y + height / 2 - spot.y) / width;
+		leaning = clamp(across * 2 - 1, -1, 1);
+		const isOutside = across < 0 || across > 1 || down < 0 || down > height / width;
+		if (!isDown || isOutside || scene !== null) return lift();
+		if (finger) {
+			finger.travelled += Math.hypot(across - finger.across, down - finger.down);
+			finger.across = across;
+			finger.down = down;
+		} else {
+			finger = { rub: sound.glassRub(), across, down, travelled: 0 };
+			sound.glassTap(glass.mist);
 		}
-		lastsUntil = room.time + LASTS;
-		isDrawing = false;
+		if (glass.mist < WRITABLE) return;
+		quiet = 0;
+		if (!isPressed) glass.press(across, down);
+		else if (!glass.drag(across, down)) return;
+		isPressed = true;
+	};
+	/** The finger writes by itself, one line under the other. */
+	const write = () => {
+		if (scene !== null || glass.mist < WRITABLE) return;
+		if (glass.strokes.length >= 9) glass.reset(true);
+		for (const [first, ...rest] of writeBoo(0.12, 0.08 + (glass.strokes.length / 3) * 0.23, 0.15)) {
+			glass.press(...first);
+			rest.forEach((spot) => glass.drag(...spot));
+			glass.lift();
+		}
+		quiet = 0;
+		sound.squeak();
+	};
+
+	const readAloud = () => {
+		read = glass.strokes.length;
+		const times = timesWritten(glass.strokes);
+		if (times < 2 || !isNight()) return;
+		if (times > 2) scene = 0;
+		else {
+			// Better not to go on
+			sound.buzz();
+			if (!tweens.reducedMotion) void tweens.wait(0.12).then(() => (room.power = 1));
+			if (!tweens.reducedMotion) room.power = 0.55;
+		}
+	};
+	const haunt = (dt: number) => {
+		const before = scene!;
+		const now = before + dt;
+		scene = now;
+		const passes = (second: number) => before < second && now >= second;
+		for (const [second, noise] of APPARITION.noises) if (passes(second)) sound[noise]();
+		room.power = APPARITION.powerAt(now, tweens.reducedMotion);
+		if (passes(APPARITION.goneAt)) glass.reset(false);
+		if (now > APPARITION.mistsFrom) glass.creepIn(clamp((now - APPARITION.mistsFrom) / 2.5, 0, 1), dt);
+		if (now < APPARITION.seconds) return;
+		scene = null;
+		room.power = 1;
+		glass.reset(true);
+		read = 0;
+		room.achieve("onYourRight");
 	};
 
 	return {
 		label,
-		touch: [glass],
+		touch: [pane],
 		onTap: () => {
-			if (!isDrawing) void draw(DRAWINGS[next++ % DRAWINGS.length]);
+			sound.whoosh(8);
+			isClose = true;
+			const eye = vec(x, y, front + (camera.slides ? 5.3 : 4.5));
+			void room.openScreen("mirror", () => camera.moveTo(eye, vec(x, y, front), 0.9), { point, lift, write }).then(() => {
+				lift();
+				isClose = false;
+			});
 		},
 		onFrame: (dt) => {
-			const isMisty = isDrawnOn() || room.get(bathtub).isRunning();
-			veil.opacity = approach(veil.opacity, isMisty ? 1 : 0, isMisty ? 2.4 : 0.7, dt);
+			if (finger) {
+				speed = approach(speed, clamp(finger.travelled / Math.max(dt, 0.001) / FAST, 0, 1), 18, dt);
+				finger.travelled = 0;
+				// It only squeaks where it can write
+				finger.rub.move(glass.mist < WRITABLE ? 0 : speed, glass.mist);
+			}
+			const goal = MIST[openTaps()];
+			const before = glass.mist;
+			if (scene === null) glass.mist = approach(glass.mist, goal, goal > glass.mist ? SPEED.misting : SPEED.clearing, dt);
+			if (glass.mist < FADED && glass.strokes.length) glass.reset(true);
+			if (!glass.strokes.length) read = 0;
+			quiet += dt;
+			if (scene !== null) haunt(dt);
+			else if (!isPressed && quiet > PAUSE && glass.strokes.length !== read) readAloud();
+
+			const wasLit = lit;
+			lit = approach(lit, LIGHT.none + (room.get(globeLamp).isOn() ? LIGHT.ceiling : 0) + (own.on ? LIGHT.own : 0), 8, dt);
+			const wasClose = glass.closeness;
+			glass.closeness = approach(wasClose, isClose ? 1 : 0, 4, dt);
+			glass.leanTo(tweens.reducedMotion ? 0 : leaning, dt);
+			untilDrawn -= dt;
+			const isChanging = Math.abs(glass.mist - before) > 1e-5 || Math.abs(glass.closeness - wasClose) > 1e-4 || Math.abs(lit - wasLit) > 1e-3;
+			if (!isClose && scene === null && (untilDrawn > 0 || (!isChanging && untilDrawn > -5))) return;
+			untilDrawn = FAR_SECONDS;
+			glass.step(dt);
+			glass.draw(isNight(), Math.max(lit * room.power, scene === null ? 0 : APPARITION.gloomAt(scene)), scene);
+			picture.needsUpdate = true;
 		},
-		api: { isDrawnOn },
+		api: { isDrawnOn: () => glass.strokes.length > 0 },
 	};
 });
