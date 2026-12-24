@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useShortcuts } from "./useShortcuts";
 import type { SkyControls } from "./useSky";
 
 interface Props {
@@ -15,8 +16,6 @@ const WeatherOptions: React.FC<Props> = ({ controls, onAsk, isBack }) => {
 	const { t } = useTranslation();
 	const { sky, status, canLocate, turnOff } = controls;
 	const [isStopped, setIsStopped] = useState(false);
-	if (!canLocate) return null;
-
 	const isOn = status === "on";
 	const press = () => {
 		if (status === "loading") return;
@@ -24,6 +23,9 @@ const WeatherOptions: React.FC<Props> = ({ controls, onAsk, isBack }) => {
 		turnOff();
 		setIsStopped(true);
 	};
+	useShortcuts({ u: press }, canLocate);
+	if (!canLocate) return null;
+
 	const state = {
 		on: t(`house.weather.now.${sky.weather}`),
 		off: t(isStopped ? "house.weather.stopped" : "house.weather.off"),
@@ -37,8 +39,9 @@ const WeatherOptions: React.FC<Props> = ({ controls, onAsk, isBack }) => {
 			<h3>{t("house.weather.title")}</h3>
 			<p role="status" data-quiet={status === "off" || undefined}>{state[status]}</p>
 			<div className="house-dialog-actions">
-				<button type="button" autoFocus={isBack} aria-disabled={status === "loading"} onClick={press}>
+				<button type="button" autoFocus={isBack} aria-keyshortcuts="U" aria-disabled={status === "loading"} onClick={press}>
 					{t(isOn ? "house.weather.stop" : "house.weather.use")}
+					<kbd aria-hidden="true">U</kbd>
 				</button>
 			</div>
 			{/* The service asks for this link where its data is used */}
@@ -70,7 +73,10 @@ export const WeatherQuestion: React.FC<AskProps> = ({ titleId, onCancel, onConfi
 				<li>{t("house.weather.ask.free")}</li>
 			</ul>
 			<div className="house-dialog-actions">
-				<button type="button" autoFocus onClick={onCancel}>{t("house.weather.ask.no")}</button>
+				<button type="button" autoFocus aria-keyshortcuts="Escape" onClick={onCancel}>
+					{t("house.weather.ask.no")}
+					<kbd aria-hidden="true">Esc</kbd>
+				</button>
 				<button type="button" className="house-go" onClick={onConfirm}>
 					<span>{t("house.weather.ask.yes")}</span>
 				</button>

@@ -35,6 +35,8 @@ export type Overlay = Caption | Title;
 /** The way out, always on the screen while there is somebody. */
 export interface Buttons {
 	leave: string;
+	/** The key that does the same, if they are shown. */
+	leaveKey?: string;
 	lit?: ScreenButton;
 	isPlaying: boolean;
 }
@@ -43,13 +45,15 @@ const BUTTON = { x: 5, y: 56, width: 69, height: 25 };
 const LEAVE = { x: 5, y: 87, width: 69, height: 18 };
 /** Out of the way while playing. */
 const SMALL_LEAVE = { x: 152, y: 6, width: 42, height: 18 };
+const SMALL_LEAVE_WITH_KEY = { x: 126, y: 6, width: 68, height: 18 };
+const leaveBox = (isPlaying: boolean, hasKey: boolean) => (isPlaying ? (hasKey ? SMALL_LEAVE_WITH_KEY : SMALL_LEAVE) : LEAVE);
 const TABLE = { x: 79, y: 6, width: 116, first: 34, tall: 125, row: 16 };
 
 /** A little around them counts too: fingers are wide. */
-export const buttonAt = (x: number, y: number, isPlaying: boolean): ScreenButton | undefined => {
+export const buttonAt = (x: number, y: number, isPlaying: boolean, hasKey: boolean): ScreenButton | undefined => {
 	const isOn = (button: typeof BUTTON, around: number) =>
 		x > button.x - 5 && x < button.x + button.width + 5 && y > button.y - around && y < button.y + button.height + around;
-	if (isOn(isPlaying ? SMALL_LEAVE : LEAVE, isPlaying ? 6 : 3)) return "leave";
+	if (isOn(leaveBox(isPlaying, hasKey), isPlaying ? 6 : 3)) return "leave";
 	return !isPlaying && isOn(BUTTON, 3) ? "play" : undefined;
 };
 
@@ -162,14 +166,23 @@ const drawCaption = (context: CanvasRenderingContext2D, { title, lines }: Captio
 	lines.forEach((line, i) => context.fillText(line, W / 2, 68 + i * 18, W - 12));
 };
 
-const drawLeave = (context: CanvasRenderingContext2D, { leave, lit, isPlaying }: Buttons) => {
-	const { x, y, width, height } = isPlaying ? SMALL_LEAVE : LEAVE;
+const drawLeave = (context: CanvasRenderingContext2D, { leave, leaveKey, lit, isPlaying }: Buttons) => {
+	const { x, y, width, height } = leaveBox(isPlaying, leaveKey !== undefined);
 	context.fillStyle = lit === "leave" ? COLORS.litLeave : COLORS.leave;
 	context.fillRect(x, y, width, height);
 	context.fillStyle = COLORS.text;
 	context.font = `12px ${FONT}`;
 	context.textAlign = "center";
-	context.fillText(leave, x + width / 2, y + height / 2 + 4.3, width - 8);
+	const line = y + height / 2 + 4.3;
+	if (!leaveKey) return context.fillText(leave, x + width / 2, line, width - 8);
+	// The key goes in its own frame, as on the page
+	const key = { x: x + width - 28, width: 24 };
+	context.fillText(leave, x + (width - 28) / 2, line, width - 34);
+	context.strokeStyle = COLORS.text;
+	context.lineWidth = 1;
+	context.strokeRect(key.x + 0.5, y + 3.5, key.width - 1, height - 7);
+	context.font = `10px ${FONT}`;
+	context.fillText(leaveKey, key.x + key.width / 2, line - 0.8, key.width - 4);
 };
 
 const drawTitle = (context: CanvasRenderingContext2D, { title, result, play, heading, rows }: Title, isLit: boolean) => {

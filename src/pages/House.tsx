@@ -35,6 +35,7 @@ import { useDelivery } from "../house/ui/useDelivery";
 import { useHouse } from "../house/ui/useHouse";
 import { useHouseAchievements } from "../house/ui/useHouseAchievements";
 import { useHouseEngine } from "../house/ui/useHouseEngine";
+import { useKeyHints } from "../house/ui/useKeyHints";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
 import { useQuality } from "../house/ui/useQuality";
@@ -79,6 +80,7 @@ const House = () => {
 	const weather = useSky();
 	const writtenMoves = useWrittenMoves();
 	const quality = useQuality();
+	const keyHints = useKeyHints();
 	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
 	const [isQuick, setIsQuick] = useState(false);
 	const house = useHouseEngine({
@@ -277,6 +279,7 @@ const House = () => {
 					<RoomTools
 						engine={engine}
 						hasFigures={!isOutdoors(room)}
+						hasKeys={!isOnShow && !isMapOpen && !isCovered}
 						onAchievements={() => setDialog("achievements")}
 						onOptions={openOptions}
 					/>
@@ -286,6 +289,7 @@ const House = () => {
 							figures={inDrawer}
 							isOpen={isDrawerOpen}
 							isSprung={panels.isDrawerSprung}
+							closesWithEscape={isDrawerOpen && !isMapOpen}
 							carried={carried}
 							isOver={over === DRAWER}
 							isQuick={isQuick}
@@ -350,6 +354,7 @@ const House = () => {
 				<Options
 					opener={optionsOpener}
 					writtenMoves={writtenMoves}
+					keyHints={keyHints}
 					quality={quality}
 					weather={weather}
 					onClose={() => setDialog(null)}

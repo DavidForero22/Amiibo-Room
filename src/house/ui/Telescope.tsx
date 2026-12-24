@@ -91,7 +91,10 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 			<button type="button" className="telescope-open" onClick={() => setIsNotebookOpen(true)}>
 				{t("house.telescope.notebook")} {found.size}/{SIGHTS.length}
 			</button>
-			<button type="button" className="telescope-leave" onClick={screen.close}>{t("house.ui.leaveGame")}</button>
+			<button type="button" className="telescope-leave" aria-keyshortcuts="Escape" onClick={screen.close}>
+				{t("house.ui.leaveGame")}
+				<kbd aria-hidden="true">Esc</kbd>
+			</button>
 			<div className="telescope-zoom">
 				<button type="button" aria-label={t("house.telescope.zoomIn")} onClick={() => eyepiece.current?.zoom(1 / ZOOM_STEP)}>
 					<IoAdd aria-hidden="true" />

@@ -4,6 +4,7 @@ import { vec } from "../../engine/math";
 import type { GameView, ScreenButton } from "../../engine/input/game";
 import { createMusicPlayer } from "../../objects/musicPlayer";
 import { createSparks } from "../../objects/sparks";
+import { areKeysShown } from "../../state/keyHints";
 import { readRecords, saveRecord } from "../../state/record";
 import { buildCabinet, SCREEN, type CabinetColors } from "./cabinetBody";
 import { RooftopGame, WORLD, type GameEvent } from "./rooftopGame";
@@ -76,7 +77,7 @@ export const rooftopMachine = defineObject<CabinetColors>((room, at, colors) => 
 			: { title: String(game.score), lines: best() };
 	};
 	const draw = () => {
-		drawGame(context, game, overlay(), isTaken ? { leave: room.text("house.ui.leaveGame"), lit, isPlaying } : undefined);
+		drawGame(context, game, overlay(), isTaken ? { leave: room.text("house.ui.leaveGame"), leaveKey: areKeysShown() ? "Esc" : undefined, lit, isPlaying } : undefined);
 		picture.needsUpdate = true;
 	};
 
@@ -133,7 +134,7 @@ export const rooftopMachine = defineObject<CabinetColors>((room, at, colors) => 
 	};
 	const aimedAt = (ray: Raycaster) => {
 		const spot = ray.intersectObject(screen)[0]?.uv;
-		return spot && buttonAt(spot.x * WORLD.width, (1 - spot.y) * WORLD.height, isPlaying);
+		return spot && buttonAt(spot.x * WORLD.width, (1 - spot.y) * WORLD.height, isPlaying, areKeysShown());
 	};
 
 	return {

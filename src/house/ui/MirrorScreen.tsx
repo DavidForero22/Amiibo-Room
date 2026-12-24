@@ -35,7 +35,10 @@ const MirrorScreen: React.FC<{ screen: Screen }> = ({ screen }) => {
 				onPointerUp={surface?.lift}
 				onPointerCancel={surface?.lift}
 			/>
-			<button type="button" ref={leave} onClick={close}>{t("house.ui.leaveGame")}</button>
+			<button type="button" ref={leave} aria-keyshortcuts="Escape" onClick={close}>
+				{t("house.ui.leaveGame")}
+				<kbd aria-hidden="true">Esc</kbd>
+			</button>
 			{/* Only for the keyboard: with a pointer one draws */}
 			<button type="button" className="mirror-write" onClick={surface?.write}>{t("house.bathroom.write")}</button>
 		</section>

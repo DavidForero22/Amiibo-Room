@@ -87,6 +87,8 @@ const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSi
 				aria-label={isParcelHere ? `${describe(id)}: ${t("house.map.parcel")}` : describe(id)}
 				aria-current={id === room ? "location" : undefined}
 				aria-disabled={isClosed || undefined}
+				// The keyboard only stops where one can go
+				tabIndex={isClosed ? -1 : undefined}
 				onClick={() => {
 					if (isClosed) return;
 					onToggle();
@@ -124,7 +126,7 @@ const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSi
 			>
 				{isOpen ? <IoClose aria-hidden="true" /> : <IoMapOutline aria-hidden="true" />}
 				<span>{t(isOpen ? "house.map.close" : "house.map.short")}</span>
-				<kbd aria-hidden="true">Alt</kbd>
+				<kbd aria-hidden="true">{isOpen ? "Esc" : "Alt"}</kbd>
 				{hasParcel && !isOpen && <ParcelMark />}
 			</button>
 			<nav

@@ -6,6 +6,8 @@ import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
+import type { KeyHints } from "./useKeyHints";
+import { useShortcuts } from "./useShortcuts";
 import type { SkyControls } from "./useSky";
 import type { WrittenMoves } from "./useWrittenMoves";
 import WeatherOptions, { WeatherQuestion } from "./WeatherOptions";
@@ -18,12 +20,13 @@ interface Props {
 	/** Asks for help with the graphics card. */
 	onGraphics: () => void;
 	writtenMoves: WrittenMoves;
+	keyHints: KeyHints;
 	quality: QualityControls;
 	weather: SkyControls;
 }
 
-/** Language, animations, the quality of the 3D, the weather and the saved collection. */
-const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, quality, weather }) => {
+/** Language, accessibility, the quality of the 3D, the weather and the saved collection. Everything has its key. */
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, keyHints, quality, weather }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -33,6 +36,17 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, q
 	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
 	const [isLeaving, setIsLeaving] = useState(false);
 	const leave = () => setIsLeaving(true);
+	const isAsking = incoming !== null || weatherQuestion === "asking";
+	/** One thing at a time: the question, and then the window. */
+	const stepBack = () => {
+		if (incoming) setIncoming(null);
+		else if (weatherQuestion === "asking") setWeatherQuestion("answered");
+		else leave();
+	};
+	const hasGraphicsHelp = graphics() !== "hardware";
+	// Left to the browser, the second Escape in a row would close the window at once
+	useShortcuts({ escape: stepBack });
+	useShortcuts({ g: onGraphics }, hasGraphicsHelp && !isAsking);
 
 	useEffect(() => {
 		if (!dialog.current?.open) dialog.current?.showModal();
@@ -62,7 +76,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, q
 			data-leaving={isLeaving || undefined}
 			onCancel={(event) => {
 				event.preventDefault();
-				leave();
+				stepBack();
 			}}
 			onClose={onClose}
 			onClick={({ target, currentTarget }) => target === currentTarget && leave()}
@@ -85,21 +99,24 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, q
 				<div>
 					<header>
 						<h2 id={titleId}>{t("house.options.title")}</h2>
-						<button type="button" aria-label={t("house.options.close")} onClick={leave}>
+						<button type="button" aria-label={t("house.options.close")} aria-keyshortcuts="Escape" onClick={leave}>
+							<kbd aria-hidden="true">Esc</kbd>
 							<IoClose aria-hidden="true" />
 						</button>
 					</header>
-					{graphics() !== "hardware" && (
+					{hasGraphicsHelp && (
 						<section>
 							<p>{t("house.graphics.title")}</p>
 							<div className="house-dialog-actions">
-								<button type="button" onClick={onGraphics}>
+								<button type="button" aria-keyshortcuts="G" onClick={onGraphics}>
 									{t("house.graphics.how")}
+									<kbd aria-hidden="true">G</kbd>
 								</button>
 							</div>
 						</section>
 					)}
-					<Preferences writtenMoves={writtenMoves} />
+					<LanguageChoice />
+					<Accessibility writtenMoves={writtenMoves} keyHints={keyHints} />
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
@@ -109,19 +126,24 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, q
 	);
 };
 
-const Preferences: React.FC<Pick<Props, "writtenMoves">> = ({ writtenMoves }) => {
+const LanguageChoice = () => {
 	const { t, i18n } = useTranslation();
-	const { reduceMotion, toggleMotion } = useMotion();
+	const chosen = SUPPORTED_LANGUAGES.findIndex((language) => language === i18n.resolvedLanguage);
+	useShortcuts({ i: () => void i18n.changeLanguage(SUPPORTED_LANGUAGES[(chosen + 1) % SUPPORTED_LANGUAGES.length]) });
 
 	return (
 		<section>
 			<fieldset>
-				<legend>{t("house.options.language")}</legend>
+				<legend>
+					{t("house.options.language")}
+					<kbd aria-hidden="true">I</kbd>
+				</legend>
 				{SUPPORTED_LANGUAGES.map((language) => (
 					<label key={language} lang={language}>
 						<input
 							type="radio"
 							name="language"
+							aria-keyshortcuts="I"
 							checked={i18n.resolvedLanguage === language}
 							onChange={() => void i18n.changeLanguage(language)}
 						/>
@@ -129,13 +151,55 @@ const Preferences: React.FC<Pick<Props, "writtenMoves">> = ({ writtenMoves }) =>
 					</label>
 				))}
 			</fieldset>
+		</section>
+	);
+};
+
+/** What is done from the keyboard with the figures of the room, where there is no button to show it. */
+const FIGURE_KEYS = ["choose", "pick", "shelf", "throw", "keep"] as const;
+
+const Accessibility: React.FC<Pick<Props, "writtenMoves" | "keyHints">> = ({ writtenMoves, keyHints }) => {
+	const { t } = useTranslation();
+	const { reduceMotion, toggleMotion } = useMotion();
+	useShortcuts({ t: keyHints.toggle, a: toggleMotion, v: writtenMoves.toggle });
+
+	return (
+		<section>
+			<h3>{t("house.options.accessibility")}</h3>
+			<label data-disabled={!keyHints.isAvailable || undefined}>
+				<input
+					type="checkbox"
+					aria-keyshortcuts="T"
+					aria-describedby={keyHints.isAvailable ? undefined : "house-keys-help"}
+					disabled={!keyHints.isAvailable}
+					checked={keyHints.isOn}
+					onChange={keyHints.toggle}
+				/>
+				{t("house.options.keys.show")}
+				<kbd aria-hidden="true">T</kbd>
+			</label>
+			{!keyHints.isAvailable && <p id="house-keys-help">{t("house.options.keys.unavailable")}</p>}
+			{keyHints.isOn && (
+				<dl className="house-options-keys" aria-label={t("house.options.keys.figures")}>
+					{FIGURE_KEYS.map((action) => (
+						<div key={action}>
+							<dt>
+								{t(`house.options.keys.${action}.keys`).split(" ").map((key) => <kbd key={key}>{key.replace("_", " ")}</kbd>)}
+							</dt>
+							<dd>{t(`house.options.keys.${action}.does`)}</dd>
+						</div>
+					))}
+				</dl>
+			)}
 			<label>
-				<input type="checkbox" checked={reduceMotion} onChange={toggleMotion} />
+				<input type="checkbox" aria-keyshortcuts="A" checked={reduceMotion} onChange={toggleMotion} />
 				{t("house.options.reduceMotion")}
+				<kbd aria-hidden="true">A</kbd>
 			</label>
 			<label>
-				<input type="checkbox" checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
+				<input type="checkbox" aria-keyshortcuts="V" checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
 				{t("house.options.writtenMoves")}
+				<kbd aria-hidden="true">V</kbd>
 			</label>
 		</section>
 	);
@@ -143,14 +207,22 @@ const Preferences: React.FC<Pick<Props, "writtenMoves">> = ({ writtenMoves }) =>
 
 const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 	const { t } = useTranslation();
+	useShortcuts(Object.fromEntries(QUALITY_CHOICES.map((level, i) => [String(i + 1), () => choose(level)])));
 	return (
 		<section>
 			<fieldset aria-describedby="house-quality-help">
 				<legend>{t("house.options.quality.title")}</legend>
-				{QUALITY_CHOICES.map((level) => (
+				{QUALITY_CHOICES.map((level, i) => (
 					<label key={level}>
-						<input type="radio" name="quality" checked={choice === level} onChange={() => choose(level)} />
+						<input
+							type="radio"
+							name="quality"
+							aria-keyshortcuts={String(i + 1)}
+							checked={choice === level}
+							onChange={() => choose(level)}
+						/>
 						{t(`house.options.quality.${level}`)}
+						<kbd aria-hidden="true">{i + 1}</kbd>
 					</label>
 				))}
 			</fieldset>
@@ -170,6 +242,11 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 	const [message, setMessage] = useState("");
 	const file = useRef<HTMLInputElement>(null);
 	const isEmpty = userAmiibos.length === 0;
+	const save = () => {
+		if (exportCollection()) setMessage(t("house.options.exported"));
+	};
+	const chooseFile = () => file.current?.click();
+	useShortcuts({ m: chooseFile, ...(!isEmpty && { e: save, b: onDelete }) });
 
 	const readFile = async ({ target }: React.ChangeEvent<HTMLInputElement>) => {
 		const chosen = target.files?.[0];
@@ -187,16 +264,19 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 			<p>{t("house.options.saved", { count: userAmiibos.length })}</p>
 			<div className="house-dialog-actions">
 				{!isEmpty && (
-					<button type="button" onClick={() => exportCollection() && setMessage(t("house.options.exported"))}>
+					<button type="button" aria-keyshortcuts="E" onClick={save}>
 						{t("house.options.export")}
+						<kbd aria-hidden="true">E</kbd>
 					</button>
 				)}
-				<button type="button" onClick={() => file.current?.click()}>
+				<button type="button" aria-keyshortcuts="M" onClick={chooseFile}>
 					{t("house.options.import")}
+					<kbd aria-hidden="true">M</kbd>
 				</button>
 				{!isEmpty && (
-					<button type="button" onClick={onDelete}>
+					<button type="button" aria-keyshortcuts="B" onClick={onDelete}>
 						{t("house.options.delete")}
+						<kbd aria-hidden="true">B</kbd>
 					</button>
 				)}
 			</div>
@@ -232,8 +312,11 @@ const Confirm: React.FC<ConfirmProps> = ({ titleId, incoming, onCancel, onConfir
 				<button type="button" onClick={onConfirm}>
 					{t(isDeleting ? "house.options.confirm.deleteYes" : "house.options.confirm.replaceYes")}
 				</button>
-				<button type="button" className="house-go" autoFocus onClick={onCancel}>
-					<span>{t("house.options.confirm.no")}</span>
+				<button type="button" className="house-go" autoFocus aria-keyshortcuts="Escape" onClick={onCancel}>
+					<span>
+						{t("house.options.confirm.no")}
+						<kbd aria-hidden="true">Esc</kbd>
+					</span>
 				</button>
 			</div>
 		</div>

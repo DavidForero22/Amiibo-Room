@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isWindowOpen } from "./useShortcuts";
 
 export type Panel = "map" | "drawer";
 
@@ -54,7 +55,7 @@ export const usePanels = (isEnabled: boolean) => {
 
 		const onDown = (event: KeyboardEvent) => {
 			const { target, key, repeat, ctrlKey, metaKey, defaultPrevented } = event;
-			if (target instanceof Element && target.closest("dialog")) return;
+			if (isWindowOpen()) return;
 			if (key === "Alt") {
 				// Or the browser would go to its menu
 				event.preventDefault();

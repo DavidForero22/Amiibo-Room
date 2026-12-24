@@ -4,11 +4,14 @@ import type { IconType } from "react-icons";
 import { IoGridOutline, IoPulseOutline, IoSettingsOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
 import { useMotion } from "../../context/MotionContext";
 import type { HouseEngine } from "../engine/HouseEngine";
+import { isWindowOpen, useShortcuts } from "./useShortcuts";
 
 interface Props {
 	engine: HouseEngine;
 	/** Outdoors there is nobody to tidy. */
 	hasFigures: boolean;
+	/** They are on sight, so their keys work. */
+	hasKeys: boolean;
 	onAchievements: () => void;
 	/** With the button, for the window to come out of it. */
 	onOptions: (opener: HTMLElement) => void;
@@ -17,6 +20,8 @@ interface Props {
 interface Tool {
 	id: string;
 	name: string;
+	/** The same in every language. */
+	key: string;
 	Icon: IconType;
 	/** Of the light behind it. */
 	color: string;
@@ -36,9 +41,6 @@ interface Light {
 	slides: boolean;
 }
 
-/** While a window is open, the tool it came from stays lit. */
-const isWindowOpen = () => document.querySelector("dialog[open]") !== null;
-
 /** The answer of the tools that act at once. It is biggest right after the click, or it would seem late. */
 const bounce = (button: HTMLElement) =>
 	button.querySelector(".house-tools-icon")?.animate(
@@ -47,7 +49,7 @@ const bounce = (button: HTMLElement) =>
 	);
 
 /** What can be done to the whole room at once, the achievements and the options. */
-const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOptions }) => {
+const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievements, onOptions }) => {
 	const { t } = useTranslation();
 	const { reduceMotion } = useMotion();
 	const strip = useRef<HTMLDivElement>(null);
@@ -60,14 +62,14 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 	};
 
 	const tools: Tool[] = [
-		...(hasFigures ? [{ id: "tidy", name: t("house.ui.tidy"), Icon: IoGridOutline, color: "#1f7a70", onClick: () => engine.tidy() }] : []),
-		{ id: "shake", name: t("house.ui.shake"), Icon: IoPulseOutline, color: "#b93a2b", onClick: () => engine.shake() },
+		...(hasFigures ? [{ id: "tidy", key: "O", name: t("house.ui.tidy"), Icon: IoGridOutline, color: "#1f7a70", onClick: () => engine.tidy() }] : []),
+		{ id: "shake", key: "S", name: t("house.ui.shake"), Icon: IoPulseOutline, color: "#b93a2b", onClick: () => engine.shake() },
 		{
-			id: "sound", name: t("house.ui.sound"), Icon: isMuted ? IoVolumeMuteOutline : IoVolumeHighOutline, color: "#2f6aa3",
+			id: "sound", key: "N", name: t("house.ui.sound"), Icon: isMuted ? IoVolumeMuteOutline : IoVolumeHighOutline, color: "#2f6aa3",
 			onClick: toggleSound, isPressed: !isMuted,
 		},
-		{ id: "achievements", name: t("house.achievements.title"), Icon: IoTrophyOutline, color: "#99650f", onClick: onAchievements, opensDialog: true },
-		{ id: "options", name: t("house.options.title"), Icon: IoSettingsOutline, color: "#6d4a9c", onClick: onOptions, opensDialog: true },
+		{ id: "achievements", key: "L", name: t("house.achievements.title"), Icon: IoTrophyOutline, color: "#99650f", onClick: onAchievements, opensDialog: true },
+		{ id: "options", key: "P", name: t("house.options.title"), Icon: IoSettingsOutline, color: "#6d4a9c", onClick: onOptions, opensDialog: true },
 	];
 
 	const lightUp = ({ id, color }: Tool, { offsetTop, offsetHeight }: HTMLElement) =>
@@ -81,6 +83,14 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 		else if (!reduceMotion) bounce(button);
 		tool.onClick(button);
 	};
+
+	const pressByKey = (tool: Tool) => {
+		const button = strip.current?.querySelector<HTMLElement>(`[data-tool="${tool.id}"]`);
+		if (!button || isWindowOpen()) return;
+		if (!tool.opensDialog && !reduceMotion) bounce(button);
+		tool.onClick(button);
+	};
+	useShortcuts(Object.fromEntries(tools.map((tool) => [tool.key.toLowerCase(), () => pressByKey(tool)])), hasKeys);
 
 	const isOn = light?.isOn ?? false;
 	useEffect(() => {
@@ -115,6 +125,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 						data-lit={(light?.isOn && light.tool === tool.id) || undefined}
 						aria-pressed={tool.isPressed}
 						aria-haspopup={tool.opensDialog && "dialog"}
+						aria-keyshortcuts={tool.key}
 						onClick={({ currentTarget }) => press(tool, currentTarget)}
 						onPointerEnter={({ currentTarget }) => lightUp(tool, currentTarget)}
 						onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && lightUp(tool, currentTarget)}
@@ -123,6 +134,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, onAchievements, onOpti
 							<tool.Icon aria-hidden="true" />
 						</i>
 						<span>{tool.name}</span>
+						<kbd aria-hidden="true">{tool.key}</kbd>
 					</button>
 				))}
 			</div>

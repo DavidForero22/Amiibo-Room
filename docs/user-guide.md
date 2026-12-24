@@ -28,13 +28,13 @@ There are thirteen places. They open as your collection grows, and a closed door
 
 ## Buttons
 
-| Button | What it does |
-|---|---|
-| Tidy up | Places the figures by game series |
-| Shake | Shakes the room |
-| Sound | Turns it on or off |
-| Achievements | Opens the list |
-| Options | Language, animations, graphics quality, your local weather and your data |
+| Button | Key | What it does |
+|---|---|---|
+| Tidy up | `O` | Places the figures by game series |
+| Shake | `S` | Shakes the room |
+| Sound | `N` | Turns it on or off |
+| Achievements | `L` | Opens the list |
+| Options | `P` | Language, accessibility, graphics quality, your local weather and your data |
 
 The bell next to the countdown turns on gift notifications. They arrive while the site is open. To turn them off, reset the site permissions in your browser.
 
@@ -65,6 +65,10 @@ The house can be used with the keyboard:
 | `Page Up` and `Page Down` | Change shelf, or take it to a door |
 | `T` | Throws it |
 | `G` | Puts it in the drawer |
-| `Esc` | Cancels |
+| `Esc` | Cancels, or closes the window you are in |
+| `M` or `Alt` | Opens and closes the map |
+| `C` | Opens and closes the drawer |
+
+Each button shows its key, inside **Options** too. They can be hidden with **Show the keys**, under Accessibility, and they still work. They are not shown on phones or tablets.
 
 Things and doors are also buttons, changes are announced to screen readers, and animations can be reduced in **Options**.

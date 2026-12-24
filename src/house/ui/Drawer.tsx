@@ -14,6 +14,8 @@ interface Props {
 	isOpen: boolean;
 	/** Open only while something is carried: on phones it peeks out. */
 	isSprung: boolean;
+	/** The next Escape closes it. */
+	closesWithEscape: boolean;
 	/** Being carried, from here or from the room. */
 	carried: Figure | null;
 	/** What is carried would fall in here. */
@@ -105,7 +107,7 @@ const Drawer: React.FC<Props> = (props) => {
 			>
 				<span>{t("house.drawer.title")}</span>
 				<span className="house-drawer-count">{t("house.ui.figures", { count: figures.length })}</span>
-				<kbd aria-hidden="true">C</kbd>
+				<kbd aria-hidden="true">{props.closesWithEscape ? "Esc" : "C"}</kbd>
 			</button>
 			<div id="house-drawer" className="house-drawer-tray">
 				<div

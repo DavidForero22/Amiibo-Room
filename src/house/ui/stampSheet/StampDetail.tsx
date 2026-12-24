@@ -171,7 +171,8 @@ const StampDetail: React.FC<Props> = ({ stamp, move, placeName, previous, next, 
 					<button type="button" disabled={!previous} onClick={() => turn(previous, "previous")}>{t("house.achievements.detail.previous")}</button>
 					<button type="button" disabled={!next} onClick={() => turn(next, "next")}>{t("house.achievements.detail.next")}</button>
 				</nav>
-				<button ref={close} type="button" className="sheet-close" data-part aria-label={t("house.achievements.detail.back")} onClick={onReturn}>
+				<button ref={close} type="button" className="sheet-close" data-part aria-label={t("house.achievements.detail.back")} aria-keyshortcuts="Escape" onClick={onReturn}>
+					<kbd aria-hidden="true">Esc</kbd>
 					<IoClose aria-hidden="true" />
 				</button>
 			</div>

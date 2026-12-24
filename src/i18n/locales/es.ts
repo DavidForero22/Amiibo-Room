@@ -448,6 +448,17 @@ const es: Catalog = {
 			title: "Opciones",
 			close: "Cerrar",
 			language: "Idioma",
+			accessibility: "Accesibilidad",
+			keys: {
+				show: "Mostrar las teclas",
+				unavailable: "No está disponible en móviles ni tabletas.",
+				figures: "Teclas para las figuras del cuarto",
+				choose: { keys: "← ↑ ↓ →", does: "Elegir figura, o mover la que llevas" },
+				pick: { keys: "Intro", does: "Cogerla o soltarla" },
+				shelf: { keys: "Re_Pág Av_Pág", does: "Cambiar de balda o llevarla a una puerta" },
+				throw: { keys: "T", does: "Lanzarla" },
+				keep: { keys: "G", does: "Guardarla en el cajón" },
+			},
 			reduceMotion: "Reducir animaciones",
 			writtenMoves: "Avisar por escrito al mover figuras",
 			quality: {
@@ -500,7 +511,7 @@ const es: Catalog = {
 			tip: "Arrastra una figura para colocarla. Suéltala en movimiento para lanzarla, o sobre otra para cambiarlas.",
 			emptyRoom: "Aquí aún no vive nadie. Trae figuras de otro cuarto en el cajón, o arrástralas hasta la puerta.",
 			tipSlide: "Desliza el fondo para recorrer el cuarto.",
-			canvas: "Habitación 3D. Las flechas eligen figura, Intro la coge o la suelta, las flechas la mueven, Re Pág y Av Pág cambian de balda o la llevan a una puerta, T la lanza, G la guarda en el cajón y Escape cancela. M abre el mapa y C, el cajón.",
+			canvas: "Habitación 3D. Las flechas eligen figura, Intro la coge o la suelta, las flechas la mueven, Re Pág y Av Pág cambian de balda o la llevan a una puerta, T la lanza, G la guarda en el cajón y Escape cancela. M abre el mapa y C, el cajón. O ordena, S sacude, N quita o pone el sonido, L abre los logros y P, las opciones.",
 			failed: {
 				title: "Aquí no se puede mostrar el cuarto.",
 				body: "Este navegador no ha podido iniciar el 3D o se ha quedado sin memoria. Tus figuras siguen a salvo.",

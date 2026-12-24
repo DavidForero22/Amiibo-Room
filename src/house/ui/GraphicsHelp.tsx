@@ -53,8 +53,9 @@ const GraphicsHelp: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 				</ol>
 				<p>{t("house.graphics.still")}</p>
 				<div className="house-dialog-actions">
-					<button type="button" onClick={() => dialog.current?.close()}>
+					<button type="button" aria-keyshortcuts="Escape" onClick={() => dialog.current?.close()}>
 						{t("house.graphics.close")}
+						<kbd aria-hidden="true">Esc</kbd>
 					</button>
 					{address && (
 						<button type="button" className="house-go" onClick={() => void copy(address)}>

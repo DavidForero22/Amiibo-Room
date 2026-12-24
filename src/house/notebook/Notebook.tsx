@@ -181,8 +181,9 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 				<button type="button" disabled={page === 0} onClick={() => turner.current?.open(0)}>{t("house.telescope.index")}</button>
 				<button type="button" disabled={page === LAST_PAGE} onClick={() => turner.current?.turn(1)}>{t("house.telescope.next")}</button>
 			</div>
-			<button ref={closer} type="button" className="notebook-close" onClick={() => leaveTo(onClose)}>
+			<button ref={closer} type="button" className="notebook-close" aria-keyshortcuts="Escape" onClick={() => leaveTo(onClose)}>
 				{t("house.telescope.close")}
+				<kbd aria-hidden="true">Esc</kbd>
 			</button>
 			<p className="visually-hidden" role="status">
 				{t("house.telescope.page", { page, pages: LAST_PAGE })}

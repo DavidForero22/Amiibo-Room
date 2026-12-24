@@ -450,6 +450,17 @@ const en = {
 			title: "Options",
 			close: "Close",
 			language: "Language",
+			accessibility: "Accessibility",
+			keys: {
+				show: "Show the keys",
+				unavailable: "Not available on phones or tablets.",
+				figures: "Keys for the figures of the room",
+				choose: { keys: "← ↑ ↓ →", does: "Choose a figure, or move the one you hold" },
+				pick: { keys: "Enter", does: "Pick it up or let it go" },
+				shelf: { keys: "Page_Up Page_Down", does: "Change shelf, or take it to a door" },
+				throw: { keys: "T", does: "Throw it" },
+				keep: { keys: "G", does: "Put it in the drawer" },
+			},
 			reduceMotion: "Reduce animations",
 			writtenMoves: "Say in writing when a figure moves",
 			quality: {
@@ -502,7 +513,7 @@ const en = {
 			tip: "Drag a figure to place it. Let go while moving to throw it, or over another one to swap them.",
 			emptyRoom: "Nobody lives here yet. Bring figures from another room in the drawer, or drag them to the door.",
 			tipSlide: "Swipe the background to look around the room.",
-			canvas: "3D room. Arrow keys choose a figure, Enter picks it up or puts it down, arrow keys move it, Page Up and Page Down change shelf or take it to a door, T throws it, G puts it in the drawer, Escape cancels. M opens the map and C the drawer.",
+			canvas: "3D room. Arrow keys choose a figure, Enter picks it up or puts it down, arrow keys move it, Page Up and Page Down change shelf or take it to a door, T throws it, G puts it in the drawer, Escape cancels. M opens the map and C the drawer. O tidies up, S shakes the room, N turns the sound on or off, L opens the achievements and P the options.",
 			failed: {
 				title: "The room can't be shown here.",
 				body: "This browser couldn't start the 3D view, or ran out of memory. Your figures are safe.",

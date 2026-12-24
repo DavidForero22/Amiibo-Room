@@ -159,7 +159,8 @@ const Achievements: React.FC<Props> = ({ won, visited, onClose }) => {
 						onChange={change}
 						onToggle={toggleFilters}
 					/>
-					<button ref={closeButton} type="button" className="sheet-close" aria-label={t("house.achievements.close")} onClick={leave}>
+					<button ref={closeButton} type="button" className="sheet-close" aria-label={t("house.achievements.close")} aria-keyshortcuts="Escape" onClick={leave}>
+						<kbd aria-hidden="true">Esc</kbd>
 						<IoClose aria-hidden="true" />
 					</button>
 				</header>

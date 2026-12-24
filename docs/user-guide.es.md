@@ -28,13 +28,13 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 
 ## Botones
 
-| Botón | Qué hace |
-|---|---|
-| Ordenar | Coloca las figuras por saga |
-| Sacudir | Sacude el cuarto |
-| Sonido | Lo activa o lo silencia |
-| Logros | Abre la lista |
-| Opciones | Idioma, animaciones, calidad gráfica, el tiempo de tu zona y tus datos |
+| Botón | Tecla | Qué hace |
+|---|---|---|
+| Ordenar | `O` | Coloca las figuras por saga |
+| Sacudir | `S` | Sacude el cuarto |
+| Sonido | `N` | Lo activa o lo silencia |
+| Logros | `L` | Abre la lista |
+| Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona y tus datos |
 
 La campana junto a la cuenta atrás activa los avisos de regalos. Llegan mientras el sitio está abierto. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
@@ -65,6 +65,10 @@ La casa se puede manejar con el teclado:
 | `Re Pág` y `Av Pág` | Cambian de balda, o la llevan a una puerta |
 | `T` | La lanza |
 | `G` | La guarda en el cajón |
-| `Esc` | Cancela |
+| `Esc` | Cancela, o cierra la ventana en la que estés |
+| `M` o `Alt` | Abre y cierra el mapa |
+| `C` | Abre y cierra el cajón |
+
+Cada botón muestra su tecla, también dentro de **Opciones**. Se pueden ocultar con **Mostrar las teclas**, en el apartado Accesibilidad, y siguen funcionando. En móviles y tabletas no se muestran.
 
 Los objetos y las puertas son también botones, los cambios se anuncian a los lectores de pantalla y las animaciones se pueden reducir en **Opciones**.
