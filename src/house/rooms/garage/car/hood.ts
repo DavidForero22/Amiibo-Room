@@ -41,7 +41,7 @@ export const hood = defineObject<{ color: number; chrome: number }>((room, { x, 
 			const { x: across, y: up, z: along } = item.position;
 			const isOnIt = Math.abs(across - x) < width / 2 && along > z + back && along < z + front && up > top - 0.2 && up < top + 1;
 			if (!isOnIt || item.isGuided) continue;
-			if (item.figure) passengers++;
+			if (item.figure && item.wasCarried) passengers++;
 			item.launch(vec(randomBetween(-1.5, 1.5), randomBetween(6, 8), randomBetween(2.5, 4)), vec(randomBetween(-3, 3), 0, randomBetween(-3, 3)));
 		}
 		if (passengers >= 2) room.achieve("ejectorSeat");

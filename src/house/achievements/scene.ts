@@ -12,6 +12,12 @@ export const isOnTopOf = (room: LiveRoom, top: Item, bottom: Item, reach = 0.3) 
 	return Math.abs(gap) < 0.15 && distanceOnFloor(top.position, bottom.position) < reach && !room.standsOnFixed(top);
 };
 
+/**
+ * Those that somebody has put where they are. The rest may stand anywhere by
+ * themselves: new ones and those of a tidy room are sent to the free places.
+ */
+export const placedByHand = (figures: readonly Item[]) => figures.filter((figure) => figure.wasCarried);
+
 /** How many there are in the tallest pile. */
 export const tallestPile = (room: LiveRoom, items: readonly Item[], reach?: number) => {
 	const heightFrom = (item: Item): number =>

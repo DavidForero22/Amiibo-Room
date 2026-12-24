@@ -1,5 +1,6 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { Group } from "three";
+import { placedByHand } from "../../achievements/scene";
 import { defineObject } from "../../engine/defineObject";
 import { easeInOutSoft, lerp } from "../../engine/math";
 
@@ -40,7 +41,7 @@ export const toilet = defineObject<ToiletOptions>((room, at, { porcelain, lid, m
 	let isFlushing = false;
 	const flush = async () => {
 		isFlushing = true;
-		if (room.figuresOn(cistern).length) room.achieve("brave");
+		if (placedByHand(room.figuresOn(cistern)).length) room.achieve("brave");
 		if (room.itemsOf("paper").some((roll) => roll.isOn(seat))) room.achieve("paperAtHand");
 		sound.clunk();
 		const rest = button.position.y;

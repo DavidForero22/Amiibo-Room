@@ -43,7 +43,7 @@ export const enlarger = defineObject<{ body: number; metal: number; light: numbe
 		onTap: async () => {
 			if (isBusy) return;
 			isBusy = true;
-			if (!room.get(lights).isBright()) room.achieve("backlight");
+			if (room.get(lights).isBright()) room.achieve("backlight");
 			sound.hum(0.6);
 			await lift(y + REACH - 0.4);
 			cone.scale.y = REACH - 0.4 - 0.36;

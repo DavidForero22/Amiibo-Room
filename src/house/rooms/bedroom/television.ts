@@ -8,10 +8,24 @@ import {
 	type Vector3,
 } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { drawScreen, SCREEN_SIZE } from "./televisionPicture";
+import { randomBetween } from "../../engine/math";
+import { COMING_BACK, createStrangeSignal, CUT } from "./strangeSignal";
+import { drawScreen, drawTestCard, SCREEN_SIZE } from "./televisionPicture";
 
 const CABINET = { width: 4.6, height: 1.1, depth: 1.5 };
 const SET = { width: 3.05, height: 2.45, depth: 1.35 };
+/** What its light looks like with each picture. */
+const GLOW = { usual: 0x8ff0d0, snow: 0xb9bcc4, strange: 0xcfc98a };
+/** Seconds of the strange signal that have to be seen. */
+const ENOUGH = 10;
+/** Seconds between two pictures: a clock needs few, and the strange signal is a film. */
+const PACE = { usual: 0.4, film: 0.05 };
+
+/** The minute when something else comes in. */
+const isStrangeTime = () => {
+	const now = new Date();
+	return now.getHours() === 3 && now.getMinutes() === 33;
+};
 
 interface TelevisionOptions {
 	cabinet: number;
@@ -24,7 +38,7 @@ interface TelevisionApi {
 	isBeside: (point: Vector3) => boolean;
 }
 
-/** Old television on its cabinet, with a test card that tells the time. */
+/** Old television on its cabinet, with a test card that tells the time. At 3:33 it comes on by itself, and it is not the test card. */
 export const television = defineObject<TelevisionOptions, TelevisionApi>((room, at, { cabinet, doors }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
@@ -78,12 +92,46 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 		});
 	}
 
-	const light = new PointLight(0x8ff0d0, 14, 8, 1.5);
+	const light = new PointLight(GLOW.usual, 14, 8, 1.5);
 	light.position.set(set.x, 2.5, front + 1.1);
 	const power = room.switchable({ lights: [light] });
 	let untilNextDraw = 0;
+
+	const signal = createStrangeSignal(canvas);
+	let isStrange = false;
+	/** Seconds since the strange signal cut in, and since it was over. */
+	let onAir = 0;
+	let over = COMING_BACK;
+	let watched = 0;
+	let nextSyllable = 0;
+	const watch = (dt: number) => {
+		if (isStrange !== isStrangeTime()) {
+			isStrange = !isStrange;
+			untilNextDraw = onAir = nextSyllable = 0;
+			if (isStrange && !power.on) {
+				power.toggle();
+				room.sound.clunk();
+			}
+			if (!isStrange) over = 0;
+			if (power.on) room.sound.snow(isStrange ? CUT : COMING_BACK);
+		}
+		over += dt;
+		if (!isStrange || !power.on) return;
+		onAir += dt;
+		if (watched < ENOUGH && (watched += dt) >= ENOUGH) room.achieve("unknownSignal");
+		if (onAir < nextSyllable || !signal.isSpeaking(onAir)) return;
+		nextSyllable = onAir + randomBetween(0.085, 0.135);
+		room.sound.babble();
+	};
 	const draw = () => {
-		drawScreen(canvas, power.on);
+		const { reducedMotion } = room.tweens;
+		const isBack = over >= COMING_BACK;
+		light.color.set(isStrange ? (onAir < CUT ? GLOW.snow : GLOW.strange) : isBack ? GLOW.usual : GLOW.snow);
+		drawScreen(canvas, power.on ? (context) => {
+			if (isStrange) signal.draw(onAir, reducedMotion);
+			else if (isBack) drawTestCard(context);
+			else signal.drawEnd(over, reducedMotion);
+		} : undefined);
 		texture.needsUpdate = true;
 	};
 
@@ -92,13 +140,15 @@ export const television = defineObject<TelevisionOptions, TelevisionApi>((room, 
 		touch: [shell, screen],
 		onTap: () => {
 			power.toggle();
-			untilNextDraw = 0;
+			untilNextDraw = onAir = nextSyllable = 0;
 			room.sound.clunk();
+			if (isStrange && power.on) room.sound.snow(CUT);
 		},
 		onFrame: (dt) => {
+			watch(dt);
 			untilNextDraw -= dt;
 			if (untilNextDraw > 0) return;
-			untilNextDraw = 0.4;
+			untilNextDraw = isStrange || over < COMING_BACK ? PACE.film : PACE.usual;
 			draw();
 		},
 		api: { isOn: () => power.on, isBeside: (point) => Math.hypot(point.x - x, point.z - z) < CABINET.width / 2 + 0.3 },

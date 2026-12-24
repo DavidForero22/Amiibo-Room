@@ -115,7 +115,7 @@ const OUT_BEAT = 0.07;
 /** Long enough to reach the button in the label. */
 const TAG_SECONDS = 4;
 /** Tidying up this soon hides what has happened. */
-const TIDY_AFTER_SHAKE = 10;
+const TIDY_AFTER_SHAKE = 3;
 
 /**
  * Runs one room at a time: loads it, moves it and draws it. It knows nothing
@@ -396,6 +396,7 @@ export class HouseEngine {
 			room.after(i * 0.045, () => {
 				if (item.isRemoved || item.isHeld) return;
 				const { position } = room.slots[i];
+				item.wasCarried = false;
 				this.sound.pickUp();
 				void item.flyTo(position, room.facingFrom(position), { duration: 0.7, arc: 1.2 });
 			})

@@ -1,5 +1,6 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { ExtrudeGeometry, Group, Shape, TorusGeometry } from "three";
+import { placedByHand } from "../../achievements/scene";
 import { defineObject } from "../../engine/defineObject";
 import { vec } from "../../engine/math";
 import { createSteam } from "../../objects/steam";
@@ -63,7 +64,7 @@ export const ironingBoard = defineObject<IroningBoardOptions>((room, at, { cover
 		touch: [body, handle],
 		onTap: () => {
 			sound.fizz(0.16, 0.9);
-			if (room.figuresOn(top).some(({ position }) => tool.position.x - position.x < REACH)) room.achieve("perfectPressing");
+			if (placedByHand(room.figuresOn(top)).some(({ position }) => tool.position.x - position.x < REACH)) room.achieve("perfectPressing");
 			steam.puff(vec(tool.position.x - 0.3, y + height + 0.1, z + 0.1), { direction: vec(-0.8, 0.9, 0.3), amount: 9, size: 0.6 });
 			void tweens.run(0.5, (t) => (tool.position.y = y + height + Math.sin(t * Math.PI) * 0.18));
 		},

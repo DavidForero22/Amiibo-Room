@@ -2,6 +2,7 @@ import { Color, InstancedMesh, MeshBasicMaterial, Object3D, SphereGeometry, type
 import { defineObject } from "../../engine/defineObject";
 import { lerp, randomBetween, randomPick, vec } from "../../engine/math";
 import { weather } from "../../objects/weather/weather";
+import { stringLights } from "./stringLights";
 
 const PER_ROCKET = 90;
 const ROCKETS = 4;
@@ -66,6 +67,7 @@ export const fireworks = defineObject<{ box: number; paper: number }>((room, { x
 		touch: [crate, ...sticks],
 		onTap: () => {
 			if (!isBusy) room.achieve("grandFinale");
+			if (room.get(stringLights).isOn() && room.figures.length >= 10) room.achieve("rooftopParty");
 			fire();
 		},
 		onFrame: (dt) => {

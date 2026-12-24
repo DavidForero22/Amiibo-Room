@@ -76,7 +76,7 @@ export class Item {
 	/** Where it is flying to, which is already taken. */
 	heading?: Vector3;
 	wasThrown = false;
-	/** Somebody has picked it up since the room was opened. */
+	/** Somebody has picked it up since the room was opened or tidied. */
 	wasCarried = false;
 	/** Seconds it has been falling out of the room. */
 	outFor = 0;

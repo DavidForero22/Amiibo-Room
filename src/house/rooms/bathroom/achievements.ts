@@ -15,11 +15,15 @@ export const achievements = defineObject((room) => {
 	const tub = room.get(bathtub);
 	let sailing = 0;
 
+	room.onLeave(() => {
+		if (room.get(faucet).isRunning()) achieve("waterLeak", "bathroom");
+	});
 	room.every(0.3, () => {
 		const isFull = tub.fill() === 1;
-		if (isFull && room.itemsOf("duck").some(tub.holds)) achieve("duckAfloat");
+		// The duck starts in the tub
+		if (isFull && room.itemsOf("duck").some((duck) => duck.wasCarried && tub.holds(duck))) achieve("duckAfloat");
 		if (isFull && room.figures.filter(tub.holds).length >= 4) achieve("jacuzzi");
-		if (tub.isOpen() && room.get(faucet).isRunning() && room.get(mirror).isMisty()) achieve("sauna");
+		if (tub.isOpen() && room.get(faucet).isRunning() && room.get(mirror).isDrawnOn()) achieve("sauna");
 		const boats = tub.fill() > DEEP ? room.itemsOf("paper").filter(tub.holds) : [];
 		const hasSailor = boats.some((boat) => room.figures.some((figure) => figure.isUpright && isOnTopOf(room, figure, boat)));
 		sailing = hasSailor ? sailing + 1 : 0;

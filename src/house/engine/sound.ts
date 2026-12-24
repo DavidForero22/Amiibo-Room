@@ -157,6 +157,18 @@ export class Sound {
 		this.hiss({ frequency: 2600, focus: 0.5, volume, duration: seconds, attack: 0.05 });
 	}
 
+	/** A television with no signal. */
+	snow(seconds: number) {
+		this.hiss({ frequency: 3400, focus: 0.3, volume: 0.3, duration: seconds, attack: 0.01 });
+	}
+
+	/** A syllable of a language nobody speaks here. */
+	babble() {
+		const pitch = 150 * 2 ** (Math.floor(randomBetween(0, 7)) / 12);
+		this.tone({ frequency: pitch, to: pitch * randomBetween(0.8, 1.4), volume: 0.07, duration: 0.11, shape: "sawtooth", attack: 0.015 });
+		this.hiss({ frequency: randomBetween(600, 2100), focus: 5, volume: 0.09, duration: 0.09, attack: 0.015 });
+	}
+
 	/** Water going down a drain. */
 	gurgle() {
 		const pitch = randomBetween(170, 260);

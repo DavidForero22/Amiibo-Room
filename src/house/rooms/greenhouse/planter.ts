@@ -2,6 +2,7 @@ import { Group, SphereGeometry, Vector3 } from "three";
 import { defineObject } from "../../engine/defineObject";
 import { easeOutBack, lerp, vec } from "../../engine/math";
 import { buildTuft } from "../../objects/leaves";
+import type { Surface } from "../../engine/surfaces";
 
 /** Size of the plants after each watering. */
 const STAGES = [0.38, 0.62, 0.9];
@@ -17,6 +18,8 @@ interface PlanterOptions {
 }
 
 interface PlanterApi {
+	/** Where the pots are, with room for figures. */
+	top: Surface;
 	/** Above each plant. */
 	spots: readonly Vector3[];
 	/** Waters one of them. @returns true if it has just bloomed. */
@@ -31,6 +34,7 @@ export const planter = defineObject<PlanterOptions, PlanterApi>((room, { x, y, z
 	const timber = materials.matte(wood, { roughness: 0.55 });
 	const dark = materials.matte(legs, { roughness: 0.55 });
 	room.block([width, 0.14, 1.5], timber, [x, y + height - 0.07, z], { surface: "wood", corner: 0.02 });
+	const top = room.surfaces.at(-1)!;
 	room.block([width - 0.3, 0.08, 1.2], timber, [x, y + 0.45, z], { surface: "wood", corner: 0.02 });
 	for (const side of [-1, 1]) {
 		for (const edge of [-1, 1]) {
@@ -75,6 +79,7 @@ export const planter = defineObject<PlanterOptions, PlanterApi>((room, { x, y, z
 			for (const { plant, phase } of grown) plant.rotation.z = Math.sin(room.time * 3.1 + phase) * 0.07 * wind;
 		},
 		api: {
+			top,
 			spots: grown.map(({ plant }) => plant.position.clone().add(vec(0, 1.5, 0))),
 			sway: (amount) => (wind = amount),
 			water: (index) => {

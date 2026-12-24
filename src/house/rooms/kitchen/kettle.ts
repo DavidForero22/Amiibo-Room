@@ -32,7 +32,7 @@ export const kettle = defineObject<{ color: number }, Appliance>((room, at, { co
 	const mouth = vec(x - 0.62, y + 0.6, z + 0.18);
 	const outwards = vec(-0.85, 0.12, 0.5).normalize();
 
-	/** Figures the steam has reached while they stood. */
+	/** Figures somebody left there that the steam has reached while they stood. */
 	const blown = new Set<Item>();
 	/** Knocked over, or off the worktop. */
 	const isDown = ({ isFallen, position }: Item) => isFallen || position.y < y - 0.5;
@@ -42,7 +42,7 @@ export const kettle = defineObject<{ color: number }, Appliance>((room, at, { co
 			const { position, body, isGuided } = item;
 			const away = position.clone().sub(mouth).setY(0);
 			if (isGuided || Math.abs(position.y - y) > 0.8 || away.length() > REACH || away.dot(outwards) < 0) continue;
-			if (item.figure && item.isUpright) blown.add(item);
+			if (item.figure && item.wasCarried && item.isUpright) blown.add(item);
 			const push = body.mass() * randomBetween(0.9, 1.5);
 			body.applyImpulse(outwards.clone().multiplyScalar(push), true);
 		}

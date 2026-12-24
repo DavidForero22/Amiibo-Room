@@ -8,14 +8,9 @@ export const house = {
 	firstContact:
 		paper("a") + rays(66, 64, "b", 14) + disc(66, 64, 36, "a") + figure(68, 107, 1.72, { body: "p", hat: "ears", trim: "p" }) +
 		hand(49, 82, 0.85, "p", "k", "k", -8) + rect(6, 9, 46, 21, "k", 4) + shape("M36 29H48L54 39Z", "k") + times(3, (i) => disc(17 + i * 12, 19.5, 3, "p")),
-	houseOfCards:
-		paper("b") + rays(50, 112, "p", 16) +
-		shape("M16 106L32 66L38 68L22 108ZM84 106L68 66L62 68L78 108Z", "k") + at(20, 40, rect(-10, -14, 20, 28, "p", 2) + heart(0, 0, 0.6, "a"), 1, -18) +
-		at(80, 40, rect(-10, -14, 20, 28, "p", 2) + shape("M0 -8L6 0L0 8L-6 0Z", "a"), 1, 18) +
-		figure(50, 106, 1.2, { body: "a", face: "p" }) + figure(50, 60, 1.1, { body: "k", face: "p", hat: "crown", trim: "a", hasArmsUp: true, base: "a" }),
 	pyramid:
 		paper("a") + disc(76, 26, 13, "b") + shape("M50 12L104 104H-4Z", "b") + shape("M50 12L104 104H62Z", "p") + rect(0, 103, 100, 9, "k") +
-		[0, 1, 2].map((i) => figure(50, 104 - i * 29, 0.74, { body: i === 1 ? "k" : "a", base: i === 1 ? "a" : "k", hat: i === 2 ? "sprout" : "none", trim: "k" })).join(""),
+		[0, 1, 2, 3].map((i) => figure(50, 104 - i * 22, 0.56, { body: i % 2 ? "k" : "a", base: i % 2 ? "a" : "k", hat: i === 3 ? "sprout" : "none", trim: "k" })).join(""),
 	nothingHappened:
 		paper("p") + rect(0, 88, 100, 24, "a") + at(80, 27, rect(-14, -11, 28, 22, "k", 1) + rect(-10, -7, 20, 14, "b"), 1, 14) + stroke("M80 6V14", "k", 2) +
 		shape("M52 104Q54 90 72 90T94 104Z", "b") + stroke("M50 104H97", "k", 4) + figure(28, 104, 1.45, { body: "k", face: "b", hat: "cap", trim: "a" }) +

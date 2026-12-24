@@ -59,7 +59,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Televisión | Se enciende y se apaga. Muestra la hora |
+| Televisión | Se enciende y se apaga. Muestra la hora. A las 3:33 de la madrugada se enciende sola y, durante un minuto, sale otra cosa |
 | Neón del mando | Se enciende y se apaga (desde 3 figuras) |
 | Luz de la estantería | Se enciende y se apaga (desde 1 figura) |
 | Lámpara de pie | Se enciende y se apaga |

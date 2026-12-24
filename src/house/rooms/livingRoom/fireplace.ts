@@ -1,5 +1,6 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { BoxGeometry, LatheGeometry, MeshStandardMaterial, PointLight, Vector2 } from "three";
+import { placedByHand } from "../../achievements/scene";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween, vec } from "../../engine/math";
 import { createSparks } from "../../objects/sparks";
@@ -94,7 +95,7 @@ export const fireplace = defineObject<FireplaceOptions>((room, at, { plaster, br
 		touch: [...sides, beam, back],
 		onTap: () => {
 			heat = 1;
-			if (room.figuresOn(shelf).length >= 3) room.achieve("hearthWarmth");
+			if (placedByHand(room.figuresOn(shelf)).length >= 3) room.achieve("hearthWarmth");
 			sound.knock("wood", 5, "wood");
 			sound.fizz(0.12, 1.2);
 			for (const delay of [0.1, 0.25, 0.5]) room.after(delay, () => sound.crackle());

@@ -3,8 +3,8 @@ import { defineObject } from "../../engine/defineObject";
 import { randomBetween } from "../../engine/math";
 
 const RADIUS = 0.62;
-/** In radians per second: two quick taps. */
-const TOP_SPEED = 16;
+/** In radians per second: five quick taps. */
+const TOP_SPEED = 30;
 
 /** Old globe on a stand. Tap it and it spins until it tires. */
 export const globe = defineObject<{ wood: number; brass: number }>((room, { x, y, z }, { wood, brass }) => {

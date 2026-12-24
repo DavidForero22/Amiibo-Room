@@ -91,7 +91,7 @@ export const trunk = defineObject<TrunkOptions>((room, at, { color, wood, brass 
 					vec(randomBetween(-5, 5), randomBetween(-4, 4), randomBetween(-5, 5))
 				);
 				out.push(item);
-				if (out.length >= MAX_OUT) room.achieve("hoarder");
+				room.achieve("hoarder");
 				sound.pop();
 				await tweens.wait(0.28);
 			}

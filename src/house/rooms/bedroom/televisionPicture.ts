@@ -4,18 +4,19 @@ const { width: W, height: H } = SCREEN_SIZE;
 const BARS = ["#c8c0a8", "#c9b03a", "#3aa79c", "#3f9a4c", "#a8457c", "#b23a30", "#2c3f8f"];
 const FONT = "DotGothic16, monospace";
 
-export const drawScreen = (canvas: HTMLCanvasElement, isOn: boolean) => {
+/** `picture` draws what is on, or nothing if it is off. */
+export const drawScreen = (canvas: HTMLCanvasElement, picture?: (context: CanvasRenderingContext2D) => void) => {
 	const context = canvas.getContext("2d")!;
 	context.fillStyle = "#000";
 	context.fillRect(0, 0, W, H);
-	if (!isOn) return;
-	drawTestCard(context);
+	if (!picture) return;
+	picture(context);
 	context.fillStyle = "rgba(0,0,0,.24)";
 	for (let y = 0; y < H; y += 3) context.fillRect(0, y, W, 1);
 };
 
 /** Colour bars with the time. */
-const drawTestCard = (context: CanvasRenderingContext2D) => {
+export const drawTestCard = (context: CanvasRenderingContext2D) => {
 	BARS.forEach((color, i) => {
 		context.fillStyle = color;
 		context.fillRect((i * W) / BARS.length, 0, W / BARS.length + 1, H * 0.68);

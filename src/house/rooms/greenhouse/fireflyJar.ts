@@ -39,7 +39,7 @@ export const fireflyJar = defineObject<{ light: number; lid: number }>((room, { 
 		touch: [glass, cap],
 		onTap: () => {
 			isOut = !isOut;
-			if (isOut && room.lamps.every((lamp) => !lamp.on)) room.achieve("livingLights");
+			if (isOut && room.lamps.every((lamp) => lamp.works && !lamp.on)) room.achieve("livingLights");
 			sound.pop();
 			power.flicker(0.3);
 			[0, 0.12, 0.24].forEach((delay, i) => room.after(delay, () => sound.note(isOut ? 880 + i * 220 : 1320 - i * 220, 0.06)));

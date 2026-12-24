@@ -1,5 +1,5 @@
 import type { LiveRoom } from "../engine/LiveRoom";
-import { distanceOnFloor, isOnTopOf, tallestPile } from "./scene";
+import { distanceOnFloor, tallestPile } from "./scene";
 
 const NEXT_TO = 1;
 
@@ -11,14 +11,13 @@ export const watchRoom = (room: LiveRoom) => {
 		if (figures.length >= 30) achieve("fullHouse");
 		if (room.lamps.length && room.lamps.every((lamp) => lamp.on)) achieve("letThereBeLight", room.definition.title);
 
-		const sagas = new Map<string, number>();
-		for (const { figure } of figures) sagas.set(figure!.series, (sagas.get(figure!.series) ?? 0) + 1);
-		if (Math.max(0, ...sagas.values()) >= 10) achieve("bigFamily");
+		// Without strangers: some series are so big that ten of them meet by chance
+		const [first] = figures;
+		if (figures.length >= 10 && figures.every(({ figure }) => figure!.series === first.figure!.series)) achieve("bigFamily");
 
 		const resting = figures.filter((figure) => figure.isResting);
 		const standing = resting.filter((figure) => figure.isUpright);
-		if (standing.some((one) => standing.some((other) => isOnTopOf(room, one, other)))) achieve("houseOfCards");
-		if (tallestPile(room, standing) >= 3) achieve("pyramid");
+		if (tallestPile(room, standing) >= 4) achieve("pyramid");
 		const isTwin = standing.some((one, i) => standing.slice(i + 1).some((other) =>
 			(one.wasCarried || other.wasCarried) && one.figure!.character === other.figure!.character &&
 			Math.abs(one.position.y - other.position.y) < 0.2 && distanceOnFloor(one.position, other.position) < NEXT_TO

@@ -83,12 +83,12 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 	let way = lap * 0.12;
 	let left = 0;
 	let puffAt = 0;
-	/** Figures inside the track since the last lap started. */
+	/** Figures somebody left inside the track, there since the last lap started. */
 	let circled: Item[] = [];
-	const isCircled = ({ isResting, position }: Item) =>
-		isResting && Math.hypot(position.x - Math.min(Math.max(position.x, x - straight), x + straight), position.z - z) < radius - 0.2;
+	const isCircled = ({ isResting, wasCarried, position }: Item) =>
+		isResting && wasCarried && Math.hypot(position.x - Math.min(Math.max(position.x, x - straight), x + straight), position.z - z) < radius - 0.2;
 	const isInTheWay = (figure: Item) =>
-		figure.isResting && figure.isUpright && figure.position.y < y + 0.3 &&
+		figure.isResting && figure.wasCarried && figure.isUpright && figure.position.y < y + 0.3 &&
 		cars.some((car) => Math.hypot(car.position.x - figure.position.x, car.position.z - figure.position.z) < 0.35);
 	const pose = () => {
 		cars.forEach((car, i) => {
@@ -118,7 +118,7 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 			pose();
 			if (room.figures.some(isInTheWay)) room.achieve("levelCrossing");
 			if (Math.floor((lap * LAPS - left) / lap) > Math.floor(gone / lap)) {
-				if (circled.some((figure) => !figure.isRemoved && isCircled(figure))) room.achieve("stationMaster");
+				if (circled.filter((figure) => !figure.isRemoved && isCircled(figure)).length >= 3) room.achieve("stationMaster");
 				circled = room.figures.filter(isCircled);
 			}
 			if (room.time < puffAt) return;

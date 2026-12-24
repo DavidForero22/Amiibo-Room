@@ -38,7 +38,8 @@ interface MirrorOptions {
 }
 
 interface MirrorApi {
-	isMisty: () => boolean;
+	/** Somebody has drawn on the mist and it is still there. */
+	isDrawnOn: () => boolean;
 }
 
 /** It mists up with the bath. Tap it and a finger draws on the mist. `at` is its middle, on the wall. */
@@ -93,6 +94,7 @@ export const mirror = defineObject<MirrorOptions, MirrorApi>((room, at, { frame,
 	let next = 0;
 	let isDrawing = false;
 	let lastsUntil = 0;
+	const isDrawnOn = () => isDrawing || room.time < lastsUntil;
 	const draw = async (strokes: readonly Stroke[]) => {
 		isDrawing = true;
 		breathe();
@@ -124,9 +126,9 @@ export const mirror = defineObject<MirrorOptions, MirrorApi>((room, at, { frame,
 			if (!isDrawing) void draw(DRAWINGS[next++ % DRAWINGS.length]);
 		},
 		onFrame: (dt) => {
-			const isMisty = isDrawing || room.time < lastsUntil || room.get(bathtub).isRunning();
+			const isMisty = isDrawnOn() || room.get(bathtub).isRunning();
 			veil.opacity = approach(veil.opacity, isMisty ? 1 : 0, isMisty ? 2.4 : 0.7, dt);
 		},
-		api: { isMisty: () => veil.opacity > 0.6 },
+		api: { isDrawnOn },
 	};
 });

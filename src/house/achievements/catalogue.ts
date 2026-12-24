@@ -21,7 +21,6 @@ const gold = (goal = 1): Achievement => ({ rarity: "gold", goal });
 export const CATALOGUE = {
 	house: {
 		firstContact: bronze(),
-		houseOfCards: gold(),
 		pyramid: gold(),
 		nothingHappened: bronze(),
 		movingDay: bronze(),
@@ -51,18 +50,19 @@ export const CATALOGUE = {
 		lastGame: silver(),
 		cushionFort: silver(),
 		pyjamaParty: silver(),
+		unknownSignal: gold(),
 	},
 	kitchen: {
 		surpriseBreakfast: bronze(),
 		fullBreakfast: silver(),
 		rainOfBread: silver(20),
-		astronaut: gold(),
+		astronaut: gold(3),
 		coldHead: bronze(),
 		iceAge: silver(),
 		spinningPlate: bronze(),
 		ding: bronze(10),
 		steamHurricane: silver(),
-		waterLeak: bronze(),
+		waterLeak: bronze(2),
 		headChef: silver(),
 	},
 	bathroom: {
@@ -95,7 +95,7 @@ export const CATALOGUE = {
 		rooftopKing: gold(),
 		starCatcher: silver(),
 		outOfService: bronze(10),
-		goal: bronze(),
+		goal: bronze(5),
 		humanGoalkeeper: bronze(),
 		fullJukebox: bronze(3),
 		soundtrack: silver(),
@@ -129,7 +129,7 @@ export const CATALOGUE = {
 	},
 	attic: {
 		whatsInside: bronze(),
-		hoarder: silver(),
+		hoarder: silver(30),
 		ballerina: bronze(),
 		stationMaster: gold(),
 		levelCrossing: silver(),

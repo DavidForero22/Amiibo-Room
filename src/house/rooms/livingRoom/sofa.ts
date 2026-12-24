@@ -1,5 +1,6 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { Group } from "three";
+import { placedByHand } from "../../achievements/scene";
 import { defineObject } from "../../engine/defineObject";
 import { randomBetween, vec } from "../../engine/math";
 
@@ -49,7 +50,7 @@ export const sofa = defineObject<{ color: number; legs: number }>((room, at, { c
 			sound.pop();
 			void tweens.run(0.7, (t) => (springs.scale.y = 1 + Math.sin(t * Math.PI * 4) * 0.3 * (1 - t)));
 			const sitting = room.items.filter((item) => !item.isGuided && isSitting(item.position));
-			if (sitting.filter(({ figure }) => figure).length >= 3) room.achieve("springs");
+			if (placedByHand(sitting.filter(({ figure }) => figure)).length >= 3) room.achieve("springs");
 			for (const item of sitting) {
 				item.launch(vec(0, randomBetween(6.5, 8.5), 0), vec(0, randomBetween(-1, 1), 0));
 			}
