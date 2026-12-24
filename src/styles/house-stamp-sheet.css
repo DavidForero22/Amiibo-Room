@@ -1,0 +1,707 @@
+/* The achievements: a sheet of stamps on old paper. */
+
+.house-achievements {
+    --sheet-ink: #2b1a28;
+    --sheet-paper: #f6ead0;
+    --sheet-card: #fffaf0;
+    --sheet-red: #df4b2c;
+    --sheet-dark-red: #a83219;
+
+    width: min(1400px, calc(100vw - 32px));
+    height: min(980px, calc(100dvh - 32px));
+    overflow: visible;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--sheet-ink);
+    line-height: 1.4;
+    transform-origin: 100% 50%;
+}
+
+.house-achievements > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 10px 20px 18px;
+    border-radius: inherit;
+    background: url("../house/achievements/stamps/age.webp") 0 0 / 100% 100%, var(--sheet-paper);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.6);
+}
+
+/* It comes from the side of its button, like a paper pushed over the table */
+.house-achievements[open] {
+    animation: sheet-in 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.house-achievements[open]::backdrop {
+    animation: sheet-shade 320ms ease-out;
+}
+
+.house-achievements[data-leaving] {
+    animation: sheet-out 300ms cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+
+.house-achievements[data-leaving]::backdrop {
+    animation: sheet-unshade 300ms ease-in-out forwards;
+}
+
+@keyframes sheet-in {
+    from {
+        opacity: 0;
+        transform: var(--sheet-away, translate(70px, 18px) rotate(1.4deg) scale(0.93));
+    }
+    45% {
+        opacity: 1;
+    }
+}
+
+@keyframes sheet-out {
+    35% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: var(--sheet-away, translate(70px, 18px) rotate(1.4deg) scale(0.93));
+    }
+}
+
+@keyframes sheet-shade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sheet-unshade {
+    to {
+        opacity: 0;
+    }
+}
+
+.house .house-achievements button {
+    padding: 0;
+    background: none;
+}
+
+.house .house-achievements button:disabled {
+    cursor: default;
+}
+
+.house .house-achievements button:focus-visible {
+    outline-color: #2a8a6a;
+    outline-offset: 2px;
+}
+
+/* ---- Header ---- */
+
+.house-achievements header {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.house-achievements h2 {
+    margin: 0;
+    color: var(--sheet-red);
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 850;
+    font-stretch: 125%;
+    line-height: 1;
+    text-shadow: 1.5px -1px 0 #f3b233;
+}
+
+.house-achievements header > p {
+    margin-right: auto;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sheet-order {
+    display: flex;
+    gap: 2px;
+}
+
+.house .sheet-order button,
+.house .sheet-filters > button {
+    min-height: 44px;
+    padding: 0 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.house .sheet-order button {
+    border-block: 3px solid transparent;
+    transition: border-color 150ms;
+}
+
+.house .sheet-order button[aria-pressed="true"] {
+    border-bottom-color: var(--sheet-red);
+}
+
+.house .sheet-order .sheet-direction {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 196px;
+    color: var(--sheet-dark-red);
+}
+
+.sheet-direction svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    transition: transform 250ms var(--ease-out);
+}
+
+.sheet-direction[data-descending] svg {
+    transform: scaleY(-1);
+}
+
+.house .sheet-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+.sheet-close svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* ---- Filters ---- */
+
+.sheet-filters {
+    position: relative;
+}
+
+.house .sheet-filters > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 230px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px var(--sheet-ink);
+}
+
+.house .sheet-filters > button[data-on] {
+    background: var(--sheet-ink);
+    color: var(--sheet-paper);
+}
+
+.sheet-filters > button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sheet-filters > button svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    transition: transform 200ms var(--ease-out);
+}
+
+.sheet-filters > button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.sheet-filters > div {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 430px;
+    padding: 16px 18px 8px;
+    border-radius: 10px;
+    background: var(--sheet-card);
+    box-shadow: 0 0 0 2px var(--sheet-ink), 0 14px 34px rgb(0 0 0 / 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.96);
+    transform-origin: 88% 0;
+    transition: opacity 130ms ease-in, transform 130ms ease-in, visibility 0s 130ms;
+}
+
+.sheet-filters > div[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 160ms ease-out, transform 240ms var(--ease-out);
+}
+
+.sheet-filters h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.sheet-filters div + h3 {
+    margin-top: 14px;
+}
+
+.sheet-rarities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.house .sheet-rarities button {
+    min-height: 44px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px var(--rarity);
+    font-weight: 700;
+}
+
+.house .sheet-rarities button[aria-pressed="true"] {
+    background: var(--rarity);
+}
+
+.sheet-rarities i {
+    font-size: 0.875rem;
+    font-style: normal;
+    letter-spacing: -1px;
+}
+
+.sheet-places {
+    display: grid;
+    grid-template: repeat(7, auto) / 1fr 1fr;
+    grid-auto-flow: column;
+    gap: 0 10px;
+    margin-inline: -8px;
+}
+
+.house .sheet-places button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.house .sheet-places button[aria-pressed="true"] {
+    background: var(--sheet-ink);
+    color: var(--sheet-paper);
+}
+
+.sheet-places i {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+}
+
+.sheet-places small {
+    margin-left: auto;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.house .sheet-clear {
+    display: block;
+    min-height: 44px;
+    margin: 6px auto 0;
+    padding: 0 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sheet-filters button:disabled {
+    opacity: 0.42;
+}
+
+/* ---- Stamps ---- */
+
+.sheet-area {
+    display: grid;
+    flex: 1;
+    place-content: center;
+    min-height: 0;
+    margin-top: 10px;
+}
+
+.sheet-area[data-scrolls] {
+    display: block;
+    margin-inline: -8px;
+    overflow: hidden auto;
+    scrollbar-color: #b9a37c transparent;
+    scrollbar-width: thin;
+}
+
+.sheet-stamps {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--width));
+}
+
+.sheet-area[data-scrolls] .sheet-stamps {
+    width: max-content;
+    margin: auto;
+}
+
+/* Dark behind the stamps: it is what shows through the bites, and the hole they leave */
+.house .house-achievements .sheet-cell {
+    position: relative;
+    z-index: 0;
+    display: block;
+    width: var(--width);
+    background: #1b1414;
+    /* On going away it drops at once under the next one, but not under the rest until it has shrunk */
+    transition: z-index 400ms steps(2, start);
+}
+
+.house .sheet-cell[aria-disabled] {
+    cursor: default;
+}
+
+/* The one that grows does not cover the ones around it */
+.sheet-cell > span {
+    display: block;
+    pointer-events: none;
+    transition: transform 200ms var(--ease-out);
+}
+
+.sheet-cell[data-away] > span {
+    visibility: hidden;
+}
+
+.sheet-face {
+    display: block;
+    width: 100%;
+    aspect-ratio: 120 / 152;
+}
+
+.house .house-achievements .sheet-cell:focus-visible {
+    z-index: 4;
+    transition-duration: 0s;
+}
+
+.sheet-cell:focus-visible > span {
+    transform: scale(var(--zoom));
+}
+
+@media (hover: hover) {
+    .house .house-achievements .sheet-cell:hover {
+        z-index: 4;
+        transition-duration: 0s;
+    }
+
+    .sheet-cell:hover > span {
+        transform: scale(var(--zoom));
+        filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.5));
+    }
+}
+
+.sheet-none {
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.house .sheet-none button {
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ---- What a stamp is ---- */
+
+.sheet-tip {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    width: max-content;
+    max-width: 270px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--sheet-card);
+    box-shadow: 0 0 0 2px var(--sheet-ink), 0 8px 20px rgb(0 0 0 / 0.4);
+    line-height: 1.35;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.95);
+    transition: opacity 100ms, transform 100ms, visibility 0s 100ms;
+}
+
+.sheet-tip[data-above] {
+    transform: translateY(6px) scale(0.95);
+}
+
+.sheet-tip[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 150ms ease-out, transform 220ms var(--ease-out);
+}
+
+.sheet-tip > * {
+    display: block;
+}
+
+.sheet-tip strong {
+    font-size: 1.05rem;
+}
+
+/* ---- A stamp up close ---- */
+
+.sheet-detail {
+    position: absolute;
+    z-index: 9;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+}
+
+.sheet-detail[data-returning] {
+    pointer-events: none;
+}
+
+.sheet-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background: rgb(13 10 12 / 0.72);
+}
+
+.sheet-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 30px;
+    width: min(640px, 100%);
+    padding: 30px;
+}
+
+.sheet-card-paper {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    background: url("../house/achievements/stamps/age.webp") 0 0 / 100% 100%, var(--sheet-paper);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.6);
+}
+
+.sheet-big {
+    position: relative;
+    grid-row: span 2;
+    transform-origin: 0 0;
+}
+
+.sheet-big .house-stamp {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sheet-words {
+    position: relative;
+}
+
+.sheet-words h3 {
+    margin: 0 0 10px;
+    padding-right: 30px;
+    font-size: 1.75rem;
+    font-weight: 850;
+    line-height: 1.08;
+}
+
+.sheet-words dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    margin: 16px 0 0;
+}
+
+.sheet-words dt {
+    color: #6a4b3a;
+}
+
+.sheet-words dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.sheet-card nav {
+    position: relative;
+    display: flex;
+    align-self: end;
+    gap: 8px;
+}
+
+.house .house-achievements .sheet-card nav button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 6px;
+    background: var(--sheet-ink);
+    color: var(--sheet-paper);
+    font-weight: 700;
+}
+
+.sheet-card nav button:disabled {
+    opacity: 0.35;
+}
+
+.sheet-card > .sheet-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+@media (hover: hover) {
+    .house .house-achievements .sheet-close:hover,
+    .house .house-achievements .sheet-places button:not(:disabled, [aria-pressed="true"]):hover {
+        background: rgb(43 26 40 / 0.1);
+    }
+}
+
+/* ---- Narrow screens ---- */
+
+@media (max-width: 1052px) {
+    .house-achievements header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    .sheet-order {
+        order: 1;
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .house-achievements {
+        /* From below, where the thumb is */
+        --sheet-away: translateY(70px) scale(0.97);
+
+        width: calc(100vw - 12px);
+        height: calc(100dvh - 12px);
+        max-width: none;
+        max-height: none;
+        transform-origin: 50% 100%;
+    }
+
+    .house-achievements > div {
+        padding: 8px 12px 12px;
+    }
+
+    .house-achievements header {
+        gap: 2px 8px;
+    }
+
+    .house-achievements h2 {
+        font-size: clamp(1.05rem, 10vw - 1rem, 1.35rem);
+    }
+
+    .house-achievements header > p {
+        font-size: 0.95rem;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    /* A much longer word */
+    .house-achievements h2:lang(en) {
+        grid-column: 1 / 3;
+        font-size: 1.3rem;
+        font-stretch: 100%;
+    }
+
+    .house-achievements h2:lang(en) + p {
+        grid-area: 2 / 1 / auto / 3;
+        line-height: 1.2;
+    }
+
+    .house-achievements h2:lang(en) ~ :is(.sheet-filters, .sheet-close) {
+        grid-row: 1 / 3;
+        align-self: center;
+    }
+
+    .sheet-order {
+        justify-content: space-between;
+        gap: 0;
+        font-size: 0.95rem;
+    }
+
+    .house .sheet-order button {
+        padding: 0 6px;
+    }
+
+    .house .sheet-order .sheet-direction {
+        justify-content: center;
+        width: 44px;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .sheet-direction span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .sheet-filters {
+        position: static;
+    }
+
+    .house .sheet-filters > button {
+        gap: 4px;
+        max-width: 104px;
+        padding: 0 8px 0 10px;
+        font-size: 0.95rem;
+    }
+
+    .sheet-filters > div {
+        top: 50px;
+        right: 0;
+        left: 0;
+        width: auto;
+        max-height: calc(100dvh - 90px);
+        padding: 12px 14px 6px;
+        overflow: auto;
+        font-size: 0.95rem;
+    }
+
+    .sheet-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 22px;
+    }
+
+    .sheet-big {
+        grid-row: auto;
+        width: 176px;
+        margin: auto;
+    }
+
+    .sheet-words h3 {
+        padding-right: 0;
+        font-size: 1.5rem;
+    }
+}
+
+/* A phone on its side */
+@media (max-height: 520px) {
+    .sheet-filters > div {
+        max-height: calc(100dvh - 90px);
+        overflow: auto;
+    }
+
+    .sheet-card {
+        grid-template-columns: 150px minmax(0, 1fr);
+        padding: 18px;
+    }
+}

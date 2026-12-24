@@ -51,7 +51,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 - **Mudanza:** al soltar una figura sobre una puerta abierta, se va a vivir al otro cuarto. Caben 30 por habitación, y en el exterior no vive ninguna.
 - **Objetos sueltos:** se cogen y se lanzan igual que las figuras. Al tocarlos, saltan.
 - **Teclado:** los objetos y las puertas son también botones, y las figuras se mueven con las flechas.
-- **Botones:** «Ordenar» coloca las figuras por saga, «Sacudir» sacude el cuarto, «Sonido» lo activa o lo silencia, «Logros» abre la [lista de logros](logros.md) y «Opciones», el idioma, las animaciones, la calidad gráfica, el tiempo de tu zona y los datos.
+- **Botones:** «Ordenar» coloca las figuras por saga, «Sacudir» sacude el cuarto, «Sonido» lo activa o lo silencia, «Logros» abre el [pliego de logros](logros.md) y «Opciones», el idioma, las animaciones, la calidad gráfica, el tiempo de tu zona y los datos.
 
 ## Dormitorio
 

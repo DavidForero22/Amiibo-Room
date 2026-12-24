@@ -25,7 +25,7 @@ const AchievementNotice: React.FC<Props> = ({ id, onDone }) => {
 		<div className="house-won" role="status">
 			{id && (
 				<div key={id}>
-					<AchievementIcon id={id} isWon />
+					<AchievementIcon id={id} />
 					<p>
 						<span>{t("house.achievements.won")}</span>
 						<strong>{t(`house.achievements.list.${id}.name`)}</strong>

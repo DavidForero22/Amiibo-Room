@@ -1,11 +1,11 @@
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS, placeOf, type AchievementId, type Rarity } from "../catalogue";
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS, numberOf, placeOf, type AchievementId, type Rarity } from "../catalogue";
 import { DRAWINGS, INKS } from ".";
 import age from "./age.webp";
 import { star, times, type Ink } from "./ink";
 import specks from "./specks.webp";
 
 /** The colour of the frame and how many stars go with it. */
-const RARITIES: Record<Rarity, { frame: string; stars: number }> = {
+export const RARITIES: Record<Rarity, { frame: string; stars: number }> = {
 	bronze: { frame: "#d08a55", stars: 1 },
 	silver: { frame: "#b3c3e6", stars: 2 },
 	gold: { frame: "#f0b730", stars: 3 },
@@ -16,6 +16,21 @@ const RARITIES: Record<Rarity, { frame: string; stars: number }> = {
 export const STAMP = { width: 120, height: 152 };
 
 const FONT = `font-family="'Anybody Variable', system-ui, sans-serif" font-weight="850" font-size="17"`;
+
+/** All the stamps already printed, in the order of their numbers. Made by `npm run stamps`: see scripts/stampSheet.mjs. */
+export { default as SHEET_URL } from "./sheet.webp";
+
+export const SHEET_COLUMNS = 14;
+
+/** Where a stamp is on that sheet, as a background as big as the stamp. */
+export const sheetPosition = (id: AchievementId) => {
+	const index = ACHIEVEMENT_IDS.indexOf(id);
+	const rows = Math.ceil(ACHIEVEMENT_IDS.length / SHEET_COLUMNS);
+	return {
+		backgroundSize: `${SHEET_COLUMNS * 100}% ${rows * 100}%`,
+		backgroundPosition: `${((index % SHEET_COLUMNS) / (SHEET_COLUMNS - 1)) * 100}% ${(Math.floor(index / SHEET_COLUMNS) / (rows - 1)) * 100}%`,
+	};
+};
 
 /** From one bite of the edge to the next, and the radius of each. */
 const GAP = 8;
@@ -31,8 +46,6 @@ const EDGE = (() => {
 	const { width, height } = STAMP;
 	return `M0 0${side(width, 1, 0)}${side(height, 0, 1)}${side(width, -1, 0)}${side(height, 0, -1)}Z`;
 })();
-
-const numberOf = (id: AchievementId) => ACHIEVEMENT_IDS.indexOf(id) + 1;
 
 /** The four ways to lay the same texture, so that two stamps side by side do not wear alike. */
 const TURNS = ["", "rotate(180 60 76)", "translate(120 0) scale(-1 1)", "translate(0 152) scale(1 -1)"];
@@ -84,17 +97,15 @@ export const drawStamp = (id: AchievementId, uid: string) => {
 	);
 };
 
-/** One that is still to be won: not printed yet, with a padlock. */
-export const drawLockedStamp = (id: AchievementId, uid: string) => {
-	const number = numberOf(id);
-	return cut(
-		uid,
-		`<rect width="${STAMP.width}" height="${STAMP.height}" fill="#54432f"/>` +
-			`<rect x="9" y="9" width="102" height="134" fill="none" stroke="#7a6249" stroke-width="2"/>` +
-			`<path d="M46 66V55a14 14 0 0 1 28 0V66" fill="none" stroke="#9a7f62" stroke-width="7"/>` +
-			`<rect x="37" y="64" width="46" height="35" rx="4" fill="#9a7f62"/>` +
-			`<circle cx="60" cy="78" r="5" fill="#54432f"/><path d="M58 79h4v11h-4Z" fill="#54432f"/>` +
-			`<text x="60" y="133" text-anchor="middle" fill="#9a7f62" ${FONT}>${number}</text>` +
-			`<g opacity=".16">${drawSpecks(number)}</g>${drawAge(number)}`
+/** One that is still to be printed: only its number and its stars. Without them, its place is free. */
+export const drawBlankStamp = (number: number, stars = 0) => {
+	const isFree = stars === 0;
+	const ink = isFree ? "#bfa878" : "#8d7550";
+	const { width, height } = STAMP;
+	return (
+		`<path d="${EDGE}" fill="${isFree ? "#f3e8cd" : "#e6d5ae"}"/>` +
+		`<rect x="9" y="9" width="${width - 18}" height="${height - 18}" fill="none" ${isFree ? `stroke="#c4ae83" stroke-width="2" stroke-dasharray="6 5"` : `stroke="#a48c62" stroke-width="1.5"`}/>` +
+		`<text x="60" y="${isFree ? 88 : 84}" text-anchor="middle" fill="${ink}" ${FONT} style="font-size:34px">${number}</text>` +
+		times(stars, (i) => star(60 + (i - (stars - 1) / 2) * 14, 126, 6.4, "k")).replaceAll("var(--k)", ink)
 	);
 };

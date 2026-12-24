@@ -152,16 +152,26 @@ export type Place = keyof typeof CATALOGUE;
 
 export type AchievementId = { [P in Place]: keyof (typeof CATALOGUE)[P] }[Place];
 
-const PLACES = Object.keys(CATALOGUE) as Place[];
+export const PLACES = Object.keys(CATALOGUE) as Place[];
 
 export const placeOf = (id: AchievementId) => PLACES.find((place) => id in CATALOGUE[place])!;
 
 export const ACHIEVEMENTS = Object.assign({}, ...Object.values(CATALOGUE)) as Record<AchievementId, Achievement>;
 
-export const ACHIEVEMENT_IDS = Object.keys(ACHIEVEMENTS) as AchievementId[];
-
 /** Won with all the others. */
 export const LAST_ONE = "toyPlatinum" satisfies AchievementId;
+
+/** In the order of their numbers. */
+export const ACHIEVEMENT_IDS: readonly AchievementId[] = [
+	...(Object.keys(ACHIEVEMENTS) as AchievementId[]).filter((id) => id !== LAST_ONE), LAST_ONE,
+];
+
+/** How many there will be. The last one already has the last number, and the free ones wait before it. */
+export const TOTAL = 100;
+
+export const numberOf = (id: AchievementId) => (id === LAST_ONE ? TOTAL : ACHIEVEMENT_IDS.indexOf(id) + 1);
+
+export const FREE_NUMBERS = Array.from({ length: TOTAL - ACHIEVEMENT_IDS.length }, (_, i) => ACHIEVEMENT_IDS.length + i);
 
 /**
  * Something that counts for an achievement has happened. Without a `step`,

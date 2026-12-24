@@ -25,7 +25,7 @@ export const house = {
 		figure(28, 92, 1.15, { body: "a", hat: "sprout", trim: "k", hasArmsUp: true }) + shape("M6 64H50L47 98H9Z", "k") + shape("M9 67H47L44.5 95H11.5Z", "a") +
 		rect(24, 67, 8, 28, "p") + disc(16, 100, 5, "p") + disc(40, 100, 5, "p"),
 	nomad:
-		paper("a") + times(5, (i) => at(10 + i * 20, 24, rect(-7, -16, 14, 26, "k", 1) + rect(-5, -14, 10, 22, i < 3 ? "b" : "p") + disc(3, -2, 1.2, "k"))) +
+		paper("a") + times(5, (i) => at(10 + i * 20, 24, rect(-7, -16, 14, 26, "k", 1) + rect(-5, -14, 10, 22, "b") + disc(3, -2, 1.2, "k"))) +
 		shape("M0 78Q50 58 100 78V112H0Z", "p") + stroke("M22 92L74 52", "k", 3.4) + figure(42, 106, 1.4, { body: "k", face: "p", hat: "bun", trim: "b" }) +
 		disc(77, 56, 13, "b") + shape("M71 47L74 36L79 43L85 37L84 48Z", "b") + disc(72, 53, 2.2, "a") + disc(82, 57, 2.2, "a") + disc(75, 62, 2.2, "a"),
 	fullHouse:

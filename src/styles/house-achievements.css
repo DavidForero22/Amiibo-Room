@@ -1,91 +1,9 @@
-/* Achievements of the house: the list and the notice. A plain look, until they have their own. */
+/* A stamp, and the notice of having won one. The sheet with all of them is in house-stamp-sheet.css. */
 
 .house-stamp {
     flex: none;
     width: 78px;
     height: 99px;
-}
-
-/* ---- List ---- */
-
-.house-achievements {
-    width: min(860px, calc(100vw - 32px));
-}
-
-.house-achievements > div {
-    padding-top: 0;
-}
-
-.house-achievements header {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 4px 16px;
-    margin: 0 -24px;
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--house-line);
-    background: var(--house-panel);
-}
-
-.house-achievements :is(h2, p) {
-    margin: 0;
-}
-
-.house-achievements header button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    background: none;
-}
-
-.house-achievements header svg {
-    width: 26px;
-    height: 26px;
-}
-
-.house-achievements header p {
-    font-weight: 600;
-}
-
-.house-achievements progress {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 8px;
-    accent-color: var(--house-go);
-}
-
-.house-achievements small {
-    color: var(--house-ink-soft);
-    font-size: 0.85rem;
-    font-weight: 400;
-}
-
-.house-achievements ul {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    gap: 14px 24px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.house-achievements li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.house-achievements li p {
-    display: grid;
-    line-height: 1.35;
-}
-
-.house-achievements li[data-locked] {
-    color: var(--house-ink-soft);
 }
 
 /* ---- Notice ---- */

@@ -1,14 +1,16 @@
 # Logros de la casa
 
-Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
+Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
 
-**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección; el diseño del menú y del aviso es provisional.
+**98 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. El diseño del aviso es provisional.
 
 **Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
 
 ## Cómo funciona
 
-- **Menú:** el botón «Logros», junto a «Sacudir». Es una sola lista: primero los conseguidos, del más reciente al más antiguo, y después los bloqueados, de los que solo se ve el lugar.
+- **Menú:** el botón «Logros» abre un pliego con 100 sellos. Al pasar el cursor por uno sale su nombre y cómo se consigue; al pulsarlo, se arranca de la hoja para verlo en grande. De los bloqueados solo se dicen la dificultad y el lugar.
+- **Orden:** por nombre, fecha, dificultad o ubicación, en los dos sentidos. Por nombre y por fecha, los bloqueados van al final. De entrada salen primero los más recientes.
+- **Filtros:** por dificultad y por ubicación. El platino no tiene filtro, porque es uno solo.
 - **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. No forma parte de la exportación de la colección, y borrar la colección no los borra.
 - **Pruebas:** al usar figuras del panel de desarrollo, los logros se ven pero no se guardan hasta recargar.
 
@@ -22,17 +24,19 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve el l
 | Los de un cuarto | El propio objeto o `achievements.ts` en la carpeta del cuarto |
 | Los de la casa (días, mudanzas, puertas) | `src/house/ui/useHouseAchievements.ts` |
 | Sellos | Los dibujos, por cuartos, en `src/house/achievements/stamps/`; el sello, en `stamp.ts` y las piezas comunes en `ink.ts` |
-| Aviso y menú (provisionales) | `AchievementNotice.tsx` y `Achievements.tsx` en `src/house/ui/`, con `src/styles/house-achievements.css` |
+| Menú | `src/house/ui/Achievements.tsx` y sus piezas en `src/house/ui/stampSheet/`, con `src/styles/house-stamp-sheet.css` |
+| Aviso (provisional) | `src/house/ui/AchievementNotice.tsx`, con `src/styles/house-achievements.css` |
 
-Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, dibuja su sello y llama a `room.achieve("id")` donde ocurra.
+Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, dibuja su sello, llama a `room.achieve("id")` donde ocurra y ejecuta `npm run stamps`.
 
 ### Los sellos
 
 - **Conseguido:** el sello enseña su dibujo. El color del marco y las estrellas dicen la rareza: una estrella para bronce, dos para plata, tres para oro y cuatro para platino.
-- **Bloqueado:** el sello está sin imprimir, con un candado. Solo se ve su número.
+- **Bloqueado:** el sello está sin imprimir. Solo se ven su número y sus estrellas.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
 - **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
-- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes.
+- **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes. «Platino de juguete» es siempre el 100; los números libres antes de él (98 y 99) son huecos para logros futuros.
+- **La hoja:** el menú no dibuja los sellos uno a uno, porque con muchos se atasca: usa `stamps/sheet.webp`, con todos ya impresos. **Hay que rehacerla con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso y el sello en grande sí se dibujan al momento.
 
 ### Cómo se han interpretado
 
