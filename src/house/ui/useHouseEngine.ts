@@ -5,7 +5,7 @@ import type { Achieve } from "../achievements/catalogue";
 import { watchRoom } from "../achievements/everywhere";
 import type { RoomDefinition } from "../engine/defineRoom";
 import type { Figure } from "../engine/figures/figure";
-import { HouseEngine, type Carry } from "../engine/HouseEngine";
+import { HouseEngine, type Carry, type TapHeld } from "../engine/HouseEngine";
 import type { GameControls } from "../engine/input/game";
 import type { GestureRequest } from "../engine/input/Gesture";
 import type { Tappable } from "../engine/LiveRoom";
@@ -101,6 +101,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 	const [message, setMessage] = useState("");
 	const [notice, setNotice] = useState<string | null>(null);
 	const [tagged, setTagged] = useState<Figure | null>(null);
+	const [tapHeld, setTapHeld] = useState<TapHeld | null>(null);
 	const [gesture, setGesture] = useState<GestureRequest | null>(null);
 	const [game, setGame] = useState<GameControls | null>(null);
 	const [screen, setScreen] = useState<Screen | null>(null);
@@ -254,6 +255,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			quality.current = lowerQuality(current?.quality ?? "medium");
 			// A gift that was being opened will not end
 			setGesture(null);
+			setTapHeld(null);
 			setGame(null);
 			setScreen(null);
 			setIsPresenting(false);
@@ -304,6 +306,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 						onGesture: setGesture,
 						onGestureProgress: (progress) =>
 							gestureButton.current?.style.setProperty("--progress", String(progress)),
+						onTapHold: setTapHeld,
 						onGame: setGame,
 						onScreen: setScreen,
 						onReveal: setRevealed,
@@ -412,7 +415,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 
 	return {
 		engine, definition, status, retry, travel, goToDoor, receiveParcel, openParcel, isPresenting, skipScene, isSkipping, announce, confirm, isDark, trip, endTrip,
-		objects, shown, message, notice, tagged, gesture, game, screen, revealed, handled,
+		objects, shown, message, notice, tagged, tapHeld, gesture, game, screen, revealed, handled,
 	};
 };
 

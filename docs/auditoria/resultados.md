@@ -39,3 +39,51 @@ Revisada el 2026-12-24 sobre el commit `6aa2778`, leyendo el código y con la we
 - **S3.** Acceso seguro al almacenamiento, con aviso de que no se guardará nada.
 - **S4.** Al importar, las imágenes que no son del proyecto AmiiboAPI se cambian por las suyas.
 - **S5.** Corregir los avisos de terceros y «trece habitaciones».
+
+## Fase 2. Accesibilidad
+
+Revisada el 2026-12-24 sobre el commit `84ccd0c`, con la web compilada: axe-core (WCAG 2.2 A y AA) en 15 estados, pulsaciones reales de teclado, contraste calculado, 320 px, zoom al 400 %, espaciado de texto y contraste alto. La tabla recoge lo que se encontró; las nueve soluciones ya están aplicadas.
+
+Sin comprobar: NVDA, VoiceOver, WAVE y un móvil real. Los anuncios se han visto en el HTML, no se han escuchado.
+
+| ID | Estado | Evidencia | Acción |
+|---|---|---|---|
+| ACC-01 | ✅ | Proyecto personal sin ventas: probablemente sin obligación legal. AA es un compromiso propio | — |
+| ACC-02 | ❌ | No hay declaración de accesibilidad | Escribirla (S9) |
+| ACC-03 | ➖ | La web no ofrece documentos para leer; la exportación es una copia de datos | — |
+| 1.1.1, 1.3.x, 4.1.2 | ✅ | axe no encuentra fallos: nombres, encabezados, listas y ventanas correctos | — |
+| 1.3.4 Orientación | ✅ | Funciona en vertical y en horizontal | — |
+| 1.4.2 Audio | ✅ | El botón Sonido silencia todo, pero no se recuerda al volver | Recordarlo (S8) |
+| 1.4.3 Contraste | ⚠️ | Texto general 9:1 o más. Fallan el número de los sellos sin conseguir (3,02:1 a unos 18 px) y los «?» del cuaderno (3,39:1) | Oscurecerlos (S3) |
+| 1.4.11 Contraste no textual | ⚠️ | Foco 13:1 sobre los paneles. El foco verde de Logros queda en 2,93:1 sobre los sellos sin conseguir | Oscurecerlo (S3) |
+| 1.4.4 / 1.4.12 Tamaño y espaciado | ✅ | Con el espaciado ampliado no se corta nada en el cuarto ni en Opciones | — |
+| 1.4.10 Reflujo | ❌ | A 320 px de ancho va bien. A 320 × 256 (zoom al 400 %), Logros y Opciones quedan tapados por el cajón y la cuenta atrás pisa la ayuda | Recolocar en pantallas bajas (S5) |
+| 2.1.1 / 2.1.2 Teclado | ✅ | Elegir, coger, mover, soltar, guardar, puertas, paquete, mapa y ventanas, sin trampas | — |
+| 2.1.4 Atajos de una tecla | ❌ | O, S, N, L, P, M, C y los de Opciones no se pueden desactivar. «Mostrar las teclas» solo las oculta | Opción para apagarlos (S1) |
+| 2.2.2 Movimiento | ⚠️ | «Reducir animaciones» quita casi todo, pero la lluvia y la nieve siguen cayendo | Detenerlas (S7) |
+| 2.3.1 Destellos | ✅ | Por lectura del código: nada pasa de 3 por segundo | — |
+| 2.4.2 / 3.1.1 Título e idioma | ✅ | Cambian al elegir idioma | — |
+| 2.4.3 Orden del foco | ⚠️ | Orden lógico. El foco se pierde al salir del juego y al cancelar una pregunta de Opciones | Devolverlo (S4) |
+| 2.4.7 / 2.4.11 Foco visible | ⚠️ | Visible en todo el recorrido, salvo tapado por el cajón al 400 % | S5 |
+| 2.5.3 Etiqueta en el nombre | ❌ | El botón del mapa abierto y las habitaciones no incluyen el texto que se ve. En los botones de cerrar es solo la pista «Esc» | Corregir nombres (S2) |
+| 2.5.7 Arrastre | ❌ | Con ratón o dedo, colocar una figura y recorrer el cuarto en el móvil exigen arrastrar. El teclado no cuenta como alternativa | Modo de mover tocando (S6) |
+| 2.5.8 Tamaño del objetivo | ✅ | Ningún botón por debajo de 24 px | — |
+| 3.3.1 Errores | ✅ | Importar un archivo inválido lo explica y lo anuncia | — |
+| 4.1.3 Mensajes de estado | ✅ | Paquete, figura, logro y cuarto se anuncian sin mover el foco | — |
+| Contraste alto de Windows | ✅ | Opciones se lee bien, con los controles marcados | — |
+
+### Soluciones aplicadas
+
+- **S1.** Opción «Atajos de una tecla» en Accesibilidad. Flechas, Intro y Esc siguen siempre activos.
+- **S2.** Que el nombre de cada botón contenga su texto visible.
+- **S3.** Más contraste en los sellos sin conseguir, su foco y los «?» del cuaderno.
+- **S4.** Devolver el foco al salir del juego y al cancelar una pregunta.
+- **S5.** En pantallas muy bajas, dejar accesibles todos los botones y separar los avisos.
+- **S6.** Opción «Mover tocando»: un toque coge la figura y otro la coloca, con botones para recorrer el cuarto y mover el telescopio.
+- **S7.** Lluvia y nieve quietas con «Reducir animaciones».
+- **S8.** Recordar el silencio entre visitas.
+- **S9.** [Declaración de accesibilidad](../accesibilidad.md) en español e inglés, con las limitaciones conocidas y cómo avisar.
+
+De paso se corrigió que una figura soltada más acá del borde del suelo desapareciera debajo.
+
+Después de los cambios, axe no encuentra fallos en el cuarto, el mapa, Opciones, Logros ni el telescopio. Queda un aviso a 320 × 256: la ayuda del cuarto se desplaza y no todos los navegadores dejan llegar a ella con el teclado. Con lluvia intensa, entre dos imágenes separadas 0,7 s cambian 3 píxeles con las animaciones reducidas y 1.843 sin reducir.

@@ -45,6 +45,7 @@ No hay cuentas, cookies ni seguimiento. El texto de [privacidad](https://amiibor
 | Documento | Contenido |
 |---|---|
 | [Guía de usuario](docs/user-guide.es.md) | Cómo jugar, funciones y tus datos |
+| [Accesibilidad](docs/accesibilidad.md) | Qué se puede hacer, qué falla y cómo avisar |
 | [Arquitectura](docs/architecture.es.md) | Estructura del código, flujo de datos, comandos y despliegue |
 | [La casa](docs/casa.md) | Cómo está hecha la casa 3D |
 | [Habitaciones](docs/habitaciones.md) y [logros](docs/logros.md) | Qué hay en cada cuarto (destripan los secretos) |

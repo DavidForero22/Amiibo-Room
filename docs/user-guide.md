@@ -76,4 +76,10 @@ The house can be used with the keyboard:
 
 Each button shows its key, inside **Options** too. They can be hidden with **Show the keys**, under Accessibility, and they still work. They are not shown on phones or tablets.
 
-Things and doors are also buttons, changes are announced to screen readers, and animations can be reduced in **Options**.
+That section has more options:
+
+- **One-key shortcuts:** when off, the letters of the buttons do nothing. The arrows, `Enter`, `Esc`, `Alt` and the keys for figures still work.
+- **Move by tapping:** tap a figure to pick it up and then the spot where it goes, without dragging. Buttons appear to look around the room, move closer, store the figure, throw it or put it back.
+- **Reduce animations:** it also keeps rain and snow still.
+
+Things and doors are also buttons, and changes are announced to screen readers. Known limits are in the [accessibility statement](accessibility.md).

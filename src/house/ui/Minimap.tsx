@@ -7,6 +7,7 @@ import { figuresToOpen, isOpen as isRoomOpen, isSecret, nextToOpen } from "../pl
 import { BUILT_ROOMS, isBuilt, type BuiltRoomId } from "../rooms";
 import { photoOf } from "./roomPhotos";
 import type { DropTarget } from "./useCarrying";
+import { useKeyName } from "./useSingleKeys";
 
 interface Props {
 	isOpen: boolean;
@@ -53,15 +54,16 @@ const middleOf = (id: RoomId) => {
 /** The whole house cut open: where you are, who lives where, what is open and what opens next. */
 const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSize, visited, livingIn, hasParcel, over, canTake, onGo }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	const next = nextToOpen(BUILT_ROOMS, collected, catalogSize);
 
 	const describe = (id: BuiltRoomId) => {
-		const name = t(`house.${id}.name`);
-		const to = t(`house.${id}.to`);
+		// It begins with what is seen, without its hyphens, for those who say it out loud
+		const name = t(`house.${id}.short`).replaceAll("\u00AD", "");
 		if (id === room) return t("house.map.here", { name });
 		if (id === next) return t("house.map.next", { name, count: figuresToOpen(id, catalogSize) });
 		if (!isRoomOpen(id, collected, catalogSize)) return t("house.map.closed", { name });
-		return visited.includes(id) ? t("house.map.open", { to }) : t("house.map.new", { to });
+		return visited.includes(id) ? name : t("house.map.new", { name });
 	};
 
 	const renderCell = (id: RoomId) => {
@@ -84,7 +86,6 @@ const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSi
 				data-next={id === next || undefined}
 				data-drop={id}
 				data-over={over === id ? (canTake(id) ? "yes" : "no") : undefined}
-				aria-label={isParcelHere ? `${describe(id)}: ${t("house.map.parcel")}` : describe(id)}
 				aria-current={id === room ? "location" : undefined}
 				aria-disabled={isClosed || undefined}
 				// The keyboard only stops where one can go
@@ -95,11 +96,12 @@ const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSi
 					if (id !== room) onGo(id);
 				}}
 			>
+				<span className="visually-hidden">{isParcelHere ? `${describe(id)}: ${t("house.map.parcel")}` : describe(id)}</span>
 				{isClosed && <IoLockClosed aria-hidden="true" />}
-				<span className="house-map-name">{t(`house.${id}.short`)}</span>
-				{id === next && <span className="house-map-next">{t("house.map.opensAt", { count: figuresToOpen(id, catalogSize) })}</span>}
+				<span className="house-map-name" aria-hidden="true">{t(`house.${id}.short`)}</span>
+				{id === next && <span className="house-map-next" aria-hidden="true">{t("house.map.opensAt", { count: figuresToOpen(id, catalogSize) })}</span>}
 				{faces.length > 0 && (
-					<span className="house-map-faces">
+					<span className="house-map-faces" aria-hidden="true">
 						{faces.slice(0, MAX_FACES).map((figure) => (
 							<FigureImage key={figure.id} amiibo={figure} alt="" loading="eager" />
 						))}
@@ -120,12 +122,12 @@ const Minimap: React.FC<Props> = ({ isOpen, onToggle, room, collected, catalogSi
 				data-over={over === "mapButton" || undefined}
 				aria-expanded={isOpen}
 				aria-controls="house-map"
-				aria-keyshortcuts="Alt M"
-				aria-label={hasParcel ? `${t("house.map.title")}: ${t("house.map.parcel")}` : t("house.map.title")}
+				aria-keyshortcuts={keyName("Alt M") ?? "Alt"}
 				onClick={onToggle}
 			>
 				{isOpen ? <IoClose aria-hidden="true" /> : <IoMapOutline aria-hidden="true" />}
-				<span>{t(isOpen ? "house.map.close" : "house.map.short")}</span>
+				<span className="house-map-word" aria-hidden="true">{t(isOpen ? "house.map.close" : "house.map.short")}</span>
+				<span className="visually-hidden">{t(isOpen ? "house.map.closeMap" : "house.map.title")}{hasParcel && `: ${t("house.map.parcel")}`}</span>
 				<kbd aria-hidden="true">{isOpen ? "Esc" : "Alt"}</kbd>
 				{hasParcel && !isOpen && <ParcelMark />}
 			</button>

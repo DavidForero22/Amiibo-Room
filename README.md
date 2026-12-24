@@ -45,6 +45,7 @@ There are no accounts, cookies or tracking. The [privacy](https://amiiboroom.ver
 | Document | Contents |
 |---|---|
 | [User guide](docs/user-guide.md) | How to play, features and your data |
+| [Accessibility](docs/accessibility.md) | What works, known limits and how to report a problem |
 | [Architecture](docs/architecture.md) | Code structure, data flow, scripts and deployment |
 | [The house](docs/casa.md) | How the 3D house is built (in Spanish) |
 | [Rooms](docs/habitaciones.md) and [achievements](docs/logros.md) | What there is in each room (in Spanish, with spoilers) |

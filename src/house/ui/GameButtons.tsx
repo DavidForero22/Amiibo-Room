@@ -1,9 +1,15 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameControls, GameScore } from "../engine/input/game";
+import { areSingleKeysOn } from "../state/singleKeys";
 
 const JUMP_KEYS = ["ArrowUp", "w", " ", "Enter"];
 const DUCK_KEYS = ["ArrowDown", "s"];
+
+const isOneOf = (keys: readonly string[], key: string) => {
+	if (key.length > 1 || key === " ") return keys.includes(key);
+	return areSingleKeysOn() && keys.includes(key.toLowerCase());
+};
 
 /** What is on the page while at an arcade machine: what its screen says, and the controls while playing. */
 const GameButtons: React.FC<{ game: GameControls }> = ({ game }) => {
@@ -66,14 +72,14 @@ const Controls: React.FC<{ game: GameControls }> = ({ game }) => {
 		game.select(undefined);
 		const controls = new AbortController();
 		const { signal } = controls;
-		const isDuck = ({ key }: KeyboardEvent) => DUCK_KEYS.includes(key.length > 1 ? key : key.toLowerCase());
+		const isDuck = ({ key }: KeyboardEvent) => isOneOf(DUCK_KEYS, key);
 		window.addEventListener("keydown", (event) => {
 			const { key, target } = event;
 			// Those two press the button that has the focus
 			const isButton = (key === " " || key === "Enter") && target instanceof HTMLButtonElement && target !== jump.current;
 			if (isButton) return;
 			const ducks = isDuck(event);
-			if (!ducks && !JUMP_KEYS.includes(key.length > 1 ? key : key.toLowerCase())) return;
+			if (!ducks && !isOneOf(JUMP_KEYS, key)) return;
 			// On the way down: waiting for the key to come up would be late
 			event.preventDefault();
 			if (event.repeat) return;

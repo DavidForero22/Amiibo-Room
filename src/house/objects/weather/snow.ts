@@ -85,7 +85,8 @@ export const snow = defineObject<SnowOptions>((room, _at, { area, layers, ground
 			}
 			flakes.visible = mood.snow > 0.02;
 			geometry.setDrawRange(0, Math.round(FLAKES * Math.min(1, mood.snow)));
-			white.uniforms.time.value = room.time;
+			// With reduced motion it hangs in the air
+			if (!room.tweens.reducedMotion) white.uniforms.time.value = room.time;
 			// Pixels it takes one metre away
 			white.uniforms.size.value =
 				(FLAKE_SIZE * room.camera.camera.position.length()) / room.camera.worldPerPixel(MIDDLE);

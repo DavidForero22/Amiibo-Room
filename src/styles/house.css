@@ -980,6 +980,42 @@
     scale: 0.72;
 }
 
+/* What is dragged or pinched, with buttons: only with "Move by tapping" */
+.house-tap {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding-left: env(safe-area-inset-left);
+    border-radius: 0 14px 14px 0;
+    background: var(--house-panel);
+    transform: translateY(-50%);
+}
+
+.house-tap button {
+    display: grid;
+    place-content: center;
+    width: 52px;
+    height: 48px;
+    background: none;
+    color: var(--house-ink-soft);
+}
+
+.house-tap button:hover {
+    color: #fff;
+}
+
+.house .house-tap button:focus-visible {
+    outline-offset: -4px;
+}
+
+.house-tap svg {
+    width: 24px;
+    height: 24px;
+}
+
 /* ---- Hint and main action ---- */
 
 .house-act {
@@ -1486,7 +1522,7 @@
         left: 16px;
     }
 
-    .house-map-toggle span:not(.house-map-mark) {
+    .house-map-word {
         display: none;
     }
 
@@ -1720,5 +1756,110 @@
     /* Clear of the buttons at the side, if the slots do not get too small */
     .house-drawer {
         width: max(min(660px, 100%), min(800px, 100% - 140px));
+    }
+}
+
+/* Phones: under the hint, that takes the middle */
+@media (max-width: 600px) {
+    .house-tap {
+        top: auto;
+        bottom: calc(var(--house-rest) + 92px);
+        transform: none;
+    }
+}
+
+@media (max-height: 480px) {
+    .house-tap {
+        top: auto;
+        bottom: calc(var(--house-rest) + 8px);
+        flex-direction: row;
+        transform: none;
+    }
+
+    .house-tap button {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Hardly any height, as with the page enlarged a lot: everything has to be within reach */
+@media (max-height: 290px), (max-height: 340px) and (max-width: 600px) {
+    .house-tools {
+        bottom: var(--house-rest);
+        justify-content: start;
+    }
+
+    .house-tools > div {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+    }
+
+    /* It runs along a single column */
+    .house-tools-light {
+        display: none;
+    }
+
+    .house .house-tools button[data-lit] {
+        background: #6d4a9c;
+    }
+
+    /* The texts scroll over the main action */
+    .house-title {
+        top: 8px;
+        bottom: calc(var(--house-rest) + 56px);
+        max-width: calc(100vw - 140px);
+        overflow-y: auto;
+        pointer-events: auto;
+    }
+
+    .house:has(.house-tap) .house-title {
+        bottom: calc(var(--house-rest) + 100px);
+    }
+
+    .house-tap {
+        bottom: calc(var(--house-rest) + 52px);
+    }
+
+    .house-title h1 {
+        font-size: 1.1rem;
+    }
+
+    .house-title p {
+        margin-top: 2px;
+        font-size: 0.85rem;
+    }
+
+    .house-title .house-hint {
+        margin-top: 6px;
+    }
+
+    /* Beside the tools, and with no picture of the parcel */
+    .house-act {
+        bottom: calc(var(--house-rest) + 4px);
+        left: 8px;
+        max-width: calc(100vw - 124px);
+        transform: none;
+    }
+
+    .house .house-parcel {
+        font-size: 0.9rem;
+    }
+
+    .house-parcel svg {
+        display: none;
+    }
+
+    .house-parcel-plate {
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        box-shadow: none;
+    }
+
+    .house-wait {
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 0.8rem;
+        line-height: 1.25;
     }
 }

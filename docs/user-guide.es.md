@@ -32,7 +32,7 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 |---|---|---|
 | Ordenar | `O` | Coloca las figuras por saga |
 | Sacudir | `S` | Sacude el cuarto |
-| Sonido | `N` | Lo activa o lo silencia |
+| Sonido | `N` | Lo activa o lo silencia, y se recuerda al volver |
 | Logros | `L` | Abre la lista |
 | Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona y tus datos |
 
@@ -76,4 +76,10 @@ La casa se puede manejar con el teclado:
 
 Cada botón muestra su tecla, también dentro de **Opciones**. Se pueden ocultar con **Mostrar las teclas**, en el apartado Accesibilidad, y siguen funcionando. En móviles y tabletas no se muestran.
 
-Los objetos y las puertas son también botones, los cambios se anuncian a los lectores de pantalla y las animaciones se pueden reducir en **Opciones**.
+Ese apartado tiene más opciones:
+
+- **Atajos de una tecla:** al apagarlos, las letras de los botones dejan de actuar. Las flechas, `Intro`, `Esc`, `Alt` y las teclas de las figuras siguen funcionando.
+- **Mover tocando:** toca una figura para cogerla y luego el sitio donde dejarla, sin arrastrar. Salen botones para mirar por el cuarto, acercarte, guardar la figura, lanzarla o devolverla a su sitio.
+- **Reducir animaciones:** también deja quietas la lluvia y la nieve.
+
+Los objetos y las puertas son también botones, y los cambios se anuncian a los lectores de pantalla. Los límites conocidos están en la [declaración de accesibilidad](accesibilidad.md).

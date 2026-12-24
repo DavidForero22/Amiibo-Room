@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { areSingleKeysOn } from "../state/singleKeys";
 import { isWindowOpen } from "./useShortcuts";
 
 export type Panel = "map" | "drawer";
@@ -76,7 +77,7 @@ export const usePanels = (isEnabled: boolean) => {
 				return;
 			}
 			const panel = PANEL_KEYS[key.toLowerCase()];
-			if (panel) toggle(panel);
+			if (panel && areSingleKeysOn()) toggle(panel);
 		};
 		const onUp = (event: KeyboardEvent) => {
 			if (event.key !== "Alt") return;

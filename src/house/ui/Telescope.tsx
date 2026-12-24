@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoAdd, IoRemove } from "react-icons/io5";
+import { IoAdd, IoChevronBack, IoChevronDown, IoChevronForward, IoChevronUp, IoRemove } from "react-icons/io5";
 import type { Achieve } from "../achievements/catalogue";
 import type { Screen } from "../engine/screen";
 import Notebook from "../notebook/Notebook";
@@ -14,14 +14,24 @@ import "../../styles/house-notebook.css";
 export interface TelescopeProps {
 	screen: Screen;
 	reducedMotion: boolean;
+	/** Buttons to move the sky without dragging it. */
+	hasArrows: boolean;
 	onAchieve: Achieve;
 }
 
 const FOUND_CHORD = [523, 659, 784];
 const ZOOM_STEP = 1.5;
+/** In pixels: what is in the middle has to be able to stay there. */
+const SLIDE_STEP = 60;
+const ARROWS = [
+	{ name: "lookUp", Icon: IoChevronUp, slide: [0, SLIDE_STEP] },
+	{ name: "lookLeft", Icon: IoChevronBack, slide: [SLIDE_STEP, 0] },
+	{ name: "lookRight", Icon: IoChevronForward, slide: [-SLIDE_STEP, 0] },
+	{ name: "lookDown", Icon: IoChevronDown, slide: [0, -SLIDE_STEP] },
+] as const;
 
 /** Looking through the telescope: a sky to wander around, where what stays in the middle of the lens is discovered. */
-const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve }) => {
+const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows, onAchieve }) => {
 	const { t } = useTranslation();
 	const [found, setFound] = useState(readDiscoveries);
 	const [focus, setFocus] = useState<Focus | null>(null);
@@ -103,6 +113,15 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, onAchieve 
 					<IoRemove aria-hidden="true" />
 				</button>
 			</div>
+			{hasArrows && (
+				<div className="telescope-arrows">
+					{ARROWS.map(({ name, Icon, slide: [x, y] }) => (
+						<button key={name} type="button" aria-label={t(`house.ui.${name}`)} onClick={() => eyepiece.current?.slide(x, y)}>
+							<Icon aria-hidden="true" />
+						</button>
+					))}
+				</div>
+			)}
 			{isNotebookOpen && (
 				<Notebook
 					found={found}

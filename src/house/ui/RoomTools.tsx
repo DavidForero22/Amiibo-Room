@@ -3,8 +3,12 @@ import { useTranslation } from "react-i18next";
 import type { IconType } from "react-icons";
 import { IoGridOutline, IoPulseOutline, IoSettingsOutline, IoTrophyOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
 import { useMotion } from "../../context/MotionContext";
+import { STORAGE_KEYS } from "../../storageKeys";
 import type { HouseEngine } from "../engine/HouseEngine";
+import LetterKey from "./LetterKey";
 import { isWindowOpen, useShortcuts } from "./useShortcuts";
+import { useKeyName } from "./useSingleKeys";
+import { useSwitch } from "./useSwitch";
 
 interface Props {
 	engine: HouseEngine;
@@ -53,13 +57,11 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievement
 	const { t } = useTranslation();
 	const { reduceMotion } = useMotion();
 	const strip = useRef<HTMLDivElement>(null);
-	const [isMuted, setIsMuted] = useState(false);
+	const { isOn: isMuted, toggle: toggleSound } = useSwitch(STORAGE_KEYS.houseMuted);
+	const keyName = useKeyName();
 	const [light, setLight] = useState<Light | null>(null);
 
-	const toggleSound = () => {
-		engine.setMuted(!isMuted);
-		setIsMuted(!isMuted);
-	};
+	useEffect(() => engine.setMuted(isMuted), [engine, isMuted]);
 
 	const tools: Tool[] = [
 		...(hasFigures ? [{ id: "tidy", key: "O", name: t("house.ui.tidy"), Icon: IoGridOutline, color: "#1f7a70", onClick: () => engine.tidy() }] : []),
@@ -125,7 +127,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievement
 						data-lit={(light?.isOn && light.tool === tool.id) || undefined}
 						aria-pressed={tool.isPressed}
 						aria-haspopup={tool.opensDialog && "dialog"}
-						aria-keyshortcuts={tool.key}
+						aria-keyshortcuts={keyName(tool.key)}
 						onClick={({ currentTarget }) => press(tool, currentTarget)}
 						onPointerEnter={({ currentTarget }) => lightUp(tool, currentTarget)}
 						onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && lightUp(tool, currentTarget)}
@@ -134,7 +136,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievement
 							<tool.Icon aria-hidden="true" />
 						</i>
 						<span>{tool.name}</span>
-						<kbd aria-hidden="true">{tool.key}</kbd>
+						<LetterKey>{tool.key}</LetterKey>
 					</button>
 				))}
 			</div>

@@ -100,7 +100,7 @@ export const drawStamp = (id: AchievementId, uid: string) => {
 /** One that is still to be printed: only its number and its stars. Without them, its place is free. */
 export const drawBlankStamp = (number: number, stars = 0) => {
 	const isFree = stars === 0;
-	const ink = isFree ? "#bfa878" : "#8d7550";
+	const ink = isFree ? "#7a6540" : "#6b5636";
 	const { width, height } = STAMP;
 	return (
 		`<path d="${EDGE}" fill="${isFree ? "#f3e8cd" : "#e6d5ae"}"/>` +

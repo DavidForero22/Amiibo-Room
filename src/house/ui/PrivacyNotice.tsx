@@ -39,7 +39,8 @@ const PrivacyNotice: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 			<div>
 				<header>
 					<h2 id={titleId}>{t("house.privacy.title")}</h2>
-					<button type="button" aria-label={t("house.privacy.close")} aria-keyshortcuts="Escape" onClick={() => dialog.current?.close()}>
+					<button type="button" aria-keyshortcuts="Escape" onClick={() => dialog.current?.close()}>
+						<span className="visually-hidden">{t("house.privacy.close")}</span>
 						<kbd aria-hidden="true">Esc</kbd>
 						<IoClose aria-hidden="true" />
 					</button>

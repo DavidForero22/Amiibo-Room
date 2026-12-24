@@ -44,7 +44,8 @@ export const rain = defineObject<{ area: Area }>((room, _at, { area }) => {
 		onFrame: () => {
 			lines.visible = mood.rain > 0.02;
 			geometry.setDrawRange(0, Math.round(DROPS * mood.rain) * 2);
-			water.uniforms.time.value = room.time;
+			// With reduced motion it hangs in the air
+			if (!room.tweens.reducedMotion) water.uniforms.time.value = room.time;
 			// Against a light sky it would not be seen
 			water.uniforms.opacity.value = lerp(0.55, 0.3, mood.night);
 		},

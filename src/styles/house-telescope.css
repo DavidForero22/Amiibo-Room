@@ -58,7 +58,8 @@
 
 .telescope-open,
 .telescope-leave,
-.telescope-zoom {
+.telescope-zoom,
+.telescope-arrows {
     position: absolute;
 }
 
@@ -79,7 +80,31 @@
     gap: 8px;
 }
 
-.telescope-zoom button {
+/* A cross, over the button to leave */
+.telescope-arrows {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+    left: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+}
+
+.telescope-arrows button:nth-child(1) {
+    grid-area: 1 / 2;
+}
+
+.telescope-arrows button:nth-child(2) {
+    grid-area: 2 / 1;
+}
+
+.telescope-arrows button:nth-child(3) {
+    grid-area: 2 / 3;
+}
+
+.telescope-arrows button:nth-child(4) {
+    grid-area: 3 / 2;
+}
+
+:is(.telescope-zoom, .telescope-arrows) button {
     display: grid;
     place-items: center;
     padding: 0;

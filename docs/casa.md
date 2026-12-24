@@ -61,7 +61,8 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 - Para sacar: tocarla y sale aquí, arrastrarla a su sitio, o «Sacar todas». Un cuarto admite 30 figuras; las que no caben se quedan en el cajón.
 - Con una figura en la mano, pararse sobre el botón del mapa lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
 - Las figuras vuelan en 3D hasta detrás del frente del cajón y salen de ahí (`putAway` y `expectFrom` en `HouseEngine`). Sus fotos caen en la casilla o suben desde ella, y las demás hacen sitio (`ui/drawerMotion.ts`). Con las animaciones reducidas nada de esto se mueve.
-- **Teclas:** cada botón enseña la suya en un `<kbd>`, `Esc` incluido, y el ajuste «Mostrar las teclas» de Opciones (`ui/useKeyHints.ts`) las oculta todas desde `<html data-keys>`. Viene encendido; sin ratón ni teclado, como en los móviles, sale apagado y no se puede tocar. Las teclas funcionan aunque estén ocultas. Un botón nuevo registra la suya con `ui/useShortcuts.ts`, la misma en todos los idiomas.
+- **Teclas:** cada botón enseña la suya en un `<kbd>`, `Esc` incluido, y el ajuste «Mostrar las teclas» de Opciones (`ui/useKeyHints.ts`) las oculta todas desde `<html data-keys>`. Viene encendido; sin ratón ni teclado, como en los móviles, sale apagado y no se puede tocar. Las teclas funcionan aunque estén ocultas. Un botón nuevo registra la suya con `ui/useShortcuts.ts`, la misma en todos los idiomas, la dibuja con `ui/LetterKey.tsx` y la anuncia con `useKeyName` (`ui/useSingleKeys.ts`). Así desaparece todo al apagar «Atajos de una tecla», que no afecta a las flechas, `Intro`, `Esc`, `Alt` ni a las teclas de las figuras.
+- **Mover tocando** es una opción apagada de serie, para quien no puede arrastrar: un toque coge y otro deja (`tapped` en `engine/input/PointerInput.ts`). Sus botones están en `ui/TapControls.tsx`, y el telescopio añade los suyos. Todo lo que se haga arrastrando necesita también un botón o un toque.
 - Lo que ya se ve («… ya está en el tejado») solo se dice a los lectores de pantalla (`confirm`). En Opciones se puede pedir también por escrito. Lo que hay que saber, como que no cabe nadie más, sale siempre (`announce`).
 - Los botones están pegados a los bordes y no se mueven al abrir el cajón: la tira de la derecha acaba donde llega el cajón abierto (`--house-tray`). Al pasar por ella, una luz se desliza de un botón a otro y cambia de color (`ui/RoomTools.tsx`). La acción principal se desvanece mientras el plano o el cajón están abiertos.
 - Los mensajes de estado salen bajo el nombre del cuarto (`ui/RoomStatus.tsx`). Abajo solo quedan los que explican un botón.
@@ -152,6 +153,9 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 | `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
 | `houseQuality` | La calidad gráfica elegida |
 | `houseWrittenMoves` | Si se avisa por escrito al mover figuras |
+| `houseSingleKeys` | Si funcionan los atajos de una tecla |
+| `houseTapMoves` | Si las figuras se mueven tocando |
+| `houseMuted` | Si el sonido está silenciado |
 | `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
 | `houseAchievements` | Logros conseguidos y progreso |

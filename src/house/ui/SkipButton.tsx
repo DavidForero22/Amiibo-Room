@@ -22,9 +22,10 @@ const SkipButton: React.FC<Props> = ({ hasKey, onSkip }) => {
 	}, [hasKey, onSkip]);
 
 	return (
-		<button type="button" className="house-skip" aria-label={t("house.ui.skipScene")} onClick={onSkip}>
+		<button type="button" className="house-skip" onClick={onSkip}>
 			<IoPlaySkipForward aria-hidden="true" />
-			{t("house.ui.skip")}
+			<span aria-hidden="true">{t("house.ui.skip")}</span>
+			<span className="visually-hidden">{t("house.ui.skipScene")}</span>
 			{hasKey && <kbd aria-hidden="true">Esc</kbd>}
 		</button>
 	);

@@ -99,7 +99,8 @@ export class Eyepiece {
 		this.flight = { from: this.aim, to: toAim(sight.at), fromField: this.field, toField, progress: 0 };
 	}
 
-	private readonly slide = (x: number, y: number) => {
+	/** Drags the sky, in pixels. */
+	readonly slide = (x: number, y: number) => {
 		this.flight = null;
 		this.slid += Math.hypot(x, y);
 		const degrees = 1 / this.painter.lens.pixelsPerDegree;

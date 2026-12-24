@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import LetterKey from "./LetterKey";
 import { useShortcuts } from "./useShortcuts";
+import { useKeyName } from "./useSingleKeys";
 import type { SkyControls } from "./useSky";
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
 /** Whether the sky of the house is the one where the person is. */
 const WeatherOptions: React.FC<Props> = ({ controls, onAsk, isBack }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	const { sky, status, canLocate, turnOff } = controls;
 	const [isStopped, setIsStopped] = useState(false);
 	const isOn = status === "on";
@@ -39,9 +42,9 @@ const WeatherOptions: React.FC<Props> = ({ controls, onAsk, isBack }) => {
 			<h3>{t("house.weather.title")}</h3>
 			<p role="status" data-quiet={status === "off" || undefined}>{state[status]}</p>
 			<div className="house-dialog-actions">
-				<button type="button" autoFocus={isBack} aria-keyshortcuts="U" aria-disabled={status === "loading"} onClick={press}>
+				<button type="button" autoFocus={isBack} aria-keyshortcuts={keyName("U")} aria-disabled={status === "loading"} onClick={press}>
 					{t(isOn ? "house.weather.stop" : "house.weather.use")}
-					<kbd aria-hidden="true">U</kbd>
+					<LetterKey>U</LetterKey>
 				</button>
 			</div>
 			{/* The service asks for this link where its data is used */}

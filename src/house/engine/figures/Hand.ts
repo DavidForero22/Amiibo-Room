@@ -6,6 +6,8 @@ import { findPlace, type Surface } from "../surfaces";
 import type { TextKey, TextParams } from "../text";
 
 const MAX_THROW = 19;
+/** Without a pointer to give it speed. */
+const THROW_AHEAD = 13;
 const RING = { place: 0xffffff, swap: 0xffc21a, stack: 0x8ff0c8 };
 /** Held this long over another figure, it goes on its head instead of taking its place. */
 const STACK_SECONDS = 1.3;
@@ -109,7 +111,8 @@ export class Hand {
 		if (receiver?.accepts(hold.item)) return this.aimAtReceiver(receiver);
 		hold.receiver = undefined;
 		if (!obstacle) {
-			hold.surface = undefined;
+			hold.surface = this.floorBefore(ray);
+			if (hold.surface) return;
 			ray.ray.at(room.camera.camera.position.distanceTo(hold.from) * 0.95, hold.target);
 			return;
 		}
@@ -182,6 +185,12 @@ export class Hand {
 		hold.item.wasThrown = true;
 		hold.item.thrown = { by: "hand", from: hold.item.position.clone() };
 		this.room.sound.whoosh(speed);
+	}
+
+	/** Throws it to the back of the room. */
+	throwAhead() {
+		const { quaternion } = this.room.camera.camera;
+		this.throw(vec(0, 0, -1).applyQuaternion(quaternion).setY(0.45).normalize().multiplyScalar(THROW_AHEAD));
 	}
 
 	/** Puts it back where it was. */
@@ -310,6 +319,17 @@ export class Hand {
 		void other.flyTo(here, room.facingFrom(here), { arc: 1.3 });
 		room.sound.swap();
 		this.events.say("house.say.swapped", { first: item.figure!.name, second: other.figure!.name });
+	}
+
+	/** Pointing closer than where the floor ends, it stays at its edge: further on it would go below. */
+	private floorBefore({ ray }: Raycaster) {
+		const { surfaces, items } = this.room;
+		const [floor] = [...surfaces].sort((a, b) => a.y - b.y || (b.right - b.left) * (b.front - b.back) - (a.right - a.left) * (a.front - a.back));
+		if (!floor || ray.direction.y >= 0) return undefined;
+		const point = ray.at((floor.y - ray.origin.y) / ray.direction.y, vec());
+		if (point.z < floor.back) return undefined;
+		this.hold!.target = findPlace(floor, point, this.hold!.item, items);
+		return floor;
 	}
 
 	/** The surface meant by pointing here, also when pointing at its edge or at the wall above it. */

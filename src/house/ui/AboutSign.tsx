@@ -38,7 +38,8 @@ const AboutSign: React.FC<{ screen: Screen }> = ({ screen }) => {
 				<div>
 					<header>
 						<h2 id={titleId}>{t("house.about.title")}</h2>
-						<button type="button" aria-label={t("house.about.close")} aria-keyshortcuts="Escape" onClick={leave}>
+						<button type="button" aria-keyshortcuts="Escape" onClick={leave}>
+							<span className="visually-hidden">{t("house.about.close")}</span>
 							<kbd aria-hidden="true">Esc</kbd>
 							<IoClose aria-hidden="true" />
 						</button>

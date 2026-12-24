@@ -26,6 +26,7 @@ import Options from "../house/ui/Options";
 import PrivacyNotice from "../house/ui/PrivacyNotice";
 import RoomStatus from "../house/ui/RoomStatus";
 import RoomTools from "../house/ui/RoomTools";
+import TapControls from "../house/ui/TapControls";
 import SkipButton from "../house/ui/SkipButton";
 import MirrorScreen from "../house/ui/MirrorScreen";
 import TelescopeLoader from "../house/ui/TelescopeLoader";
@@ -40,7 +41,9 @@ import { useKeyHints } from "../house/ui/useKeyHints";
 import { useMoving } from "../house/ui/useMoving";
 import { usePanels } from "../house/ui/usePanels";
 import { useQuality } from "../house/ui/useQuality";
+import { useSingleKeys } from "../house/ui/useSingleKeys";
 import { useSky } from "../house/ui/useSky";
+import { useSwitch } from "../house/ui/useSwitch";
 import { useWrittenMoves } from "../house/ui/useWrittenMoves";
 import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
@@ -86,6 +89,8 @@ const House = () => {
 	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
 	const writtenMoves = useWrittenMoves();
+	const tapMoves = useSwitch(STORAGE_KEYS.houseTapMoves);
+	const areLettersOn = useSingleKeys();
 	const quality = useQuality();
 	const keyHints = useKeyHints();
 	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
@@ -99,7 +104,7 @@ const House = () => {
 		onKeep: (figure) => place(figure, DRAWER),
 		onAchieve: achieve,
 	});
-	const { engine, definition, status, gesture, game, screen, revealed, notice, tagged, isPresenting, isSkipping, skipScene } = house;
+	const { engine, definition, status, gesture, game, screen, revealed, notice, tagged, tapHeld, isPresenting, isSkipping, skipScene } = house;
 	const isOnShow = isPresenting || game !== null || screen !== null;
 	const panels = usePanels(status === "ready" && !isOnShow);
 	const { isMapOpen, isDrawerOpen, toggle } = panels;
@@ -131,8 +136,12 @@ const House = () => {
 	}, [status]);
 
 	useEffect(() => {
-		engine?.setLabel(t("house.ui.canvas"));
-	}, [t, engine]);
+		engine?.setLabel(areLettersOn ? `${t("house.ui.canvas")} ${t("house.ui.canvasLetters")}` : t("house.ui.canvas"));
+	}, [t, engine, areLettersOn]);
+
+	useEffect(() => {
+		engine?.setMovesByTap(tapMoves.isOn);
+	}, [engine, tapMoves.isOn]);
 
 	useEffect(() => {
 		engine?.setGiftReady(isThere);
@@ -238,6 +247,8 @@ const House = () => {
 				{status === "ready" && !isOnShow && (
 					<RoomStatus
 						notice={notice}
+						tapHeld={tapHeld}
+						movesByTap={tapMoves.isOn}
 						isArriving={isArriving}
 						isComplete={!isPanelOpen && !isThere && (gift.isComplete || !gift.isLocked)}
 						isFirstWaiting={!isPanelOpen && collected === 0 && isThere && room !== DOORSTEP}
@@ -297,6 +308,9 @@ const House = () => {
 						onAchievements={() => setDialog("achievements")}
 						onOptions={openOptions}
 					/>
+					{tapMoves.isOn && !isOnShow && !isMapOpen && (
+						<TapControls engine={engine} held={tapHeld} onKeep={(figure) => place(figure, DRAWER)} />
+					)}
 					{hasDrawer && (
 						<Drawer
 							ref={drawer}
@@ -326,7 +340,7 @@ const House = () => {
 					)}
 					{isPresenting && !isSkipping && <SkipButton hasKey={!gesture} onSkip={skipScene} />}
 					{game && !screen && <GameButtons game={game} />}
-					<div className="house-act" data-away={isActAway || undefined}>
+					<div className="house-act" data-away={isActAway || tapHeld !== null || undefined}>
 						{screen || game ? null : gesture ? (
 							<GestureButton engine={engine} gesture={gesture} ref={gestureButton} />
 						) : (
@@ -360,7 +374,7 @@ const House = () => {
 				</>
 			)}
 
-			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} onAchieve={achieve} />}
+			{screen?.id === "telescope" && <TelescopeLoader screen={screen} reducedMotion={reduceMotion} hasArrows={tapMoves.isOn} onAchieve={achieve} />}
 			{screen?.id === "mirror" && <MirrorScreen screen={screen} />}
 			{screen?.id === "about" && <AboutSign screen={screen} />}
 			{dialog === "achievements" && <Achievements won={won} visited={visited} onClose={() => setDialog(null)} />}
@@ -368,6 +382,7 @@ const House = () => {
 				<Options
 					opener={optionsOpener}
 					writtenMoves={writtenMoves}
+					tapMoves={tapMoves}
 					keyHints={keyHints}
 					quality={quality}
 					weather={weather}

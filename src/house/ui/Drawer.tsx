@@ -6,6 +6,8 @@ import type { Figure } from "../engine/figures/figure";
 import type { Carry } from "../engine/HouseEngine";
 import { DRAWER } from "../state/placements";
 import { dropIn, rise, shift, type Point } from "./drawerMotion";
+import LetterKey from "./LetterKey";
+import { useKeyName } from "./useSingleKeys";
 
 interface Props {
 	ref: RefObject<HTMLElement | null>;
@@ -45,6 +47,7 @@ const NEXT_PAGE = 40;
 const Drawer: React.FC<Props> = (props) => {
 	const { ref, figures, isOpen, isSprung, carried, isOver, isQuick, canTakeOut, reducedMotion } = props;
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	const [wantedPage, setPage] = useState(0);
 	/** The page being left, while it slides away. */
 	const [leaving, setLeaving] = useState<{ figures: readonly Figure[]; isForward: boolean } | null>(null);
@@ -102,12 +105,12 @@ const Drawer: React.FC<Props> = (props) => {
 				className="house-drawer-front"
 				aria-expanded={isOpen}
 				aria-controls="house-drawer"
-				aria-keyshortcuts="C"
+				aria-keyshortcuts={keyName("C")}
 				onClick={props.onToggle}
 			>
 				<span>{t("house.drawer.title")}</span>
 				<span className="house-drawer-count">{t("house.ui.figures", { count: figures.length })}</span>
-				<kbd aria-hidden="true">{props.closesWithEscape ? "Esc" : "C"}</kbd>
+				{props.closesWithEscape ? <kbd aria-hidden="true">Esc</kbd> : <LetterKey>C</LetterKey>}
 			</button>
 			<div id="house-drawer" className="house-drawer-tray">
 				<div

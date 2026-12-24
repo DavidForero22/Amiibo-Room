@@ -7,9 +7,13 @@ import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { eraseEverything, isSaving } from "../../storage";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
+import { toggleSingleKeys } from "../state/singleKeys";
+import LetterKey from "./LetterKey";
 import type { KeyHints } from "./useKeyHints";
 import { useShortcuts } from "./useShortcuts";
+import { useKeyName, useSingleKeys } from "./useSingleKeys";
 import type { SkyControls } from "./useSky";
+import type { Switch } from "./useSwitch";
 import type { WrittenMoves } from "./useWrittenMoves";
 import WeatherOptions, { WeatherQuestion } from "./WeatherOptions";
 import "../../styles/house-options.css";
@@ -22,14 +26,17 @@ interface Props {
 	onGraphics: () => void;
 	onPrivacy: () => void;
 	writtenMoves: WrittenMoves;
+	/** Figures are moved by tapping, without dragging. */
+	tapMoves: Switch;
 	keyHints: KeyHints;
 	quality: QualityControls;
 	weather: SkyControls;
 }
 
 /** Language, accessibility, the quality of the 3D, the weather and the saved collection. Everything has its key. */
-const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writtenMoves, keyHints, quality, weather }) => {
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writtenMoves, tapMoves, keyHints, quality, weather }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
 	const dialog = useRef<HTMLDialogElement>(null);
@@ -38,6 +45,8 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 	const [weatherQuestion, setWeatherQuestion] = useState<"unasked" | "asking" | "answered">("unasked");
 	const [isErasing, setIsErasing] = useState(false);
 	const [isLeaving, setIsLeaving] = useState(false);
+	/** What asked the question: the focus goes back there. */
+	const asker = useRef<string>(undefined);
 	const leave = () => setIsLeaving(true);
 	const isAsking = incoming !== null || isErasing || weatherQuestion === "asking";
 	/** One thing at a time: the question, and then the window. */
@@ -68,8 +77,19 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 
 	// The focus goes to its last button, and on a small screen that hides the beginning
 	useLayoutEffect(() => {
-		if (isAsking) dialog.current?.scrollTo(0, 0);
+		if (isAsking) {
+			// In braces: in some browsers it returns a promise, and React would take it for a cleanup
+			dialog.current?.scrollTo(0, 0);
+			return;
+		}
+		if (asker.current) dialog.current?.querySelector<HTMLElement>(`[data-asks="${asker.current}"]`)?.focus();
+		asker.current = undefined;
 	}, [isAsking]);
+
+	const ask = (list: Amiibo[], from: string) => {
+		asker.current = from;
+		setIncoming(list);
+	};
 
 	const replace = (list: Amiibo[]) => {
 		replaceCollection(list);
@@ -115,7 +135,8 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 				<div>
 					<header>
 						<h2 id={titleId}>{t("house.options.title")}</h2>
-						<button type="button" aria-label={t("house.options.close")} aria-keyshortcuts="Escape" onClick={leave}>
+						<button type="button" aria-keyshortcuts="Escape" onClick={leave}>
+							<span className="visually-hidden">{t("house.options.close")}</span>
 							<kbd aria-hidden="true">Esc</kbd>
 							<IoClose aria-hidden="true" />
 						</button>
@@ -124,19 +145,22 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 						<section>
 							<p>{t("house.graphics.title")}</p>
 							<div className="house-dialog-actions">
-								<button type="button" aria-keyshortcuts="G" onClick={onGraphics}>
+								<button type="button" aria-keyshortcuts={keyName("G")} onClick={onGraphics}>
 									{t("house.graphics.how")}
-									<kbd aria-hidden="true">G</kbd>
+									<LetterKey>G</LetterKey>
 								</button>
 							</div>
 						</section>
 					)}
 					<LanguageChoice />
-					<Accessibility writtenMoves={writtenMoves} keyHints={keyHints} />
+					<Accessibility writtenMoves={writtenMoves} tapMoves={tapMoves} keyHints={keyHints} />
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
-					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
-					<Privacy onRead={onPrivacy} onErase={() => setIsErasing(true)} />
+					<Collection onImport={(list) => (userAmiibos.length > 0 ? ask(list, "import") : replace(list))} onDelete={() => ask([], "delete")} />
+					<Privacy onRead={onPrivacy} onErase={() => {
+						asker.current = "erase";
+						setIsErasing(true);
+					}} />
 				</div>
 			)}
 		</dialog>
@@ -145,6 +169,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 
 const LanguageChoice = () => {
 	const { t, i18n } = useTranslation();
+	const keyName = useKeyName();
 	const chosen = SUPPORTED_LANGUAGES.findIndex((language) => language === i18n.resolvedLanguage);
 	useShortcuts({ i: () => void i18n.changeLanguage(SUPPORTED_LANGUAGES[(chosen + 1) % SUPPORTED_LANGUAGES.length]) });
 
@@ -153,14 +178,14 @@ const LanguageChoice = () => {
 			<fieldset>
 				<legend>
 					{t("house.options.language")}
-					<kbd aria-hidden="true">I</kbd>
+					<LetterKey>I</LetterKey>
 				</legend>
 				{SUPPORTED_LANGUAGES.map((language) => (
 					<label key={language} lang={language}>
 						<input
 							type="radio"
 							name="language"
-							aria-keyshortcuts="I"
+							aria-keyshortcuts={keyName("I")}
 							checked={i18n.resolvedLanguage === language}
 							onChange={() => void i18n.changeLanguage(language)}
 						/>
@@ -175,10 +200,12 @@ const LanguageChoice = () => {
 /** What is done from the keyboard with the figures of the room, where there is no button to show it. */
 const FIGURE_KEYS = ["choose", "pick", "shelf", "throw", "keep"] as const;
 
-const Accessibility: React.FC<Pick<Props, "writtenMoves" | "keyHints">> = ({ writtenMoves, keyHints }) => {
+const Accessibility: React.FC<Pick<Props, "writtenMoves" | "tapMoves" | "keyHints">> = ({ writtenMoves, tapMoves, keyHints }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
+	const areLettersOn = useSingleKeys();
 	const { reduceMotion, toggleMotion } = useMotion();
-	useShortcuts({ t: keyHints.toggle, a: toggleMotion, v: writtenMoves.toggle });
+	useShortcuts({ t: keyHints.toggle, a: toggleMotion, v: writtenMoves.toggle, c: tapMoves.toggle });
 
 	return (
 		<section>
@@ -186,16 +213,16 @@ const Accessibility: React.FC<Pick<Props, "writtenMoves" | "keyHints">> = ({ wri
 			<label data-disabled={!keyHints.isAvailable || undefined}>
 				<input
 					type="checkbox"
-					aria-keyshortcuts="T"
+					aria-keyshortcuts={keyName("T")}
 					aria-describedby={keyHints.isAvailable ? undefined : "house-keys-help"}
 					disabled={!keyHints.isAvailable}
 					checked={keyHints.isOn}
 					onChange={keyHints.toggle}
 				/>
 				{t("house.options.keys.show")}
-				<kbd aria-hidden="true">T</kbd>
+				<LetterKey>T</LetterKey>
 			</label>
-			{!keyHints.isAvailable && <p id="house-keys-help">{t("house.options.keys.unavailable")}</p>}
+			{!keyHints.isAvailable && <p id="house-keys-help" className="house-options-help">{t("house.options.keys.unavailable")}</p>}
 			{keyHints.isOn && (
 				<dl className="house-options-keys" aria-label={t("house.options.keys.figures")}>
 					{FIGURE_KEYS.map((action) => (
@@ -208,15 +235,33 @@ const Accessibility: React.FC<Pick<Props, "writtenMoves" | "keyHints">> = ({ wri
 					))}
 				</dl>
 			)}
+			{/* No letter of its own: pressed by accident, there would be no way back from the keyboard */}
 			<label>
-				<input type="checkbox" aria-keyshortcuts="A" checked={reduceMotion} onChange={toggleMotion} />
+				<input type="checkbox" aria-describedby="house-letters-help" checked={areLettersOn} onChange={toggleSingleKeys} />
+				{t("house.options.singleKeys")}
+			</label>
+			<p id="house-letters-help" className="house-options-help">{t("house.options.singleKeysHelp")}</p>
+			<label>
+				<input
+					type="checkbox"
+					aria-describedby="house-tap-help"
+					aria-keyshortcuts={keyName("C")}
+					checked={tapMoves.isOn}
+					onChange={tapMoves.toggle}
+				/>
+				{t("house.options.tapMoves")}
+				<LetterKey>C</LetterKey>
+			</label>
+			<p id="house-tap-help" className="house-options-help">{t("house.options.tapMovesHelp")}</p>
+			<label>
+				<input type="checkbox" aria-keyshortcuts={keyName("A")} checked={reduceMotion} onChange={toggleMotion} />
 				{t("house.options.reduceMotion")}
-				<kbd aria-hidden="true">A</kbd>
+				<LetterKey>A</LetterKey>
 			</label>
 			<label>
-				<input type="checkbox" aria-keyshortcuts="V" checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
+				<input type="checkbox" aria-keyshortcuts={keyName("V")} checked={writtenMoves.isOn} onChange={writtenMoves.toggle} />
 				{t("house.options.writtenMoves")}
-				<kbd aria-hidden="true">V</kbd>
+				<LetterKey>V</LetterKey>
 			</label>
 		</section>
 	);
@@ -224,6 +269,7 @@ const Accessibility: React.FC<Pick<Props, "writtenMoves" | "keyHints">> = ({ wri
 
 const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	useShortcuts(Object.fromEntries(QUALITY_CHOICES.map((level, i) => [String(i + 1), () => choose(level)])));
 	return (
 		<section>
@@ -234,12 +280,12 @@ const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 						<input
 							type="radio"
 							name="quality"
-							aria-keyshortcuts={String(i + 1)}
+							aria-keyshortcuts={keyName(String(i + 1))}
 							checked={choice === level}
 							onChange={() => choose(level)}
 						/>
 						{t(`house.options.quality.${level}`)}
-						<kbd aria-hidden="true">{i + 1}</kbd>
+						<LetterKey>{i + 1}</LetterKey>
 					</label>
 				))}
 			</fieldset>
@@ -255,6 +301,7 @@ interface CollectionProps {
 
 const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	const { userAmiibos, exportCollection, parseImportFile } = useAmiibo();
 	const [message, setMessage] = useState("");
 	const file = useRef<HTMLInputElement>(null);
@@ -281,19 +328,19 @@ const Collection: React.FC<CollectionProps> = ({ onImport, onDelete }) => {
 			<p>{isSaving ? t("house.options.saved", { count: userAmiibos.length }) : t("house.options.unsaved")}</p>
 			<div className="house-dialog-actions">
 				{!isEmpty && (
-					<button type="button" aria-keyshortcuts="E" onClick={save}>
+					<button type="button" aria-keyshortcuts={keyName("E")} onClick={save}>
 						{t("house.options.export")}
-						<kbd aria-hidden="true">E</kbd>
+						<LetterKey>E</LetterKey>
 					</button>
 				)}
-				<button type="button" aria-keyshortcuts="M" onClick={chooseFile}>
+				<button type="button" data-asks="import" aria-keyshortcuts={keyName("M")} onClick={chooseFile}>
 					{t("house.options.import")}
-					<kbd aria-hidden="true">M</kbd>
+					<LetterKey>M</LetterKey>
 				</button>
 				{!isEmpty && (
-					<button type="button" aria-keyshortcuts="B" onClick={onDelete}>
+					<button type="button" data-asks="delete" aria-keyshortcuts={keyName("B")} onClick={onDelete}>
 						{t("house.options.delete")}
-						<kbd aria-hidden="true">B</kbd>
+						<LetterKey>B</LetterKey>
 					</button>
 				)}
 			</div>
@@ -310,6 +357,7 @@ interface PrivacyProps {
 
 const Privacy: React.FC<PrivacyProps> = ({ onRead, onErase }) => {
 	const { t } = useTranslation();
+	const keyName = useKeyName();
 	useShortcuts({ d: onRead, x: onErase });
 
 	return (
@@ -317,13 +365,13 @@ const Privacy: React.FC<PrivacyProps> = ({ onRead, onErase }) => {
 			<h3>{t("house.privacy.title")}</h3>
 			<p>{t("house.options.privacy")}</p>
 			<div className="house-dialog-actions">
-				<button type="button" aria-keyshortcuts="D" onClick={onRead}>
+				<button type="button" aria-keyshortcuts={keyName("D")} onClick={onRead}>
 					{t("house.options.readPrivacy")}
-					<kbd aria-hidden="true">D</kbd>
+					<LetterKey>D</LetterKey>
 				</button>
-				<button type="button" aria-keyshortcuts="X" onClick={onErase}>
+				<button type="button" data-asks="erase" aria-keyshortcuts={keyName("X")} onClick={onErase}>
 					{t("house.options.erase.open")}
-					<kbd aria-hidden="true">X</kbd>
+					<LetterKey>X</LetterKey>
 				</button>
 			</div>
 		</section>

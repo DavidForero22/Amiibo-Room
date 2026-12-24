@@ -42,6 +42,11 @@ export interface RoomVisit {
 	sky: Sky;
 }
 
+/** What was picked up with a tap: a figure, or some other thing. */
+export interface TapHeld {
+	figure?: Figure;
+}
+
 /** A figure being carried with the pointer, at a point of the window. */
 export interface Carry {
 	figure: Figure;
@@ -80,6 +85,8 @@ export interface EngineEvents {
 	onGesture: (request: GestureRequest | null) => void;
 	onGestureProgress: (progress: number) => void;
 	/** A game starts, or null when it ends. */
+	/** Something was picked up with a tap and waits for its place, or null when it no longer does. */
+	onTapHold: (held: TapHeld | null) => void;
 	onGame: (game: GameControls | null) => void;
 	/** A screen of the page has to cover the room, or null when it is over. */
 	onScreen: (screen: Screen | null) => void;
@@ -151,6 +158,7 @@ export class HouseEngine {
 	private staging = false;
 	/** Tapping a figure asks to keep it. */
 	private keepsOnTap = false;
+	private movesByTap = false;
 	/** From which point of the window figures will come into the room. */
 	private readonly origins = new Map<string, { x: number; y: number }>();
 	private filling: Promise<void> = Promise.resolve();
@@ -356,6 +364,34 @@ export class HouseEngine {
 	setKeepsOnTap(on: boolean) {
 		this.keepsOnTap = on;
 		if (!on) this.setHighlight(null);
+	}
+
+	/** While it is on, things are moved with two taps instead of dragging them. */
+	setMovesByTap(on: boolean) {
+		this.movesByTap = on;
+		if (!on) this.putBack();
+	}
+
+	/** What is in the hand goes back where it was. */
+	putBack() {
+		this.hand?.cancel();
+	}
+
+	throwHeld() {
+		const held = this.hand?.held;
+		if (!held) return;
+		this.hand!.throwAhead();
+		if (held.figure) this.events.onSay("house.say.thrown", { name: held.figure.name });
+	}
+
+	/** Looks to the left (-1) or to the right (1). */
+	look(direction: number) {
+		this.camera.look(direction);
+	}
+
+	/** Below 1, closer. */
+	zoom(factor: number) {
+		this.camera.zoom(factor);
 	}
 
 	/** Brings a figure in, let go at a point of the window. */
@@ -573,12 +609,24 @@ export class HouseEngine {
 			change: (held) => {
 				this.showTag(null);
 				if (held) this.events.onHandled();
-				else this.events.onCarry(null);
+				else {
+					this.events.onCarry(null);
+					this.events.onTapHold(null);
+				}
 			},
 		}));
 		const isEnabled = () => !this.staging;
 		this.pointer = new PointerInput({
 			canvas, room, hand, isEnabled, gesture: () => this.gesture, game: () => this.game, onTapItem: (item) => this.tapItem(item),
+			isTapping: () => this.movesByTap,
+			onTapHold: (item) => {
+				if (item.figure) {
+					room.achieve("firstContact");
+					say("house.say.held", { name: item.figure.name });
+				}
+				this.events.onTapHold({ figure: item.figure });
+			},
+			onTapPlaced: ({ figure }) => figure && say("house.say.placed", { name: figure.name }),
 			onCarry: this.events.onCarry, onDrop: this.events.onDrop, isKeeping: () => this.keepsOnTap, highlight: this.setHighlight,
 			hover: (target) => {
 				this.outline.point(target);
@@ -692,6 +740,8 @@ export class HouseEngine {
 		this.events.onGame(null);
 		await this.camera.endStage(0.9);
 		this.staging = false;
+		// The buttons of the game are gone
+		if (document.activeElement === document.body) this.focus();
 	}
 
 	private async openScreen(id: ScreenId, approach: () => Promise<void>, surface?: TouchSurface) {

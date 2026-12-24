@@ -8,7 +8,6 @@ import { findPlace, keepInside } from "../surfaces";
 import type { TextKey, TextParams } from "../text";
 
 const STEP = 0.4;
-const THROW = 13;
 const ARROWS: Record<string, readonly [number, number]> = {
 	ArrowLeft: [-1, 0],
 	ArrowRight: [1, 0],
@@ -107,8 +106,7 @@ export class KeyboardInput {
 			hand.release();
 			if (!isHandedOver) say("house.say.placed", { name });
 		} else if (key.toLowerCase() === "t") {
-			const { camera } = this.context.room.camera;
-			hand.throw(vec(0, 0, -1).applyQuaternion(camera.quaternion).setY(0.45).normalize().multiplyScalar(THROW));
+			hand.throwAhead();
 			say("house.say.thrown", { name });
 		} else if (isKeepKey(event) && hand.held?.figure) keep(hand.held.figure);
 		else if (key === "Escape") hand.cancel();

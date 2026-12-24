@@ -27,6 +27,12 @@ export interface PointerContext {
 	/** While a game is on, touching anywhere is its button. */
 	game: () => GameControls | null;
 	onTapItem: (item: Item) => void;
+	/** Things are moved with two taps: one picks up and the other lets go. */
+	isTapping: () => boolean;
+	/** Something was picked up with a tap. */
+	onTapHold: (item: Item) => void;
+	/** It was left where the second tap was. */
+	onTapPlaced: (item: Item) => void;
 	onCarry: (carry: Carry) => void;
 	/** @returns whether something of the page was there. */
 	onDrop: (carry: Carry) => boolean;
@@ -45,6 +51,8 @@ interface Press {
 	item?: Item;
 	tap?: () => void;
 	touchable?: Touchable;
+	/** The second tap: it says where to leave what is in the hand. */
+	places?: boolean;
 	moved: boolean;
 	lastX: number;
 }
@@ -55,6 +63,8 @@ export class PointerInput {
 	private readonly ray = new Raycaster();
 	private readonly listeners = new AbortController();
 	private press?: Press;
+	/** Picked up with a tap, until it is let go in any way. */
+	private tapped: Item | null = null;
 	private trail: { time: number; x: number; y: number }[] = [];
 
 	constructor(context: PointerContext) {
@@ -81,6 +91,10 @@ export class PointerInput {
 		if (!direction) return;
 		room.camera.pushSideways(direction, dt);
 		this.aimHand(last.x, last.y);
+	}
+
+	private get isTapHolding() {
+		return this.tapped !== null && this.context.hand.held === this.tapped;
 	}
 
 	/** Leaves something new where the window was pointed at. If the hand is busy, it stays where it is. */
@@ -119,6 +133,14 @@ export class PointerInput {
 		if (this.press) return;
 
 		const isTouch = event.pointerType === "touch";
+		if (this.isTapHolding) {
+			this.press = {
+				id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, isTouch, moved: false, places: true,
+			};
+			this.trail = [];
+			canvas.setPointerCapture(event.pointerId);
+			return event.stopImmediatePropagation();
+		}
 		const found = this.find(event.clientX, event.clientY, isTouch);
 		this.press = {
 			id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, isTouch, moved: false, ...found,
@@ -144,6 +166,11 @@ export class PointerInput {
 				canvas.style.cursor = event.target === canvas && game.point(this.ray) ? "pointer" : "";
 				return;
 			}
+			if (this.isTapHolding) {
+				if (event.target === canvas) this.aimHand(event.clientX, event.clientY);
+				canvas.style.cursor = "grabbing";
+				return;
+			}
 			if (event.target === canvas && isEnabled()) this.showCursor(event);
 			else {
 				this.context.hover(null);
@@ -155,7 +182,7 @@ export class PointerInput {
 		if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_THRESHOLD) {
 			press.moved = true;
 			this.context.hover(null);
-			if (press.item && !hand.held) {
+			if (press.item && !hand.held && !this.context.isTapping()) {
 				hand.pick(press.item);
 				canvas.style.cursor = "grabbing";
 			}
@@ -179,6 +206,13 @@ export class PointerInput {
 		canvas.style.cursor = "";
 		const cancelled = event.type === "pointercancel";
 
+		if (press.places) {
+			// The hand may have been emptied meanwhile, or the finger slid the room
+			if (press.moved) room.camera.settleSlide(-this.speed().x);
+			else if (!cancelled && this.isTapHolding) this.leaveAt(event.clientX, event.clientY);
+			return;
+		}
+
 		if (press.item && hand.held) {
 			const carry = cancelled ? undefined : this.carryAt(event);
 			const velocity = cancelled ? undefined : this.throwVelocity(press.item);
@@ -188,10 +222,32 @@ export class PointerInput {
 		} else if (press.moved) {
 			room.camera.settleSlide(-this.speed().x);
 		} else if (!cancelled) {
-			if (press.item) onTapItem(press.item);
-			else press.tap?.();
+			if (!press.item) press.tap?.();
+			else if (this.context.isTapping() && !this.context.isKeeping()) this.takeWithTap(press.item);
+			else onTapItem(press.item);
 		}
 	};
+
+	private takeWithTap(item: Item) {
+		const { hand, onTapHold } = this.context;
+		hand.pick(item);
+		if (hand.held !== item) return;
+		this.tapped = item;
+		onTapHold(item);
+	}
+
+	private leaveAt(x: number, y: number) {
+		const { hand, onTapPlaced } = this.context;
+		const item = this.tapped!;
+		this.tapped = null;
+		this.point(x, y);
+		hand.aim(this.ray);
+		const isHandedOver = hand.receiver !== undefined;
+		// With nothing below it falls from there, not from where it was
+		if (!hand.surface) hand.update(1);
+		hand.release();
+		if (!isHandedOver) onTapPlaced(item);
+	}
 
 	private carryAt({ clientX: x, clientY: y }: PointerEvent): Carry | undefined {
 		const figure = this.context.hand.held?.figure;
