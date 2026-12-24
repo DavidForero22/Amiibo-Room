@@ -14,6 +14,7 @@ import { hangingBulb } from "./hangingBulb";
 import { radio } from "./radio";
 import { shutter } from "./shutter";
 import { toolboard } from "./toolboard";
+import { trapdoor } from "./trapdoor";
 import { tyres } from "./tyres";
 import { workbench } from "./workbench";
 
@@ -52,7 +53,7 @@ export default defineRoom({
 		turn: 0.55,
 		tilt: [1.08, 1.6],
 	},
-	stops: { door: -6.4, bench: -3.65, car: 2.4, shelf: 6.4 },
+	stops: { door: -6.4, bench: -3.65, laundry: -0.35, car: 2.4, shelf: 6.4 },
 	firstStop: "car",
 
 	// Figures fill the furniture in this order
@@ -65,16 +66,16 @@ export default defineRoom({
 		place(ambience, {}),
 
 		place(headlights, { at: CAR_AT, chrome: COLORS.chrome, light: 0xffe2a8 }),
-		place(car, { at: CAR_AT, color: COLORS.paint, roof: COLORS.cream, chrome: COLORS.chrome, plate: "AMI 0075" }),
+		place(car, { at: CAR_AT, color: COLORS.paint, roof: COLORS.cream, chrome: COLORS.chrome, plate: "AMI 0024" }),
 		place(hood, { at: CAR_AT, color: COLORS.paint, chrome: COLORS.chrome }),
 		place(workbench, { at: [BENCH.x, 0, BENCH.z], width: 4.5, height: BENCH.top, wood: COLORS.wood, legs: COLORS.darkWood, drawers: COLORS.red }),
 		place(wallShelf, {
 			at: [BENCH.x, 5.05, -4], width: 4.2, boards: 1, perBoard: 4, wood: COLORS.wood, light: COLORS.warmLight,
-			litAt: 78, strength: 0.7, label: "house.garage.objects.shelf",
+			litAt: 27, strength: 0.7, label: "house.garage.objects.shelf",
 		}),
 		place(shelf, {
 			at: [6.95, 0, -3.4], width: 2.6, boards: [0.22, 1.75, 3.28, 4.81], perBoard: 2,
-			wood: COLORS.wood, backing: COLORS.iron, light: COLORS.warmLight, litAt: 82, strength: 0.5,
+			wood: COLORS.wood, backing: COLORS.iron, light: COLORS.warmLight, litAt: 31, strength: 0.5,
 		}),
 		place(bench, { at: [-5, 0, 1.8], width: 3.1, wood: COLORS.darkWood, seat: COLORS.wood }),
 		place(tyres, { at: [6.5, 0, 0.9], rubber: COLORS.rubber, rim: COLORS.chrome, loose: [0.4, 2] }),
@@ -86,5 +87,6 @@ export default defineRoom({
 		place(shutter, { opening: SHUTTER, color: 0x8f9a98, frame: COLORS.iron }),
 		place(hangingBulb, { at: [-0.7, 5, 1.7], light: 0xffd7a0 }),
 		place(door, { at: [DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x35645a, light: 0xffc675 }),
+		place(trapdoor, { at: [-0.35, 0, -1.6], side: "down", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xdfe9ff }),
 	],
 });

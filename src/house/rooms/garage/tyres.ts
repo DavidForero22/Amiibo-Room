@@ -3,6 +3,7 @@ import { Group, Mesh, Quaternion, TorusGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
 import type { LiveRoom } from "../../engine/LiveRoom";
 import { randomBetween, vec } from "../../engine/math";
+import { mergeStatics } from "../../engine/mergeStatics";
 import type { Item } from "../../engine/Item";
 
 const RADIUS = 0.58;
@@ -20,6 +21,8 @@ export const tyres = defineObject<TyresOptions>((room, { x, y, z }, { rubber, ri
 	const { sound } = room;
 	const pile = [0, 1].map((i) => {
 		const tyre = buildTyre(room, rubber, rim);
+		// These two never come apart
+		mergeStatics(tyre.children as Mesh[]).forEach((made) => room.materials.keep(made));
 		tyre.rotation.x = Math.PI / 2;
 		tyre.position.set(x + i * 0.05, y + WIDTH * (i + 0.5), z - i * 0.04);
 		room.group.add(tyre);

@@ -18,7 +18,12 @@ const ALWAYS_OPEN = BUILT_ROOMS.filter((id) => figuresToOpen(id) === 0);
  * `catalog` is how many figures there are. `samples` are test figures, which count like the rest but are never saved.
  */
 export const useHouse = (collection: readonly Amiibo[], samples: readonly Figure[], catalog = LAST_KNOWN_SIZE) => {
-	const [placements] = useState(() => new Placements());
+	const [placements] = useState(() => {
+		const read = new Placements();
+		// The order in which rooms open may have changed since the last visit. Whoever has figures on the roof had it open
+		read.vacate((id) => !isOpen(id, collection.length, figuresToOpen("attic")));
+		return read;
+	});
 	const [room, setRoom] = useState<BuiltRoomId>(START);
 	/** The last room under a roof, where new figures go to live. */
 	const [home, setHome] = useState<BuiltRoomId>(START);

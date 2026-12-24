@@ -55,6 +55,11 @@ export class Placements {
 		return [...this.all].filter(([, { room }]) => room === DRAWER).map(([id]) => id).reverse();
 	}
 
+	/** Figures living in rooms that are closed now lose their place, or nobody could reach them. */
+	vacate(isClosed: (room: BuiltRoomId) => boolean) {
+		for (const [id, { room }] of this.all) if (room !== DRAWER && isClosed(room)) this.all.delete(id);
+	}
+
 	/** How many more fit. `isKnown` leaves out figures that are no longer owned. */
 	spaceIn(room: BuiltRoomId, isKnown: (id: string) => boolean) {
 		return Math.max(0, MAX_IN_ROOM - Object.keys(this.in(room)).filter(isKnown).length);

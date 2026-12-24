@@ -48,6 +48,8 @@ interface AmiiboContextType {
 
 const AmiiboContext = createContext<AmiiboContextType | undefined>(undefined);
 
+const readCollection = (): Amiibo[] => JSON.parse(localStorage.getItem(STORAGE_KEYS.collection) ?? "[]");
+
 /**
  * Provider component.
  * Centralizes all business logic, data persistence, and file handling.
@@ -55,16 +57,14 @@ const AmiiboContext = createContext<AmiiboContextType | undefined>(undefined);
 export const AmiiboProvider: React.FC<{ children: React.ReactNode }> = ({
 	children,
 }) => {
-	const [userAmiibos, setUserAmiibos] = useState<Amiibo[]>([]);
+	const [userAmiibos, setUserAmiibos] = useState(readCollection);
 
-	// Load from Local Storage on mount, and again when another tab changes it:
+	// Loaded again when another tab changes it:
 	// saving from an outdated list would erase what that tab added
 	useEffect(() => {
-		const load = () => setUserAmiibos(JSON.parse(localStorage.getItem(STORAGE_KEYS.collection) ?? "[]"));
 		const onStorage = ({ key }: StorageEvent) => {
-			if (key === STORAGE_KEYS.collection || key === null) load();
+			if (key === STORAGE_KEYS.collection || key === null) setUserAmiibos(readCollection());
 		};
-		load();
 		window.addEventListener("storage", onStorage);
 		return () => window.removeEventListener("storage", onStorage);
 	}, []);

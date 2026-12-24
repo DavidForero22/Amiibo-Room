@@ -14,9 +14,9 @@ Qué hay en cada habitación, cuándo se abre y qué hace cada objeto al tocarlo
       │   (165)     │   (130)     │ (al empezar)│    (14)     │
       ├─────────────┼─────────────┼─────────────┼─────────────┼──────────────┐
       │ INVERNADERO │   SALÓN     │   COCINA    │   GARAJE    │   EXTERIOR   │
-      │   (100)     │    (38)     │    (6)      │    (75)     │ (al empezar) │
+      │   (100)     │    (38)     │    (6)      │    (24)     │ (al empezar) │
       ├─────────────┴─────────────┼─────────────┴─────────────┴──────────────┘
-      │   SALA RECREATIVA (55)    │      LAVADERO (24)        │
+      │   SALA RECREATIVA (75)    │      LAVADERO (55)        │
       └───────────────────────────┴───────────────────────────┘
 ```
 
@@ -30,10 +30,10 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | 0 | [Exterior](#exterior) | Baja | Dormitorio, por la ventana |
 | 6 | [Cocina](#cocina) | Baja | Dormitorio |
 | 14 | [Baño](#baño) | Primera | Dormitorio |
-| 24 | [Lavadero](#lavadero) | Sótano | Cocina, por una trampilla en el suelo |
+| 24 | [Garaje](#garaje) | Baja | Cocina |
 | 38 | [Salón](#salón) | Baja | Cocina |
-| 55 | [Sala recreativa](#sala-recreativa) | Sótano | Lavadero |
-| 75 | [Garaje](#garaje) | Baja | Cocina |
+| 55 | [Lavadero](#lavadero) | Sótano | Garaje, por una trampilla en el suelo |
+| 75 | [Sala recreativa](#sala-recreativa) | Sótano | Lavadero |
 | 100 | [Invernadero](#invernadero) | Baja | Salón |
 | 130 | [Biblioteca](#biblioteca) | Primera | Dormitorio |
 | 165 | [Cuarto oscuro](#cuarto-oscuro) (secreto) | Primera | Biblioteca, por el libro rojo |
@@ -99,7 +99,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Luz de la balda de la derecha | Se enciende y se apaga (desde 11 figuras) |
 
 **Sueltos:** dos naranjas, una manzana, una taza y las tostadas que salgan.
-**Pasos:** puertas al dormitorio, el salón y el garaje, y trampilla al lavadero.
+**Pasos:** puertas al dormitorio, el salón y el garaje.
 **Decoración:** el reloj de pared marca la hora real, con segundero.
 
 ## Baño
@@ -119,24 +119,25 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 **Sueltos:** un patito de goma y dos rollos de papel.
 **Pasos:** puerta al dormitorio.
 
-## Lavadero
+## Garaje
 
-«Lavadero del sótano» · 24 figuras
+«Garaje de noche» · 24 figuras
 
 | Objeto | Qué hace |
 |---|---|
-| Lavadora | Lava y, al centrifugar, sacude lo que tiene cerca. **Con una figura**, le da una vuelta en el tambor |
-| Secadora | Gira y suelta vapor. **Con una figura**, también le da una vuelta |
-| Ropa tendida | Se mueve con una ráfaga de aire |
-| Plancha | Suelta un golpe de vapor |
-| Cesto de la ropa | Los calcetines saltan fuera. Si ya están todos fuera, vuelven |
-| Calentador | Las tuberías golpean y la aguja se dispara |
-| Tubo fluorescente | Se enciende y se apaga |
-| Luz de las baldas de las máquinas | Se enciende y se apaga (desde 27 figuras) |
+| Claxon del coche | Pita, da un destello con los faros y hace saltar a quien esté encima |
+| Capó | Se abre de golpe, lanza a las figuras que tenga y enseña el motor tosiendo |
+| Faros | Se encienden y se apagan |
+| Persiana | Sube o baja. Abierta, deja entrar la luz de la luna |
+| Herramientas | Suenan una tras otra, como una escala musical |
+| Radio | Busca una emisora o se apaga. Tiene tres |
+| Neumáticos | El que está suelto sale rodando |
+| Bombilla | Se enciende o se apaga y se balancea, con sus sombras |
+| Luz de la balda de las herramientas | Se enciende y se apaga (desde 27 figuras) |
 | Luz de la estantería | Se enciende y se apaga (desde 31 figuras) |
 
-**Sueltos:** tres pares de calcetines.
-**Pasos:** puertas a la cocina y a la sala recreativa.
+**Sueltos:** un neumático.
+**Pasos:** puerta a la cocina y trampilla al lavadero.
 
 ## Salón
 
@@ -157,9 +158,28 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 **Sueltos:** dos cojines.
 **Pasos:** puertas a la cocina y al invernadero.
 
+## Lavadero
+
+«Lavadero del sótano» · 55 figuras
+
+| Objeto | Qué hace |
+|---|---|
+| Lavadora | Lava y, al centrifugar, sacude lo que tiene cerca. **Con una figura**, le da una vuelta en el tambor |
+| Secadora | Gira y suelta vapor. **Con una figura**, también le da una vuelta |
+| Ropa tendida | Se mueve con una ráfaga de aire |
+| Plancha | Suelta un golpe de vapor |
+| Cesto de la ropa | Los calcetines saltan fuera. Si ya están todos fuera, vuelven |
+| Calentador | Las tuberías golpean y la aguja se dispara |
+| Tubo fluorescente | Se enciende y se apaga |
+| Luz de las baldas de las máquinas | Se enciende y se apaga (desde 58 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 62 figuras) |
+
+**Sueltos:** tres pares de calcetines.
+**Pasos:** puertas al garaje y a la sala recreativa.
+
 ## Sala recreativa
 
-«Recreativos del sótano» · 55 figuras
+«Recreativos del sótano» · 75 figuras
 
 | Objeto | Qué hace |
 |---|---|
@@ -169,31 +189,11 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Futbolín | Las barras giran y golpean la bola. Un gol toca la campana |
 | Letrero de neón | Se enciende y se apaga |
 | Lámpara del futbolín | Se enciende y se apaga |
-| Luz de las baldas del banco | Se enciende y se apaga (desde 58 figuras) |
-| Luz de la estantería | Se enciende y se apaga (desde 62 figuras) |
+| Luz de las baldas del banco | Se enciende y se apaga (desde 78 figuras) |
+| Luz de la estantería | Se enciende y se apaga (desde 82 figuras) |
 
 **Sueltos:** la bola del futbolín.
 **Pasos:** puerta al lavadero.
-
-## Garaje
-
-«Garaje de noche» · 75 figuras
-
-| Objeto | Qué hace |
-|---|---|
-| Claxon del coche | Pita, da un destello con los faros y hace saltar a quien esté encima |
-| Capó | Se abre de golpe, lanza a las figuras que tenga y enseña el motor tosiendo |
-| Faros | Se encienden y se apagan |
-| Persiana | Sube o baja. Abierta, deja entrar la luz de la luna |
-| Herramientas | Suenan una tras otra, como una escala musical |
-| Radio | Busca una emisora o se apaga. Tiene tres |
-| Neumáticos | El que está suelto sale rodando |
-| Bombilla | Se enciende o se apaga y se balancea, con sus sombras |
-| Luz de la balda de las herramientas | Se enciende y se apaga (desde 78 figuras) |
-| Luz de la estantería | Se enciende y se apaga (desde 82 figuras) |
-
-**Sueltos:** un neumático.
-**Pasos:** puerta a la cocina.
 
 ## Invernadero
 

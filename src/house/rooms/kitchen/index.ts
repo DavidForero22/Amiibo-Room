@@ -18,7 +18,6 @@ import { microwave } from "./microwave";
 import { mug } from "./mug";
 import { table } from "./table";
 import { toaster } from "./toaster";
-import { trapdoor } from "./trapdoor";
 import { wallClock } from "./wallClock";
 
 const COLORS = {
@@ -95,7 +94,6 @@ export default defineRoom({
 		place(door, { at: [LIVING_ROOM_DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0xa9573a, light: 0xffa560 }),
 		place(door, { at: [BEDROOM_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: COLORS.cabinet, light: 0xff9a5c }),
 		place(door, { at: [GARAGE_DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x4f6670, light: 0xffd7a0 }),
-		place(trapdoor, { at: [-1.3, 0, 0.7], side: "down", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xdfe9ff }),
 
 		place(fruit, { at: [4.55, 1.3, 1.8], kind: "orange" }),
 		place(fruit, { at: [4.6, 1.3, 2.4], kind: "orange" }),

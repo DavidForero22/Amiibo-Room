@@ -62,12 +62,12 @@ export default defineRoom({
 		}),
 		place(wallShelf, {
 			at: [3.8, 3.35, -4], width: 4, boards: 2, perBoard: 4, wood: COLORS.walnut, light: COLORS.warmLight,
-			litAt: 58, strength: 0.7, label: "house.arcade.objects.shelf",
+			litAt: 78, strength: 0.7, label: "house.arcade.objects.shelf",
 		}),
 		place(bench, { at: [3.8, 0, -3.1], width: 3.6, wood: COLORS.darkWood, seat: COLORS.walnut }),
 		place(shelf, {
 			at: [-6.05, 0, -3.4], width: 3.4, boards: [0.22, 1.9, 3.58], perBoard: 3,
-			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 62, strength: 0.5,
+			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 82, strength: 0.5,
 		}),
 		place(stool, { at: [2.1, 0, 1.9], legs: COLORS.darkWood, seat: COLORS.teal }),
 		place(stool, { at: [5.5, 0, 1.3], legs: COLORS.darkWood, seat: COLORS.mustard }),

@@ -31,7 +31,7 @@ const COLORS = {
 	warmLight: 0xffc98a,
 };
 
-const KITCHEN_DOOR_X = -5.7;
+const GARAGE_DOOR_X = -5.7;
 const ARCADE_DOOR_X = -8;
 const MACHINES = { washer: 0.95, dryer: 2.95, z: -3.15 };
 
@@ -49,16 +49,16 @@ export default defineRoom({
 		turn: 0.55,
 		tilt: [1.08, 1.6],
 	},
-	stops: { arcade: -7.4, kitchen: -5.2, rack: -2.5, machines: 1.9, heater: 5.2 },
+	stops: { arcade: -7.4, garage: -5.2, rack: -2.5, machines: 1.9, heater: 5.2 },
 	firstStop: "machines",
 
 	// Figures fill the furniture in this order
 	objects: [
 		place(roomShell, {
 			wall: COLORS.wall, trim: COLORS.trim, ceiling: 0x25292c, tiles: ["#757a78", "#5f6564"],
-			backOpenings: [doorOpening(KITCHEN_DOOR_X), doorOpening(ARCADE_DOOR_X)],
+			backOpenings: [doorOpening(GARAGE_DOOR_X), doorOpening(ARCADE_DOOR_X)],
 		}),
-		place(wallBand, { from: KITCHEN_DOOR_X + 1.06, height: 2.3, color: COLORS.band, line: COLORS.mustard }),
+		place(wallBand, { from: GARAGE_DOOR_X + 1.06, height: 2.3, color: COLORS.band, line: COLORS.mustard }),
 		place(ambience, {}),
 
 		place(drumMachine, {
@@ -72,11 +72,11 @@ export default defineRoom({
 		place(worktop, { at: [1.95, 2.16, MACHINES.z], width: 4.1, wood: COLORS.wood }),
 		place(wallShelf, {
 			at: [1.95, 3.75, -4], width: 4, boards: 2, perBoard: 3, wood: COLORS.wood, light: COLORS.warmLight,
-			litAt: 27, strength: 0.45, label: "house.laundry.objects.shelf",
+			litAt: 58, strength: 0.45, label: "house.laundry.objects.shelf",
 		}),
 		place(shelf, {
 			at: [-2.5, 0, -3.4], width: 3.7, boards: [0.22, 1.9, 3.58], perBoard: 3,
-			wood: COLORS.wood, backing: COLORS.trim, light: COLORS.warmLight, litAt: 31, strength: 0.4,
+			wood: COLORS.wood, backing: COLORS.trim, light: COLORS.warmLight, litAt: 62, strength: 0.4,
 		}),
 		place(ironingBoard, { at: [-3.4, 0, 1.4], cover: COLORS.teal, legs: 0x9aa0a4, iron: COLORS.coral }),
 		place(bench, { at: [4.2, 0, 1.7], width: 3.1, wood: COLORS.darkWood, seat: COLORS.wood }),
@@ -95,7 +95,7 @@ export default defineRoom({
 		}),
 		place(fluorescentTube, { at: [2.6, 6.2, 1.2], casing: 0x8f9496, light: 0xe6efff }),
 		place(door, { at: [ARCADE_DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x7a3550, light: 0xff6a9a }),
-		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xffb566 }),
+		place(door, { at: [GARAGE_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xffb566 }),
 		place(achievements, {}),
 	],
 });
