@@ -41,7 +41,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 | Todas | [Tejado](#tejado) | Tejado | Desván |
 
 - **Puerta cerrada:** al tocarla, dice cuántas figuras faltan. La siguiente que se va a abrir lleva bombillas que se encienden según te acercas.
-- **Cuarto oscuro:** no sale en el plano ni se anuncia hasta que entras por primera vez.
+- **Cuarto oscuro:** no sale en el mapa ni se anuncia hasta que entras por primera vez.
 - **Tejado:** pide el catálogo completo, que hoy son 260 figuras. Si ya has entrado y salen figuras nuevas, sigue abierto.
 - **Luces:** algunas empiezan apagadas y funcionan al conseguir unas figuras más. En las tablas aparecen como «desde N figuras».
 

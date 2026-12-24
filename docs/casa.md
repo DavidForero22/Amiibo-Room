@@ -4,7 +4,7 @@ Cómo se reparte el código de `src/house/`, para poder cambiar una habitación 
 
 ## Tres reglas
 
-1. **El plano manda.** `plan.ts` dice qué habitaciones hay, dónde están, cuándo se abren y qué puertas las unen. Las puertas y el plano de la pantalla salen de él.
+1. **El plano manda.** `plan.ts` dice qué habitaciones hay, dónde están, cuándo se abren y qué puertas las unen. Las puertas y el mapa de la pantalla salen de él.
 2. **Una habitación es una carpeta.** Dentro está todo lo suyo. Ninguna importa código de otra.
 3. **El motor no conoce las habitaciones.** Sabe de física, cámara y figuras, pero no de neveras ni bañeras.
 
@@ -59,7 +59,7 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 - Se abre solo al levantar una figura, y con su tirador o con `C`. Sigue abierto al cambiar de cuarto.
 - Para guardar: arrastrar la figura al cajón, tocarla y pulsar «Guardar», o `G` con el teclado. Con **Guardado rápido**, un botón del cajón, basta con tocar cada figura (`Intro` con el teclado); se apaga al cerrar el cajón.
 - Para sacar: tocarla y sale aquí, arrastrarla a su sitio, o «Sacar todas». Un cuarto admite 30 figuras; las que no caben se quedan en el cajón.
-- Con una figura en la mano, pararse sobre el botón del plano lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
+- Con una figura en la mano, pararse sobre el botón del mapa lo despliega, y se puede soltar en cualquier cuarto abierto. En la calle no se pueden dejar.
 - Las figuras vuelan en 3D hasta detrás del frente del cajón y salen de ahí (`putAway` y `expectFrom` en `HouseEngine`). Sus fotos caen en la casilla o suben desde ella, y las demás hacen sitio (`ui/drawerMotion.ts`). Con las animaciones reducidas nada de esto se mueve.
 - Lo que ya se ve («… ya está en el tejado») solo se dice a los lectores de pantalla (`confirm`). En Opciones se puede pedir también por escrito. Lo que hay que saber, como que no cabe nadie más, sale siempre (`announce`).
 - Los botones están pegados a los bordes y no se mueven al abrir el cajón: la tira de la derecha acaba donde llega el cajón abierto (`--house-tray`). Al pasar por ella, una luz se desliza de un botón a otro y cambia de color (`ui/RoomTools.tsx`). La acción principal se desvanece mientras el plano o el cajón están abiertos.
@@ -75,7 +75,7 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 | Con la página delante | La vista sale a la calle, llega el camión, una pierna saca el paquete de una patada, rebota en el felpudo y el camión se va |
 | Con la página cerrada o en segundo plano | El paquete ya está en la puerta |
 
-- **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del plano. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
+- **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del mapa. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
 - **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La figura sale, se presenta y entra en casa: va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
 - Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete.
@@ -150,7 +150,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 2. Reutilizar lo de `objects/`. Si un objeto sirve en dos cuartos, pasarlo a esa carpeta.
 3. Añadir el cuarto a `plan.ts` y a `rooms/index.ts`, y sus puertas en los dos lados.
 4. Escribir los textos en `es.ts` y `en.ts`.
-5. Añadir su foto para el plano en `ui/rooms/<cuarto>.webp`.
+5. Añadir su foto para el mapa en `ui/rooms/<cuarto>.webp`.
 6. Encender su ventana en la fachada, si da a la calle.
 7. Apuntar el cambio en `versions.json`, en una línea.
 
@@ -187,7 +187,7 @@ En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y tod
 | Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
 | Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco y `followDaylight` en sus luces |
 | Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
-| Cambiar el plano o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx`, `ui/drawerMotion.ts` y `styles/house.css` |
+| Cambiar el mapa o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx`, `ui/drawerMotion.ts` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
 | Cambiar cómo se lanzan las figuras | `engine/figures/` |
 | Ajustar el rendimiento en móviles | `engine/quality.ts` |

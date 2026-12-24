@@ -22,7 +22,7 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 
 - **Figuras:** arrastra una para colocarla, suéltala en movimiento para lanzarla o sobre otra para cambiarlas de sitio. Tócala para ver su nombre.
 - **Cosas del cuarto:** casi todo reacciona al tocarlo.
-- **Plano:** su botón, `M` o `Alt` muestran la casa entera, para moverte por ella.
+- **Mapa:** su botón, `M` o `Alt` muestran la casa entera, para moverte por ella.
 - **Cajón:** se abre con su tirador o con `C`. Lleva figuras de un cuarto a otro y no tiene límite. Con «Guardado rápido», cada figura que toques va al cajón.
 - **Logros:** la lista muestra todos, primero los conseguidos. De los bloqueados solo se ve el lugar donde se consiguen.
 

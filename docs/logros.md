@@ -43,7 +43,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Tira:** entra por la derecha y se queda quieta unos segundos, más cuanto más difícil es el logro. Con el cursor encima no se va. Al pulsarla se abre el menú, y se puede cerrar con la X.
 - **Varios a la vez:** entran juntos, hasta tres.
 - **Poco a poco:** si llega otro con la tira en pantalla, se recoge y vuelve a salir con el nuevo pegado. Con el cuarto, el más antiguo deja sitio.
-- **Al irse:** cada sello se arranca y vuela hasta el botón «Logros», que rebota. Si el botón no está a la vista (con el plano abierto o en el telescopio), la tira se va con sus sellos.
+- **Al irse:** cada sello se arranca y vuela hasta el botón «Logros», que rebota. Si el botón no está a la vista (con el mapa abierto o en el telescopio), la tira se va con sus sellos.
 - **Sin perder ninguno:** si algo la quita antes de que dé tiempo a leerla, como un juego, ese logro vuelve a salir después.
 - **Con las animaciones reducidas:** aparece y desaparece sin vuelos.
 
@@ -55,7 +55,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Te estás haciendo mayor** cuenta los cuartos de dentro, así que llega con el salón.
 - **Nómada** cuenta también el cuarto del que sale la figura la primera vez.
 - **Última partida** pide sacar antes los cartuchos, porque empiezan junto a la televisión.
-- **Mudanza** vale por una puerta, por el plano o con el cajón.
+- **Mudanza** vale por una puerta, por el mapa o con el cajón.
 
 ## Toda la casa
 
