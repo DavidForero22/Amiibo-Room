@@ -1,11 +1,11 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { Group, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { easeOutBack, lerp, linear, vec } from "../../engine/math";
+import { easeOutBack, lerp, linear, vec, type Easing } from "../../engine/math";
 
 const SIZE = { width: 1.55, height: 1.1, depth: 1.25 };
+export const PARCEL_HEIGHT = SIZE.height;
 const WALL = 0.05;
-const OPEN_ANGLE = 2.1;
 /** Seconds between the little jumps it gives while it waits. */
 const RESTLESS = 4.5;
 
@@ -15,6 +15,8 @@ const BOUNCES = [
 	{ lift: 0.16, seconds: 0.2, crooked: 0.08 },
 	{ lift: 0.04, seconds: 0.11, crooked: 0 },
 ];
+
+const gather: Easing = (t) => t ** 2.4;
 
 /** How a box is turned in the air: over itself towards the door, around, and sideways. */
 export interface Tilt {
@@ -41,8 +43,12 @@ export interface Parcel {
 	settle: () => Promise<void>;
 	/** Peels the tape off, from 0 to 1, while the box struggles. */
 	peel: (progress: number) => void;
-	/** The flaps give way. */
-	burst: () => Promise<void>;
+	/** The tape is off: it stops struggling. */
+	unseal: () => void;
+	/** Turns the flaps outwards: 0 is shut. */
+	open: (angle: number) => void;
+	/** Flattens it, or stretches it if negative, leaning to a side. */
+	press: (amount: number, lean?: number) => void;
 	/** It folds away, empty. */
 	vanish: () => Promise<void>;
 }
@@ -85,13 +91,16 @@ export const parcel = defineObject<ParcelOptions, Parcel>((room, at, { cardboard
 		box.visible = visible;
 		obstacle.setEnabled(visible);
 	};
+	const open = (angle: number) => {
+		for (const { side, hinge } of flaps) hinge.rotation.z = -side * angle;
+	};
 	const reset = () => {
 		box.position.copy(at);
 		box.rotation.set(0, 0, 0);
 		box.scale.setScalar(1);
 		seal.visible = true;
 		seal.scale.z = 1;
-		for (const { hinge } of flaps) hinge.rotation.z = 0;
+		open(0);
 	};
 
 	const middle = new Vector3();
@@ -174,16 +183,19 @@ export const parcel = defineObject<ParcelOptions, Parcel>((room, at, { cardboard
 				box.rotation.z = Math.sin(room.time * 34) * 0.018 * struggle;
 				box.rotation.y = Math.sin(room.time * 23) * 0.025 * struggle;
 			},
-			burst: async () => {
+			unseal: () => {
 				seal.visible = false;
 				box.rotation.set(0, 0, 0);
-				await tweens.run(0.4, (t) => {
-					for (const { side, hinge } of flaps) hinge.rotation.z = -side * OPEN_ANGLE * t;
-				}, easeOutBack);
 			},
-			vanish: async () => {
-				await tweens.run(0.5, (t) => box.scale.setScalar(Math.max(0.001, 1 - t)));
+			open,
+			press: (amount, lean = 0) => {
+				squash(amount);
+				box.rotation.z = lean;
 			},
+			vanish: () => tweens.run(0.3, (t) => {
+				const width = Math.max(0.001, 1 + 0.1 * Math.sin(t * Math.PI) - t);
+				box.scale.set(width, Math.max(0.001, 1 - t), width);
+			}, gather),
 		},
 	};
 });

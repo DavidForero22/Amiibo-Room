@@ -1,14 +1,11 @@
-import { Quaternion, type Vector3 } from "three";
 import type { Delivery } from "../../engine/defineRoom";
-import type { Item } from "../../engine/Item";
 import type { LiveRoom } from "../../engine/LiveRoom";
-import { easeOut, easeOutBack, linear, randomBetween, UP, vec, type Easing } from "../../engine/math";
-import { createSparks } from "../../objects/sparks";
+import { easeOut, linear, vec, type Easing } from "../../engine/math";
 import { frontDoor } from "./frontDoor";
 import { parcel, viewOf, type Parcel, type Tilt } from "./parcel";
+import { goIn, springOut } from "./unboxing";
 import { van, type Van } from "./van";
 
-const SPARKS = [0x8ff0c8, 0xffb046, 0xff4b2e, 0xf3e3c8];
 /** The van comes from far down the street and leaves past the camera. */
 const FAR = 58;
 const GONE = -46;
@@ -30,7 +27,6 @@ const TOUCHDOWN: Tilt = { tumble: 0.62, turn: 0.5, roll: 0.22 };
 
 const slowDown: Easing = (t) => 1 - (1 - t) ** 2.4;
 const speedUp: Easing = (t) => t ** 2.2;
-const turned = (angle: number) => new Quaternion().setFromAxisAngle(UP, angle);
 
 /** How the parcel gets to the door, and what happens when it is opened. */
 export const delivery: Delivery = {
@@ -76,9 +72,9 @@ export const delivery: Delivery = {
 		await camera.endStage(1.2, box.home.x);
 	},
 
-	/** You peel the tape, the flaps give way, the figure shows itself and goes into the house. */
+	/** You peel the tape, the figure springs out, shows itself and goes into the house. */
 	async open(room, figure) {
-		const { camera, sound, tweens } = room;
+		const { camera, sound } = room;
 		const box = room.get(parcel);
 		const door = room.get(frontDoor);
 		const view = viewOf(box.home);
@@ -107,27 +103,13 @@ export const delivery: Delivery = {
 
 		room.achieve("urgentMail");
 		room.achieve("regularCustomer");
-		const sparks = createSparks(room, SPARKS);
-		const start = box.home.clone().add(vec(0, 0.2, 0));
-		const item = await room.addFigure(figure, start);
+		const item = await room.addFigure(figure, box.home);
 		item.guide(true);
-		item.mesh.scale.setScalar(0.001);
-		void box.burst();
-		await tweens.wait(0.22);
-		sound.boom();
-		sound.fanfare(494);
-		camera.shake(0.7);
-		sparks.burst(start.clone().add(vec(0, 0.9, 0)), vec(0, 1, 0.45), 9, 0.7);
-		room.after(0.25, () => room.reveal(figure));
-		await showOff(room, item, start, box.home.clone().add(vec(0.35, 0.75, 2.1)));
-
+		box.unseal();
+		await springOut(room, box, item, () => room.reveal(figure));
 		// It goes in on its own: it lives in the house
-		void box.vanish();
-		await door.swing(true);
-		sound.whoosh(10);
-		await item.flyTo(door.inside, 0, { arc: 0.9, duration: 0.75 });
+		await goIn(room, box, item, door);
 		room.discard(item);
-		await door.swing(false);
 		box.setStaged(false);
 		await camera.endStage(1.2, box.home.x);
 		return true;
@@ -177,21 +159,4 @@ const kickOut = async ({ camera, sound, tweens }: LiveRoom, truck: Van, box: Par
 		sound.knock("wood", 4 + strength * 14, "wood");
 		camera.shake(strength * 0.45);
 	});
-};
-
-/** The figure jumps out in front of the camera and lets itself be seen from both sides. */
-const showOff = async ({ tweens }: LiveRoom, item: Item, from: Vector3, near: Vector3) => {
-	const spins = randomBetween(8, 10);
-	await tweens.run(0.6, (t) => {
-		item.mesh.scale.setScalar(0.2 + t * 0.85);
-		const spot = vec().lerpVectors(from, near, t);
-		spot.y += Math.sin(Math.min(t, 1) * Math.PI) * 0.7;
-		item.put(spot, turned((1 - t) * -spins));
-	}, easeOutBack);
-	void tweens.run(1.6, (t) => {
-		const hover = near.clone().setY(near.y + Math.sin(t * Math.PI) * 0.12);
-		item.put(hover, turned(Math.sin(t * Math.PI * 2) * 0.35));
-	}, linear);
-	await tweens.wait(1.6);
-	void tweens.run(0.2, (t) => item.mesh.scale.setScalar(1.05 - 0.05 * t), easeOut);
 };

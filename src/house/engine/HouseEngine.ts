@@ -474,6 +474,8 @@ export class HouseEngine {
 	openParcel(figure: Figure, onOpened: () => void): Promise<void> {
 		return this.present(async (room, delivery) => {
 			this.onGiftOpened = onOpened;
+			// While the tape is peeled, so that it comes out at once
+			void this.library.load(figure);
 			await delivery.open(room, figure);
 		});
 	}

@@ -11,7 +11,6 @@ import {
 import type { LiveRoom } from "../engine/LiveRoom";
 import { clamp, randomBetween, randomPick, vec } from "../engine/math";
 
-const COUNT = 260;
 const GRAVITY = 2;
 const DRAG = 2.1;
 
@@ -23,12 +22,25 @@ interface Spark {
 	spin: Vector3;
 }
 
-/** Glowing confetti that floats down and settles on the furniture. */
-export const createSparks = (room: LiveRoom, colors: readonly number[]) => {
+interface SparksOptions {
+	count?: number;
+	/** How much brighter than their colour: 1 is plain paper. */
+	glow?: number;
+	/** The shortest and the longest they last. */
+	seconds?: readonly [number, number];
+	size?: readonly [width: number, height: number];
+}
+
+/** Confetti, glowing if not told otherwise, that floats down and settles on the furniture. */
+export const createSparks = (
+	room: LiveRoom,
+	colors: readonly number[],
+	{ count = 260, glow = 2.2, seconds = [4, 7], size = [0.06, 0.06] }: SparksOptions = {}
+) => {
 	const mesh = new InstancedMesh(
-		room.materials.keep(new PlaneGeometry(0.06, 0.06)),
+		room.materials.keep(new PlaneGeometry(...size)),
 		room.materials.keep(new MeshBasicMaterial({ side: DoubleSide })),
-		COUNT
+		count
 	);
 	mesh.frustumCulled = false;
 	mesh.visible = false;
@@ -36,7 +48,7 @@ export const createSparks = (room: LiveRoom, colors: readonly number[]) => {
 	room.materials.keep({ dispose: () => mesh.dispose() });
 
 	const around = (reach: number) => randomBetween(-reach, reach);
-	const sparks: Spark[] = Array.from({ length: COUNT }, () => ({
+	const sparks: Spark[] = Array.from({ length: count }, () => ({
 		life: 0, position: vec(), velocity: vec(), rotation: new Euler(), spin: vec(),
 	}));
 	const pose = new Object3D();
@@ -62,7 +74,7 @@ export const createSparks = (room: LiveRoom, colors: readonly number[]) => {
 			// With reduced motion, a few sparks instead of a shower
 			const amount = room.tweens.reducedMotion ? 0.2 : 1;
 			sparks.forEach((spark, i) => {
-				spark.life = i < COUNT * amount ? randomBetween(4, 7) : 0;
+				spark.life = i < count * amount ? randomBetween(...seconds) : 0;
 				spark.position.copy(from);
 				spark.velocity
 					.set(around(1), randomBetween(-0.4, 1), around(1))
@@ -70,7 +82,7 @@ export const createSparks = (room: LiveRoom, colors: readonly number[]) => {
 					.addScaledVector(direction, randomBetween(0.35, 1) * power);
 				spark.rotation.set(around(3), around(3), around(3));
 				spark.spin.set(around(9), around(9), around(9));
-				mesh.setColorAt(i, color.set(randomPick(colors)).multiplyScalar(2.2));
+				mesh.setColorAt(i, color.set(randomPick(colors)).multiplyScalar(glow));
 			});
 			if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 			mesh.visible = true;

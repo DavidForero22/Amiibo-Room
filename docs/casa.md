@@ -76,15 +76,16 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 | Con la página cerrada o en segundo plano | El paquete ya está en la puerta |
 
 - **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del mapa. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
-- **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La figura sale, se presenta y entra en casa: va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
+- **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La caja se aplasta como un muelle y lanza la figura hacia arriba, se cierra para recogerla encima y la figura entra en casa. Dobla la esquina antes de que se cierre la puerta, para que no se la vea desaparecer. Va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
-- Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete.
+- Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete, y al abrirlo la figura sale ya encima de la caja.
 
 Cómo se reparte el código:
 
 - `src/logic/useGift.ts`: la espera de dos horas, la elección y el guardado.
 - `ui/useDelivery.ts`: decide si viene el camión o si el paquete ya está.
-- `rooms/outside/delivery.ts`: la animación. No sabe nada de esperas ni de guardado.
+- `rooms/outside/delivery.ts`: la llegada del camión y el orden de la apertura. No sabe nada de esperas ni de guardado.
+- `rooms/outside/unboxing.ts`: cómo sale la figura de la caja y cómo entra en casa.
 
 La figura se elige al empezar a abrir y queda apuntada en `pendingGift`: salir o recargar no repite el sorteo. Se guarda en cuanto el paquete se abre, **antes** de la animación, así que cerrar la pestaña a mitad no la pierde.
 
