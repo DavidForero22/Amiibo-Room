@@ -73,7 +73,7 @@ const House = () => {
 	const home = useHouse(userAmiibos, samples, catalog?.length);
 	const { room, enter, visited, collected, catalogSize, placements, isSaved, all, figures, inDrawer, passages, roomForNew } = home;
 	const [isTesting, setIsTesting] = useState(false);
-	const { won, news, dismiss, achieve, winSample } = useAchievements(isTesting);
+	const { won, news, dismiss, achieve, winSample, winAll, loseAll } = useAchievements(isTesting);
 	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
 	const writtenMoves = useWrittenMoves();
@@ -333,6 +333,8 @@ const House = () => {
 								onParcel={sendSample}
 								onSky={weather.setSample}
 								onAchievement={winSample}
+								onAllAchievements={winAll}
+								onNoAchievements={loseAll}
 							/>
 						</Suspense>
 					)}

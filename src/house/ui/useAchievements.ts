@@ -33,8 +33,21 @@ export const useAchievements = (isTesting: boolean) => {
 		show(log.winNext());
 	}, [log, show]);
 
+	/** The same with all of them. Only the last one is told, or it would take minutes. */
+	const winAll = useCallback(() => {
+		log.stopSaving();
+		show(log.winAll().slice(-1));
+	}, [log, show]);
+
+	/** Takes them all away, without saving it either. */
+	const loseAll = useCallback(() => {
+		log.stopSaving();
+		log.clear();
+		setWon(log.won);
+	}, [log]);
+
 	/** The first `count` of the news have been told. */
 	const dismiss = useCallback((count: number) => setNews((news) => news.slice(count)), []);
 
-	return { won, news, dismiss, achieve, winSample };
+	return { won, news, dismiss, achieve, winSample, winAll, loseAll };
 };

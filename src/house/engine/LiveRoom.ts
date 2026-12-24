@@ -16,7 +16,7 @@ import {
 } from "three";
 import type { ObjectDefinition, ObjectParts } from "./defineObject";
 import type { RoomDefinition, RoomLook } from "./defineRoom";
-import { Item, type ItemKind, type ItemOptions, type Thrower } from "./Item";
+import { Item, PUSHER, type ItemKind, type ItemOptions, type Thrower } from "./Item";
 import type { Doorway, Passage, Side } from "./passage";
 import { LightSwitch } from "./lights";
 import { Materials } from "./Materials";
@@ -178,6 +178,8 @@ export class LiveRoom implements RoomServices {
 
 	private readonly world = new World({ x: 0, y: -GRAVITY, z: 0 });
 	private readonly built = new Map<unknown, ObjectParts<unknown>[]>();
+	/** Run after each physics step, which can be several in a frame, or none. */
+	private readonly stepTasks: (() => void)[] = [];
 	private readonly frameTasks = new Set<(dt: number) => void>();
 	private readonly landingTasks: ((landing: Landing) => void)[] = [];
 	private readonly leaveTasks: (() => void)[] = [];
@@ -264,6 +266,40 @@ export class LiveRoom implements RoomServices {
 		return this.world.createCollider(
 			shape.setTranslation(x, y, z).setRotation(rotation).setFriction(0.8).setRestitution(0.25)
 		);
+	}
+
+	/** An invisible obstacle that is moved by hand and pushes what it finds. */
+	pusher(shapes: ColliderDesc[], at: Vector3, turn = 0) {
+		const facing = (angle: number) => new Quaternion().setFromEuler(new Euler(0, angle, 0));
+		const body = this.world.createRigidBody(
+			RigidBodyDesc.kinematicPositionBased().setTranslation(at.x, at.y, at.z).setRotation(facing(turn))
+		);
+		const colliders = shapes.map((shape) => this.world.createCollider(shape.setFriction(0.8).setRestitution(0.1).setCollisionGroups(PUSHER), body));
+		// A knock may last a single step
+		const bodies = new Set<number>();
+		this.stepTasks.push(() => {
+			for (const own of colliders) {
+				this.world.contactPairsWith(own, (other) => {
+					const parent = other.parent();
+					if (!parent || bodies.has(parent.handle)) return;
+					this.world.contactPair(own, other, (contact) => {
+						if (contact.numContacts() > 0) bodies.add(parent.handle);
+					});
+				});
+			}
+		});
+		return {
+			moveTo: (to: Vector3, angle: number) => {
+				body.setNextKinematicTranslation(to);
+				body.setNextKinematicRotation(facing(angle));
+			},
+			/** The loose things it has touched since the last time it was asked. */
+			touched: () => {
+				const items = this.items.filter((item) => bodies.has(item.body.handle));
+				bodies.clear();
+				return items;
+			},
+		};
 	}
 
 	/** Something loose that can be thrown around. */
@@ -508,6 +544,7 @@ export class LiveRoom implements RoomServices {
 	private step() {
 		for (const item of this.items) item.remember();
 		this.world.step();
+		for (const task of this.stepTasks) task();
 		for (const item of this.items) {
 			const jolt = item.afterStep(STEP, GRAVITY);
 			const isOut = item.position.y < UNDER_FLOOR;

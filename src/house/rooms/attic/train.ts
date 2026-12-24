@@ -1,6 +1,7 @@
+import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { TorusGeometry } from "three";
 import { defineObject } from "../../engine/defineObject";
-import { vec } from "../../engine/math";
+import { randomBetween, vec } from "../../engine/math";
 import { groupAt } from "../../objects/leaves";
 import { createSteam } from "../../objects/steam";
 import type { Item } from "../../engine/Item";
@@ -9,6 +10,12 @@ const LAPS = 2;
 const SPEED = 3.4;
 /** From the middle of one wagon to the next. */
 const LINK = 0.92;
+/** Half of a wagon, seen from above. */
+const HALF = { length: 0.38, width: 0.2 };
+/** Slower than this it only pushes. */
+const RUNS_OVER_AT = 1.2;
+/** Seconds before the same thing can be run over again. */
+const RECOVERY = 0.7;
 
 interface TrainOptions {
 	/** The track: half of its straight part and the radius of its ends. */
@@ -20,7 +27,7 @@ interface TrainOptions {
 	sleeper: number;
 }
 
-/** Toy train on an oval track on the floor. Tap it and it goes round twice. */
+/** Toy train on an oval track on the floor. Tap it and it goes round twice, running over what it finds. */
 export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, radius, engine, wagons, rail, sleeper }) => {
 	const { materials, sound } = room;
 	const lap = straight * 4 + Math.PI * 2 * radius;
@@ -87,14 +94,42 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 	let circled: Item[] = [];
 	const isCircled = ({ isResting, wasCarried, position }: Item) =>
 		isResting && wasCarried && Math.hypot(position.x - Math.min(Math.max(position.x, x - straight), x + straight), position.z - z) < radius - 0.2;
-	const isInTheWay = (figure: Item) =>
-		figure.isResting && figure.wasCarried && figure.isUpright && figure.position.y < y + 0.3 &&
-		cars.some((car) => Math.hypot(car.position.x - figure.position.x, car.position.z - figure.position.z) < 0.35);
+	const pushers = cars.map((car, i) => {
+		const shapes = [ColliderDesc.cuboid(HALF.length, 0.23, HALF.width).setTranslation(0, 0.25, 0)];
+		if (!i) shapes.push(ColliderDesc.cuboid(0.18, 0.12, 0.22).setTranslation(-0.22, 0.58, 0));
+		return room.pusher(shapes, car.position);
+	});
+	const hitAt = new WeakMap<Item, number>();
+	/** Throws what the engine runs into up and out of the track. */
+	const runOver = (speed: number) => {
+		const touched = pushers[0].touched();
+		if (speed < RUNS_OVER_AT) return;
+		const [front] = cars;
+		const ahead = vec(1, 0, 0).applyQuaternion(front.quaternion);
+		const aside = vec(0, 0, 1).applyQuaternion(front.quaternion);
+		for (const item of touched) {
+			const from = item.position.clone().sub(front.position);
+			const along = from.dot(ahead);
+			const across = from.dot(aside);
+			// Neither what rides on it nor what only brushes its side
+			const isHit = along > HALF.length * 0.6 && item.position.y - item.below < y + 0.4;
+			if (!isHit || item.isGuided || room.time - (hitAt.get(item) ?? -Infinity) < RECOVERY) continue;
+			hitAt.set(item, room.time);
+			if (item.figure && item.wasCarried && item.isUpright) room.achieve("levelCrossing");
+			const side = Math.abs(across) > 0.05 ? Math.sign(across) : Math.random() < 0.5 ? -1 : 1;
+			const velocity = ahead.clone().multiplyScalar(speed * randomBetween(0.9, 1.3)).addScaledVector(aside, side * randomBetween(1.6, 2.6));
+			velocity.y = speed * randomBetween(1.5, 1.9);
+			const spin = aside.clone().multiplyScalar(-randomBetween(5, 8)).addScaledVector(ahead, side * randomBetween(2, 4));
+			item.launch(velocity, spin);
+			item.dodgePushers(0.5);
+		}
+	};
 	const pose = () => {
 		cars.forEach((car, i) => {
 			const spot = along(way - i * LINK);
 			car.position.set(spot.x, y + 0.06, spot.z);
 			car.rotation.y = spot.turn;
+			pushers[i].moveTo(car.position, spot.turn);
 		});
 	};
 	pose();
@@ -116,7 +151,8 @@ export const train = defineObject<TrainOptions>((room, { x, y, z }, { straight, 
 			left -= step;
 			if (left < 0.001) left = 0;
 			pose();
-			if (room.figures.some(isInTheWay)) room.achieve("levelCrossing");
+			room.moveShadows();
+			if (dt > 0) runOver(step / dt);
 			if (Math.floor((lap * LAPS - left) / lap) > Math.floor(gone / lap)) {
 				if (circled.filter((figure) => !figure.isRemoved && isCircled(figure)).length >= 3) room.achieve("stationMaster");
 				circled = room.figures.filter(isCircled);

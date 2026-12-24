@@ -12,7 +12,7 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su d
 - **Orden:** por nombre, fecha, dificultad o ubicación, en los dos sentidos. Por nombre y por fecha, los bloqueados van al final. De entrada salen primero los más recientes.
 - **Filtros:** por dificultad y por ubicación. El platino no tiene filtro, porque es uno solo.
 - **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. No forma parte de la exportación de la colección, y borrar la colección no los borra.
-- **Pruebas:** al usar figuras del panel de desarrollo, los logros se ven pero no se guardan hasta recargar.
+- **Pruebas:** el panel de desarrollo puede conseguir uno, conseguirlos todos o quitarlos todos. Tras usarlo, también con sus figuras, los logros se ven pero no se guardan: al recargar vuelven los tuyos.
 
 ### Dónde está cada cosa
 
@@ -114,7 +114,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Desayuno completo | Sirve tres tostadas en la mesa, junto a una naranja y la taza. | Plata |
 | Lluvia de pan | Haz 20 tostadas. | Plata |
 | Astronauta | Que tres figuras distintas salgan disparadas de la tostadora y aterricen de pie. | Oro |
-| Cabeza fría | Cierra la nevera con una figura dentro. | Bronce |
+| Mente fría | Cierra la nevera con una figura dentro. | Bronce |
 | Era glacial | Encierra cinco figuras en la nevera. | Plata |
 | Plato giratorio | Mete una figura en el microondas. | Bronce |
 | Ding | Deja que el microondas avise 10 veces. | Bronce |
@@ -220,7 +220,7 @@ El cuarto es secreto: la pista debe ser «???» hasta que se entre por primera v
 | Síndrome de Diógenes | Saca 30 trastos del baúl. | Plata |
 | Bailarina | Abre la caja de música. | Bronce |
 | Jefe de estación | Deja tres figuras dentro del óvalo y haz que el tren las rodee. | Oro |
-| Paso a nivel | Deja una figura de pie en la vía mientras pasa el tren. | Plata |
+| Paso a nivel | Deja una figura de pie en la vía y que la atropelle el tren. | Plata |
 | Vecina de arriba | Haz bajar a la araña tres veces. | Bronce |
 
 ## Tejado

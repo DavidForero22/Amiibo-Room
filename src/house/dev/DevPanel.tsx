@@ -18,13 +18,19 @@ interface Props {
 	onSky: (sample: Sky | null) => void;
 	/** Wins an achievement without saving it. */
 	onAchievement: () => void;
+	/** The same with all of them. */
+	onAllAchievements: () => void;
+	/** Takes them all away, without saving it either. */
+	onNoAchievements: () => void;
 }
 
 /** Limits for a room at rest, from docs/casa.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */
-const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, onSky, onAchievement }) => {
+const DevPanel: React.FC<Props> = ({
+	engine, figures, catalog, onAdd, onParcel, onSky, onAchievement, onAllAchievements, onNoAchievements,
+}) => {
 	const [cost, setCost] = useState(engine.cost);
 	const [quality, setQuality] = useState(engine.quality);
 	const [sky, setSky] = useState<Sky>({ sunHeight: 30, sunSide: 0.3, weather: "clear", strength: 0.7 });
@@ -62,6 +68,8 @@ const DevPanel: React.FC<Props> = ({ engine, figures, catalog, onAdd, onParcel, 
 				<button type="button" onClick={() => fillUpTo(catalog.length)}>Tenerlas todas</button>
 				<button type="button" disabled={!missing.length} onClick={() => onParcel(missing[0])}>Traer un paquete</button>
 				<button type="button" onClick={onAchievement}>Conseguir un logro</button>
+				<button type="button" onClick={onAllAchievements}>Conseguir todos los logros</button>
+				<button type="button" onClick={onNoAchievements}>Quitar todos los logros</button>
 			</div>
 			<label>
 				Calidad{" "}

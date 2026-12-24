@@ -73,6 +73,17 @@ export class AchievementLog {
 		return next ? this.win(next) : [];
 	}
 
+	/** Wins all that are missing. */
+	winAll(): AchievementId[] {
+		return ACHIEVEMENT_IDS.flatMap((id) => (id === LAST_ONE || this.won[id] ? [] : this.win(id)));
+	}
+
+	/** Back to the start, with nothing won nor half done. */
+	clear() {
+		this.won = {};
+		this.steps.clear();
+	}
+
 	private win(id: AchievementId): AchievementId[] {
 		this.won = { ...this.won, [id]: new Date().toISOString() };
 		for (const key of [...this.steps.keys()]) if (key === id || key.startsWith(`${id}/`)) this.steps.delete(key);

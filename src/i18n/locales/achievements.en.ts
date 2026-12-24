@@ -89,7 +89,7 @@ const achievements = {
 	hoarder: { name: "Hoarder", how: "Take 30 pieces of junk out of the trunk." },
 	ballerina: { name: "Ballerina", how: "Open the music box." },
 	stationMaster: { name: "Station master", how: "Leave three figures inside the oval and have the train go round them." },
-	levelCrossing: { name: "Level crossing", how: "Leave a figure standing on the track while the train goes by." },
+	levelCrossing: { name: "Level crossing", how: "Leave a figure standing on the track and let the train run it over." },
 	upstairsNeighbour: { name: "Upstairs neighbour", how: "Make the spider come down three times." },
 	summit: { name: "At the summit", how: "Reach the roof." },
 	astronomer: { name: "Astronomer", how: "Discover three of the moon and the planets through the telescope." },

@@ -8,6 +8,9 @@ import type { Figure } from "./figures/figure";
 
 const COLLIDES_WITH_ALL = 0xffffffff;
 const COLLIDES_WITH_NOTHING = 0;
+/** Rapier groups: what it is in the upper half, what it collides with in the lower one. */
+export const PUSHER = 0x0002ffff;
+const COLLIDES_WITH_NO_PUSHER = 0xfffffffd;
 /**
  * Staying this close to one pose, for this long, counts as still. Speed is not
  * enough: a leaning figure can tremble forever without going anywhere.
@@ -183,6 +186,15 @@ export class Item {
 		for (const collider of this.colliders) {
 			collider.setCollisionGroups(on ? COLLIDES_WITH_NOTHING : COLLIDES_WITH_ALL);
 		}
+	}
+
+	/** For a while, what is moved by hand goes through it: what has just knocked it would not let it fly. */
+	dodgePushers(seconds: number) {
+		for (const collider of this.colliders) collider.setCollisionGroups(COLLIDES_WITH_NO_PUSHER);
+		this.room.after(seconds, () => {
+			if (this.isRemoved || this.isGuided) return;
+			for (const collider of this.colliders) collider.setCollisionGroups(COLLIDES_WITH_ALL);
+		});
 	}
 
 	cancelFlight() {

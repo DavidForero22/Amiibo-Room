@@ -251,7 +251,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 |---|---|
 | Baúl | Saltan dos cosas de otros cuartos cada vez. Hay seis fuera como máximo; las más antiguas vuelven dentro |
 | Caja de música | Se abre y la bailarina gira, o se cierra |
-| Tren de juguete | Da dos vueltas a la vía |
+| Tren de juguete | Da dos vueltas a la vía y atropella lo que encuentre en ella |
 | Telaraña | La araña baja a mirar y vuelve a subir |
 | Lámpara del techo | Se enciende y se apaga |
 | Luz de la estantería | Se enciende y se apaga (desde 209 figuras) |
