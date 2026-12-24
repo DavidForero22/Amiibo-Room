@@ -31,6 +31,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Conseguido:** el sello enseña su dibujo. El color del marco y las estrellas dicen la rareza: una estrella para bronce, dos para plata, tres para oro y cuatro para platino.
 - **Bloqueado:** el sello está sin imprimir, con un candado. Solo se ve su número.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
+- **Acabado:** parecen impresos en una imprenta vieja. Cada tinta va por separado y algo descolocada, y encima van las motas (`specks.webp`) y el papel gastado (`age.webp`), giradas de un sello a otro para que no se repitan. Lo pone `stamp.ts`, así que un dibujo nuevo ya sale gastado.
 - **Número:** sale del orden del catálogo, así que uno nuevo en medio cambia los siguientes.
 
 ### Cómo se han interpretado
