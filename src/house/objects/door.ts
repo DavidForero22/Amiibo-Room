@@ -12,6 +12,7 @@ import { vec } from "../engine/math";
 import type { Passage } from "../engine/passage";
 import type { LiveRoom } from "../engine/LiveRoom";
 import { buildBulbs, buildSign, passageParts } from "./passageParts";
+import { hangOnDoor } from "./festive/doorOrnament";
 import type { BackOpening } from "./roomShell";
 
 const WIDTH = 1.7;
@@ -27,6 +28,8 @@ interface DoorOptions {
 	leaf: number;
 	/** Colour of the bulbs and of what is seen behind. */
 	light: number;
+	/** It gets the ornament on festivities. One door for each room. */
+	isFestive?: true;
 }
 
 /** The hole a door needs in the back wall, for the room shell. */
@@ -39,7 +42,7 @@ export const doorOpening = (x: number): BackOpening => ({
  * is on the same floor. Tap it to go through or let a figure go over it to send it. Closed, its bulbs show how close it is to
  * opening. `at` is the middle of its threshold, on the wall.
  */
-export const door = defineObject<DoorOptions>((room, at, { side, wood, leaf, light }) => {
+export const door = defineObject<DoorOptions>((room, at, { side, wood, leaf, light, isFestive }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
 	const timber = materials.matte(wood, { roughness: 0.55 });
@@ -68,6 +71,7 @@ export const door = defineObject<DoorOptions>((room, at, { side, wood, leaf, lig
 	room.decor(new SphereGeometry(0.09, 20, 14), materials.matte(0xd9a441, { roughness: 0.5 }), [WIDTH - 0.2, 1.85, 0.14], {
 		parent: hinge,
 	});
+	if (isFestive) hangOnDoor(room, hinge, [WIDTH / 2, 2.85, 0.08]);
 	room.collider(ColliderDesc.cuboid(WIDTH / 2, HEIGHT / 2, 0.06), [x, y + HEIGHT / 2, z - 0.06]);
 
 	return passageParts(room, side, {

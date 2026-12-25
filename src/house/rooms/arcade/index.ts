@@ -1,6 +1,7 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { neonSign } from "../../objects/neonSign";
 import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
@@ -82,6 +83,9 @@ export default defineRoom({
 			label: "house.arcade.objects.neon",
 		}),
 		place(pendantLamp, { at: [-3.2, 5.1, 1.4], shade: COLORS.teal, light: 0xffd9a8, strength: 0.55, label: "house.arcade.objects.lamp" }),
-		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x2f6a70, light: 0xdfe9ff }),
+		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x2f6a70, light: 0xdfe9ff, isFestive: true }),
+		place(decorations, {
+			garlands: [[-7.9, -2.1], [6, 8.1]], egg: [5.62, 3.43, -3.45], ghost: [1.55, 4.9, -3.4], bats: [[-4.9, 6, 0.6, 0.2]],
+		}),
 	],
 });

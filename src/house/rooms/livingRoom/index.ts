@@ -3,6 +3,7 @@ import { defineRoom } from "../../engine/defineRoom";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
 import { stool } from "../../objects/seats";
@@ -87,12 +88,17 @@ export default defineRoom({
 		place(pendulumClock, { at: [-6.9, 0, -3.6], wood: COLORS.darkWood, backing: COLORS.dark, brass: COLORS.brass }),
 		place(pendantLamp, { at: [1.3, 4.75, 1.7], shade: COLORS.mustard, light: 0xffc98a, strength: 0.8, label: "house.livingRoom.objects.lamp" }),
 		place(door, { at: [GREENHOUSE_DOOR_X, 0, -4], side: "left", wood: COLORS.walnut, leaf: 0x4f7a4a, light: 0xbfd8ff }),
-		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x35645a, light: 0xffc675 }),
+		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x35645a, light: 0xffc675, isFestive: true }),
 
 		place(cushion, { at: [-0.6, 0.4, 2.9], color: COLORS.mustard }),
 		place(cushion, { at: [-5, 0.4, 3.2], color: 0x2f6a70 }),
 		...FILMS.map((film, i) => place(tape, { at: [TV_X + 1.85, 1.2 + i * 0.14, -2.85], film })),
 		place(ejectButton, {}),
+		place(decorations, {
+			garlands: [[-9.95, -6.15], [6.15, 8.15]], edge: { from: -1.95, to: 1.95, y: 2.24, z: -2.56 },
+			egg: [1.85, 2.47, -3], ghost: [-1.7, 4.5, -3.3], bats: [[-6.75, 5.95, 0.6, 0.2]],
+			socks: [[-1.5, 2.12, -2.5], [1.5, 2.12, -2.5]],
+		}),
 		place(achievements, {}),
 	],
 });

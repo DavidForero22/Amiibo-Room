@@ -275,6 +275,8 @@ const es: Catalog = {
 		},
 		objects: {
 			shelfLight: "Luz de la estantería",
+			ghost: "Fantasma",
+			egg: "Huevo de Pascua",
 			lamp: "Lámpara de pie",
 		},
 		say: {
@@ -337,7 +339,7 @@ const es: Catalog = {
 			kept: {
 				title: "Qué se guarda en tu navegador",
 				game: "Tu partida: figuras y dónde están, la espera, lugares visitados, logros y récords.",
-				choices: "Tus preferencias: idioma, sonido, accesibilidad, calidad gráfica y si usas el tiempo de tu zona.",
+				choices: "Tus preferencias: idioma, sonido, accesibilidad, calidad gráfica, adornos de fiesta y si usas el tiempo de tu zona.",
 				copies: "Copias para cargar antes: la lista de figuras, sus fotos y el último tiempo recibido.",
 				until: "Se queda ahí hasta que lo borres con «Borrar todo», en Opciones, o en los ajustes de tu navegador.",
 			},
@@ -507,6 +509,20 @@ const es: Catalog = {
 			tapMoves: "Mover tocando",
 			tapMovesHelp: "Toca una figura para cogerla y luego el sitio donde dejarla, sin arrastrar. Salen botones para mirar por el cuarto.",
 			writtenMoves: "Avisar por escrito al mover figuras",
+			festivities: {
+				title: "Fiestas",
+				decorate: "Adornar la casa en las fiestas",
+				none: "Se viste en Carnaval, Año Nuevo Chino, San Patricio, Pascua, Halloween y Navidad.",
+				now: "Ahora es {{name}}.",
+				names: {
+					carnival: "Carnaval",
+					lunarNewYear: "Año Nuevo Chino",
+					saintPatrick: "San Patricio",
+					easter: "Pascua",
+					halloween: "Halloween",
+					christmas: "Navidad",
+				},
+			},
 			quality: {
 				title: "Calidad gráfica",
 				auto: "Automática",

@@ -1,6 +1,7 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { shelf } from "../../objects/shelf";
@@ -86,7 +87,10 @@ export default defineRoom({
 		place(radio, { at: [BENCH.x + 1.6, BENCH.top, BENCH.z], color: COLORS.mustard, light: 0xffd27a, stations: ["surf", "bossa", "disco"] }),
 		place(shutter, { opening: SHUTTER, color: 0x8f9a98, frame: COLORS.iron }),
 		place(hangingBulb, { at: [-0.7, 5, 1.7], light: 0xffd7a0 }),
-		place(door, { at: [DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x35645a, light: 0xffc675 }),
+		place(door, { at: [DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x35645a, light: 0xffc675, isFestive: true }),
 		place(trapdoor, { at: [-0.35, 0, -1.6], side: "down", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xdfe9ff }),
+		place(decorations, {
+			garlands: [[-8.1, -5.9], [-0.2, 5.5]], egg: [-5.55, 1.66, -3.1], ghost: [0.8, 5, -3.4], bats: [[3.2, 5.6, 0.8, -0.15]],
+		}),
 	],
 });

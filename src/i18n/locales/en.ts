@@ -277,6 +277,8 @@ const en = {
 		},
 		objects: {
 			shelfLight: "Shelf light",
+			ghost: "Ghost",
+			egg: "Easter egg",
 			lamp: "Floor lamp",
 		},
 		say: {
@@ -339,7 +341,7 @@ const en = {
 			kept: {
 				title: "What is saved in your browser",
 				game: "Your game: figures and where they are, the wait, places visited, achievements and records.",
-				choices: "Your preferences: language, sound, accessibility, graphics quality and whether you use your local weather.",
+				choices: "Your preferences: language, sound, accessibility, graphics quality, festive decorations and whether you use your local weather.",
 				copies: "Copies to load faster: the list of figures, their photos and the last weather received.",
 				until: "It stays there until you remove it with “Erase everything”, in Options, or in your browser settings.",
 			},
@@ -509,6 +511,20 @@ const en = {
 			tapMoves: "Move by tapping",
 			tapMovesHelp: "Tap a figure to pick it up and then the place to leave it, with no dragging. Buttons to look around the room appear.",
 			writtenMoves: "Say in writing when a figure moves",
+			festivities: {
+				title: "Festivities",
+				decorate: "Decorate the house on festivities",
+				none: "It dresses up for Carnival, Chinese New Year, St Patrick's Day, Easter, Halloween and Christmas.",
+				now: "Right now it is {{name}}.",
+				names: {
+					carnival: "Carnival",
+					lunarNewYear: "Chinese New Year",
+					saintPatrick: "St Patrick's Day",
+					easter: "Easter",
+					halloween: "Halloween",
+					christmas: "Christmas",
+				},
+			},
 			quality: {
 				title: "Graphics quality",
 				auto: "Automatic",

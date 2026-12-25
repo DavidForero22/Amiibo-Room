@@ -1,6 +1,9 @@
 import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { Group, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
 import { defineObject } from "../../engine/defineObject";
+import { bow } from "../../objects/festive/ornaments";
+import { FESTIVE_COLORS } from "../../objects/festive/palette";
+import { Trimmings } from "../../objects/festive/Trimmings";
 import { easeOutBack, lerp, linear, vec, type Easing } from "../../engine/math";
 
 const SIZE = { width: 1.55, height: 1.1, depth: 1.25 };
@@ -61,7 +64,8 @@ export const parcel = defineObject<ParcelOptions, Parcel>((room, at, { cardboard
 	box.position.copy(at);
 	room.group.add(box);
 	const part = { parent: box };
-	const paper = materials.matte(cardboard, { roughness: 0.9 });
+	const wrapping = room.festivity && FESTIVE_COLORS[room.festivity].wrapping;
+	const paper = materials.matte(wrapping?.paper ?? cardboard, { roughness: wrapping ? 0.6 : 0.9 });
 
 	const body = [
 		room.decor(materials.box(width, WALL, depth, 0.01), paper, [0, WALL / 2, 0], part),
@@ -70,7 +74,7 @@ export const parcel = defineObject<ParcelOptions, Parcel>((room, at, { cardboard
 	];
 	const label = new MeshStandardMaterial({ map: materials.paint(128, 96, drawLabel), roughness: 0.8 });
 	room.decor(new PlaneGeometry(0.6, 0.45), label, [0.35, height * 0.55, depth / 2 + 0.005], { ...part, castShadow: false });
-	const strip = materials.plastic(tape, { roughness: 0.45 });
+	const strip = materials.plastic(wrapping?.ribbon ?? tape, { roughness: 0.45 });
 	room.decor(materials.box(0.24, 0.34, 0.012, 0.004), strip, [0, height - 0.17, depth / 2 + 0.004], part);
 
 	const flaps = [-1, 1].map((side) => {
@@ -85,6 +89,13 @@ export const parcel = defineObject<ParcelOptions, Parcel>((room, at, { cardboard
 	seal.position.set(0, height + 0.045, -depth / 2);
 	box.add(seal);
 	room.decor(materials.box(0.24, 0.014, depth, 0.004), strip, [0, 0, depth / 2], { parent: seal });
+	if (wrapping) {
+		// The ribbon goes around the box, and its bow comes off with the tape
+		room.decor(materials.box(width + 0.02, 0.2, depth + 0.02, 0.01), strip, [0, height * 0.34, 0], part);
+		const knot = new Trimmings(room, seal);
+		bow(knot, [0, 0.2, depth - 0.12], 1.35, wrapping.ribbon);
+		knot.hang();
+	}
 
 	const obstacle = room.collider(ColliderDesc.cuboid(width / 2, height / 2, depth / 2), [at.x, at.y + height / 2, at.z]);
 	const show = (visible: boolean) => {

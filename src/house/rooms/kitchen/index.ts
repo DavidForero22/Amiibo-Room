@@ -1,6 +1,7 @@
 import { defineRoom } from "../../engine/defineRoom";
 import { place } from "../../engine/defineObject";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { faucet } from "../../objects/faucet";
 import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
@@ -92,13 +93,17 @@ export default defineRoom({
 		place(pendantLamp, { at: [2.7, 5.35, 1.9], shade: COLORS.mustard, light: 0xffc98a, label: "house.kitchen.objects.pendant" }),
 		place(wallClock, { at: [-3.6, 5.1, -3.95], rim: COLORS.red }),
 		place(door, { at: [LIVING_ROOM_DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0xa9573a, light: 0xffa560 }),
-		place(door, { at: [BEDROOM_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: COLORS.cabinet, light: 0xff9a5c }),
+		place(door, { at: [BEDROOM_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: COLORS.cabinet, light: 0xff9a5c, isFestive: true }),
 		place(door, { at: [GARAGE_DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x4f6670, light: 0xffd7a0 }),
 
 		place(fruit, { at: [4.55, 1.3, 1.8], kind: "orange" }),
 		place(fruit, { at: [4.6, 1.3, 2.4], kind: "orange" }),
 		place(fruit, { at: [4.35, 1.3, 2.1], kind: "apple" }),
 		place(mug, { at: [0.75, 1.3, 2.1], color: 0x6fa8a0 }),
+		place(decorations, {
+			garlands: [[-9.1, -6.75], [5.3, 9.95]], edge: { from: -0.15, to: 2.55, y: 5.6, z: -3.72 },
+			egg: [4.5, 2.96, -3.1], ghost: [5.1, 4.1, -3.4], bats: [[6.7, 5.8, 0.75, -0.2]],
+		}),
 		place(achievements, {}),
 	],
 });

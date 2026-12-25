@@ -14,6 +14,7 @@ import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
 import { AchievementLog } from "../state/achievements";
 import { toggleSingleKeys } from "../state/singleKeys";
 import LetterKey from "./LetterKey";
+import type { FestivityControls } from "./useFestivities";
 import type { KeyHints } from "./useKeyHints";
 import { useShortcuts } from "./useShortcuts";
 import { useKeyName, useSingleKeys } from "./useSingleKeys";
@@ -36,10 +37,11 @@ interface Props {
 	keyHints: KeyHints;
 	quality: QualityControls;
 	weather: SkyControls;
+	festivities: FestivityControls;
 }
 
 /** Language, accessibility, the quality of the 3D, the weather and the saved collection. Everything has its key. */
-const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writtenMoves, tapMoves, keyHints, quality, weather }) => {
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writtenMoves, tapMoves, keyHints, quality, weather, festivities }) => {
 	const { t } = useTranslation();
 	const keyName = useKeyName();
 	const { userAmiibos, replaceCollection } = useAmiibo();
@@ -169,6 +171,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 					<Accessibility writtenMoves={writtenMoves} tapMoves={tapMoves} keyHints={keyHints} />
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
+					<Festivities {...festivities} />
 					<Collection onImport={receive} onDelete={() => ask({ figures: [], house: null }, "delete")} />
 					<Privacy onRead={onPrivacy} onErase={() => {
 						asker.current = "erase";
@@ -297,6 +300,27 @@ const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 				))}
 			</fieldset>
 			<p id="house-quality-help">{t(choice === "auto" ? "house.options.quality.autoHelp" : "house.options.quality.fixedHelp")}</p>
+		</section>
+	);
+};
+
+const Festivities: React.FC<FestivityControls> = ({ isOn, toggle, today }) => {
+	const { t } = useTranslation();
+	const keyName = useKeyName();
+	useShortcuts({ f: toggle });
+	const names = today && [...new Set([today.outside, today.inside])].map((festivity) => t(`house.options.festivities.names.${festivity}`));
+
+	return (
+		<section>
+			<h3>{t("house.options.festivities.title")}</h3>
+			<label>
+				<input type="checkbox" aria-keyshortcuts={keyName("F")} aria-describedby="house-festivities-help" checked={isOn} onChange={toggle} />
+				{t("house.options.festivities.decorate")}
+				<LetterKey>F</LetterKey>
+			</label>
+			<p id="house-festivities-help">
+				{names ? t("house.options.festivities.now", { name: names.join(" + ") }) : t("house.options.festivities.none")}
+			</p>
 		</section>
 	);
 };

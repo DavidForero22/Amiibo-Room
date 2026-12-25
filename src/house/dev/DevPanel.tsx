@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Amiibo } from "../../context/AmiiboContext";
 import type { HouseEngine } from "../engine/HouseEngine";
 import type { Figure } from "../engine/figures/figure";
+import { FESTIVITIES, type Festivity } from "../engine/festivity";
 import { QUALITY, type QualityLevel } from "../engine/quality";
 import { WEATHERS, type Sky, type Weather } from "../engine/sky";
 import { toFigure } from "../state/figures";
@@ -16,6 +17,8 @@ interface Props {
 	onParcel: (sample: Figure) => void;
 	/** Shows any sky in the street, or the real one with null. */
 	onSky: (sample: Sky | null) => void;
+	/** Dresses the house up for any festivity, for none, or for the one of today with null. */
+	onFestivity: (sample: Festivity | "none" | null) => void;
 	/** Wins an achievement without saving it. */
 	onAchievement: () => void;
 	/** The same with all of them. */
@@ -24,12 +27,16 @@ interface Props {
 	onNoAchievements: () => void;
 }
 
+const FESTIVITY_NAMES: Record<Festivity, string> = {
+	carnival: "Carnaval", lunarNewYear: "Año Nuevo Chino", saintPatrick: "San Patricio", easter: "Pascua", halloween: "Halloween", christmas: "Navidad",
+};
+
 /** Limits for a room at rest, from docs/casa.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */
 const DevPanel: React.FC<Props> = ({
-	engine, figures, catalog, onAdd, onParcel, onSky, onAchievement, onAllAchievements, onNoAchievements,
+	engine, figures, catalog, onAdd, onParcel, onSky, onFestivity, onAchievement, onAllAchievements, onNoAchievements,
 }) => {
 	const [cost, setCost] = useState(engine.cost);
 	const [quality, setQuality] = useState(engine.quality);
@@ -105,6 +112,14 @@ const DevPanel: React.FC<Props> = ({
 			</label>
 			<div>
 				<button type="button" onClick={() => onSky(null)}>Cielo real</button>
+			</div>
+			<p>Fiestas</p>
+			<div>
+				{FESTIVITIES.map((festivity) => (
+					<button key={festivity} type="button" onClick={() => onFestivity(festivity)}>{FESTIVITY_NAMES[festivity]}</button>
+				))}
+				<button type="button" onClick={() => onFestivity("none")}>Sin fiesta</button>
+				<button type="button" onClick={() => onFestivity(null)}>La de hoy</button>
 			</div>
 			<p className={isOver ? "house-dev-over" : undefined}>
 				{cost.calls} órdenes, {cost.triangles.toLocaleString("es")} triángulos

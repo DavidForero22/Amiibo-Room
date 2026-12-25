@@ -28,6 +28,7 @@ import type { Sound, SoundMaterial } from "./sound";
 import { keepInside, surfaceBelow, type Surface } from "./surfaces";
 import type { TextKey, TextParams } from "./text";
 import type { Tweens } from "./tweens";
+import type { Festivity } from "./festivity";
 import { isDark, type Sky } from "./sky";
 import type { GameControls } from "./input/game";
 import type { GestureRequest } from "./input/Gesture";
@@ -152,6 +153,8 @@ export class LiveRoom implements RoomServices {
 	shadowLight?: SpotLight;
 	/** What is over the house now. Another one replaces it when it changes. */
 	sky: Sky;
+	/** What the room is dressed up for, if it is. It does not change while it is open. */
+	readonly festivity: Festivity | null;
 	/** Something with a shadow has moved without the engine knowing. The engine clears it. */
 	hasOldShadows = false;
 	/** A parcel is waiting at the door. */
@@ -196,8 +199,9 @@ export class LiveRoom implements RoomServices {
 	private shownPower = 1;
 	private readonly ambients: [Light, number][] = [];
 
-	constructor(definition: RoomDefinition, services: RoomServices, progress: RoomProgress, sky: Sky) {
+	constructor(definition: RoomDefinition, services: RoomServices, progress: RoomProgress, sky: Sky, festivity: Festivity | null) {
 		this.progress = progress;
+		this.festivity = festivity;
 		this.sky = sky;
 		this.isNight = isDark(sky);
 		this.definition = definition;

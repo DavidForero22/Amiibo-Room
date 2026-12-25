@@ -33,6 +33,7 @@ import { useAchievements } from "../house/ui/useAchievements";
 import { useCarrying } from "../house/ui/useCarrying";
 import { useCatalog } from "../house/ui/useCatalog";
 import { useDelivery } from "../house/ui/useDelivery";
+import { useFestivities } from "../house/ui/useFestivities";
 import { useHouse } from "../house/ui/useHouse";
 import { useHouseAchievements } from "../house/ui/useHouseAchievements";
 import { useHouseEngine } from "../house/ui/useHouseEngine";
@@ -94,6 +95,7 @@ const House = () => {
 	const { won, news, dismiss, achieve, winSample, winAll, loseAll } = useAchievements(isTesting);
 	const { move, moveByDoor } = useHouseAchievements(home, achieve);
 	const weather = useSky();
+	const festivities = useFestivities();
 	const writtenMoves = useWrittenMoves();
 	const tapMoves = useSwitch(STORAGE_KEYS.houseTapMoves);
 	const areLettersOn = useSingleKeys();
@@ -102,7 +104,7 @@ const House = () => {
 	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
 	const [isQuick, setIsQuick] = useState(false);
 	const house = useHouseEngine({
-		room, figures, passages, collected, sky: weather.sky, placements, isSaved, onRoom: enter, onMove: moveByDoor,
+		room, figures, passages, collected, sky: weather.sky, celebration: festivities.shown, placements, isSaved, onRoom: enter, onMove: moveByDoor,
 		reducedMotion: reduceMotion, quality: quality.choice, writesMoves: writtenMoves.isOn, container, tag, gestureButton,
 		onOpenParcel: () => void openParcel(),
 		onCarry: (figure) => carry(figure),
@@ -389,6 +391,7 @@ const House = () => {
 								onAdd={addSamples}
 								onParcel={sendSample}
 								onSky={weather.setSample}
+								onFestivity={festivities.setSample}
 								onAchievement={winSample}
 								onAllAchievements={winAll}
 								onNoAchievements={loseAll}
@@ -410,6 +413,7 @@ const House = () => {
 					keyHints={keyHints}
 					quality={quality}
 					weather={weather}
+					festivities={festivities}
 					onClose={() => setDialog(null)}
 					onGraphics={() => setDialog("graphics")}
 					onPrivacy={() => setDialog("privacy")}

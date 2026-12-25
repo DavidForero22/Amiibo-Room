@@ -34,11 +34,13 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 | Sacudir | `S` | Sacude el cuarto |
 | Sonido | `N` | Lo activa o lo silencia, y se recuerda al volver |
 | Logros | `L` | Abre la lista |
-| Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona y tus datos |
+| Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona, los adornos de fiesta y tus datos |
 
 **Avisarme**, junto a la cuenta atrás, activa los avisos de paquetes. Llegan mientras el sitio está abierto. En Android no están disponibles. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
 En **Opciones** puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
+
+La casa se adorna en Año Nuevo Chino, Carnaval, San Patricio, Pascua, Halloween y Navidad. Si la prefieres como siempre, quítalo en **Opciones**.
 
 El cartel luminoso de la calle cuenta quién ha hecho la web, de dónde salen los datos y con qué licencias.
 

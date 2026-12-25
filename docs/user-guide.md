@@ -34,11 +34,13 @@ There are thirteen places. They open as your collection grows, and a closed door
 | Shake | `S` | Shakes the room |
 | Sound | `N` | Turns it on or off |
 | Achievements | `L` | Opens the list |
-| Options | `P` | Language, accessibility, graphics quality, your local weather and your data |
+| Options | `P` | Language, accessibility, graphics quality, your local weather, the festive decorations and your data |
 
 **Notify me**, next to the countdown, turns on parcel notifications. They arrive while the site is open. They are not available on Android. To turn them off, reset the site permissions in your browser.
 
 In **Options** you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
+
+The house dresses up for Chinese New Year, Carnival, St Patrick's Day, Easter, Halloween and Christmas. If you prefer it as always, turn it off in **Options**.
 
 The lit sign out in the street says who made the site, where the data comes from and under which licences.
 

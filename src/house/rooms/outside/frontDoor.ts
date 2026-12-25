@@ -3,6 +3,7 @@ import { Color, Group, MeshBasicMaterial, PlaneGeometry, SphereGeometry, type Ve
 import { defineObject } from "../../engine/defineObject";
 import { lerp, vec } from "../../engine/math";
 import type { Side } from "../../engine/passage";
+import { hangOnDoor } from "../../objects/festive/doorOrnament";
 import type { BackOpening } from "../../objects/roomShell";
 import { PORCH_FLOOR } from "./porch";
 
@@ -63,6 +64,7 @@ export const frontDoor = defineObject<FrontDoorOptions, FrontDoor>((room, at, { 
 	room.decor(materials.box(1.16, 0.07, 0.06, 0.01), trim, [WIDTH / 2, 2.7, 0.1], part);
 	const brass = materials.plastic(0xd9a441, { metalness: 0.6 });
 	room.decor(new SphereGeometry(0.09, 20, 14), brass, [WIDTH - 0.18, 1.8, 0.16], part);
+	hangOnDoor(room, hinge, [WIDTH / 2, 2.72, 0.13]);
 	room.collider(ColliderDesc.cuboid(WIDTH / 2, HEIGHT / 2, 0.06), [x, y + HEIGHT / 2, z - 0.06]);
 
 	const swing = async (open: boolean) => {

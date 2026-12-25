@@ -4,6 +4,7 @@ import { blindWindow } from "../../objects/blindWindow";
 import { coffeeTable } from "../../objects/coffeeTable";
 import { cushion } from "../../objects/cushion";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { floorLamp } from "../../objects/floorLamp";
 import { neonSign } from "../../objects/neonSign";
 import { roomShell } from "../../objects/roomShell";
@@ -66,11 +67,11 @@ export default defineRoom({
 			wood: COLORS.walnut, backing: COLORS.dark, light: COLORS.warmLight, litAt: 5, strength: 0.6,
 		}),
 		place(neonSign, {
-			at: [3.1, 5.15, -3.9], tubes: GAMEPAD_TUBES, width: 3.4, height: 1.6, light: 0xff4b2e, litAt: 3,
+			at: [3.1, 5.15, -3.9], tubes: GAMEPAD_TUBES, width: 3.4, height: 1.6, light: 0xff4b2e, litAt: 3, isFestive: true,
 			label: "house.bedroom.objects.neon",
 		}),
 		place(door, { at: [LIBRARY_DOOR_X, 0, -4], side: "left", wood: COLORS.walnut, leaf: 0x3d5a44, light: 0xffc98a }),
-		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "down", wood: COLORS.walnut, leaf: 0x7a4540, light: COLORS.warmLight }),
+		place(door, { at: [KITCHEN_DOOR_X, 0, -4], side: "down", wood: COLORS.walnut, leaf: 0x7a4540, light: COLORS.warmLight, isFestive: true }),
 		place(door, { at: [BATHROOM_DOOR_X, 0, -4], side: "right", wood: COLORS.walnut, leaf: 0x3c6d6c, light: 0xbfe6dc }),
 		place(floorLamp, { at: [9.3, 0, 0.4], pole: COLORS.dark, shade: 0xe9c99a, light: 0xffa84d }),
 		place(coffeeTable, { at: [-0.9, 0, 2], top: COLORS.walnut, legs: COLORS.dark, rug: ["#c8452c", "#e8a03a", "#1f5b57", "#e9d6b0", "#c8452c"] }),
@@ -81,6 +82,10 @@ export default defineRoom({
 		place(cushion, { at: [3.6, 0.4, 2.9], color: COLORS.teal }),
 		place(cushion, { at: [-4.4, 0.4, 2], color: COLORS.red }),
 		place(sodaCan, { at: [-0.9, 1.1, 3.2], color: 0xd9382a }),
+		place(decorations, {
+			garlands: [[-8.3, -5.4], [0.4, 5.4], [5.4, 10]], edge: { from: -5.05, to: -0.05, y: 5.1, z: -2.76 },
+			egg: [1.55, 3.57, -3.35], ghost: [0.62, 4.35, -3.3], bats: [[7.7, 5.75, 0.8, 0.2], [5.75, 5.3, 0.6, -0.2]],
+		}),
 		place(achievements, {}),
 	],
 });

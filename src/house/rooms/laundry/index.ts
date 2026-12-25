@@ -95,7 +95,7 @@ export default defineRoom({
 		}),
 		place(fluorescentTube, { at: [2.6, 6.2, 1.2], casing: 0x8f9496, light: 0xe6efff }),
 		place(door, { at: [ARCADE_DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x7a3550, light: 0xff6a9a }),
-		place(door, { at: [GARAGE_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xffb566 }),
+		place(door, { at: [GARAGE_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3d5a78, light: 0xffb566, isFestive: true }),
 		place(achievements, {}),
 	],
 });

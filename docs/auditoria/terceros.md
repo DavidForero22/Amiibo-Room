@@ -17,7 +17,7 @@ Todos reciben la IP y los datos técnicos normales de cualquier petición.
 
 | Dónde | Qué |
 |---|---|
-| `localStorage` | Colección, copia de la lista de figuras, espera y paquete pendiente, aviso enviado, posición de las figuras, cuartos visitados, récords, logros, descubrimientos, último tiempo recibido y preferencias (idioma, animaciones, teclas, avisos escritos, calidad) |
+| `localStorage` | Colección, copia de la lista de figuras, espera y paquete pendiente, aviso enviado, posición de las figuras, cuartos visitados, récords, logros, descubrimientos, último tiempo recibido y preferencias (idioma, animaciones, teclas, avisos escritos, calidad, adornos de fiesta) |
 | `sessionStorage` | Intro vista, aviso de gráficos visto, tiempo de la visita y, durante una recarga, qué se ha pedido: importar, restaurar o borrar |
 | IndexedDB | Fotos de las figuras y sus recortes |
 

@@ -1,6 +1,7 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { pendantLamp } from "../../objects/pendantLamp";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
@@ -90,6 +91,10 @@ export default defineRoom({
 		place(cobweb, { at: [4.9, 6.8, -3.9], size: 1.5, drop: 1.5 }),
 		place(pendantLamp, { at: [-0.6, 5, 1.6], shade: COLORS.red, light: 0xffcf9a, strength: 0.9, label: "house.attic.objects.lamp" }),
 		place(door, { at: [LIBRARY_DOOR_X, 0, -4], side: "down", wood: COLORS.wood, leaf: 0x3d5a44, light: 0xffc98a }),
-		place(door, { at: [ROOF_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3a4f7a, light: 0x9fc0ff }),
+		place(door, { at: [ROOF_DOOR_X, 0, -4], side: "up", wood: COLORS.wood, leaf: 0x3a4f7a, light: 0x9fc0ff, isFestive: true }),
+		place(decorations, {
+			garlands: [[-0.85, 2.05]], edge: { from: -4.45, to: -1.05, y: 5.1, z: -2.76 }, webs: [],
+			egg: [3.2, 3.38, -3.45], ghost: [-0.45, 3.1, -3.3], bats: [[0.7, 6.3, 0.55, 0.15]],
+		}),
 	],
 });
