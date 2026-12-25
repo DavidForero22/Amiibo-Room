@@ -21,10 +21,12 @@ Las opciones se explican en la [guía de usuario](user-guide.es.md#accesibilidad
 - El minijuego de los recreativos depende de la vista y de la rapidez. No hace falta para conseguir figuras, pero sí para algunos logros.
 - El contraste de las figuras y los objetos cambia con la luz del cuarto y no se puede garantizar.
 - Con mucho zoom, la ayuda del cuarto se desplaza, y en algunos navegadores no se llega a ella con el teclado.
+- En Logros, el nombre que sale al pasar por un sello no se puede cerrar sin cerrar la ventana.
+- En móviles muy pequeños, el aviso de un logro tapa unos segundos parte del botón de Opciones. Se puede cerrar.
 
 ## Cómo se ha comprobado
 
-Autoevaluación del 24 de diciembre de 2026: axe-core, recorrido con teclado, contraste, zoom y anchos de móvil, en un navegador basado en Chromium. **No se ha probado con NVDA, VoiceOver ni en un móvil real.** El detalle está en los [resultados de la auditoría](auditoria/resultados.md).
+Autoevaluación del 24 y 25 de diciembre de 2026: axe-core, recorrido con teclado, contraste, zoom y anchos de móvil, en un navegador basado en Chromium. **No se ha probado con NVDA, VoiceOver ni en un móvil real.**
 
 ## Avisar de un problema
 

@@ -21,10 +21,12 @@ The options are explained in the [user guide](user-guide.md#accessibility).
 - The arcade minigame depends on sight and speed. It is not needed to get figures, but some achievements need it.
 - The contrast of figures and things changes with the light of the room and cannot be guaranteed.
 - At high zoom, the help of the room scrolls, and some browsers cannot reach it with the keyboard.
+- In Achievements, the name shown over a stamp cannot be closed without closing the window.
+- On very small phones, the notice of an achievement covers part of the Options button for a few seconds. It can be closed.
 
 ## How it was checked
 
-Self-assessment on 24 December 2026: axe-core, a keyboard walk, contrast, zoom and phone widths, in a Chromium-based browser. **It has not been tested with NVDA, VoiceOver or on a real phone.** The details are in the [audit results](auditoria/resultados.md) (in Spanish).
+Self-assessment on 24 and 25 December 2026: axe-core, a keyboard walk, contrast, zoom and phone widths, in a Chromium-based browser. **It has not been tested with NVDA, VoiceOver or on a real phone.**
 
 ## Report a problem
 
