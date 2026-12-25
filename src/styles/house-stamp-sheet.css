@@ -11,7 +11,7 @@
     height: min(980px, calc(100dvh - 32px));
     overflow: visible;
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: none;
     color: var(--sheet-ink);
     line-height: 1.4;
@@ -107,7 +107,7 @@
     margin: 0;
     color: var(--sheet-red);
     font-family: var(--font-display);
-    font-size: 2.1rem;
+    font-size: var(--text-3xl);
     font-weight: 850;
     font-stretch: 125%;
     line-height: 1;
@@ -186,7 +186,7 @@
     align-items: center;
     gap: 8px;
     max-width: 230px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     box-shadow: inset 0 0 0 2px var(--sheet-ink);
 }
 
@@ -217,7 +217,7 @@
     right: 0;
     width: 430px;
     padding: 16px 18px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--sheet-card);
     box-shadow: 0 0 0 2px var(--sheet-ink), 0 14px 34px rgb(0 0 0 / 0.45);
     opacity: 0;
@@ -236,7 +236,7 @@
 
 .sheet-filters h3 {
     margin: 0 0 6px;
-    font-size: 1.05rem;
+    font-size: var(--text-lg);
     font-weight: 850;
     line-height: 1.2;
 }
@@ -253,7 +253,7 @@
 
 .house .sheet-rarities button {
     min-height: 44px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     box-shadow: inset 0 0 0 2px var(--rarity);
     font-weight: 700;
 }
@@ -263,7 +263,7 @@
 }
 
 .sheet-rarities i {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-style: normal;
     letter-spacing: -1px;
 }
@@ -283,7 +283,7 @@
     min-width: 0;
     min-height: 44px;
     padding: 0 8px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     font-weight: 700;
     line-height: 1.2;
     text-align: left;
@@ -303,7 +303,7 @@
 
 .sheet-places small {
     margin-left: auto;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 400;
 }
 
@@ -404,7 +404,7 @@
 }
 
 .sheet-none {
-    font-size: 1.25rem;
+    font-size: var(--text-xl);
     text-align: center;
 }
 
@@ -424,7 +424,7 @@
     width: max-content;
     max-width: 270px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--sheet-card);
     box-shadow: 0 0 0 2px var(--sheet-ink), 0 8px 20px rgb(0 0 0 / 0.4);
     line-height: 1.35;
@@ -451,7 +451,7 @@
 }
 
 .sheet-tip strong {
-    font-size: 1.05rem;
+    font-size: var(--text-lg);
 }
 
 /* ---- A stamp up close ---- */
@@ -472,7 +472,7 @@
 .sheet-shade {
     position: absolute;
     inset: 0;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgb(13 10 12 / 0.72);
 }
 
@@ -489,7 +489,7 @@
 .sheet-card-paper {
     position: absolute;
     inset: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: url("../house/achievements/stamps/age.webp") 0 0 / 100% 100%, var(--sheet-paper);
     box-shadow: 0 14px 40px rgb(0 0 0 / 0.6);
 }
@@ -514,7 +514,7 @@
 .sheet-words h3 {
     margin: 0 0 10px;
     padding-right: 30px;
-    font-size: 1.75rem;
+    font-size: var(--text-2xl);
     font-weight: 850;
     line-height: 1.08;
 }
@@ -545,7 +545,7 @@
 .house .house-achievements .sheet-card nav button {
     flex: 1;
     min-height: 44px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--sheet-ink);
     color: var(--sheet-paper);
     font-weight: 700;
@@ -607,7 +607,7 @@
     }
 
     .house-achievements header > p {
-        font-size: 0.95rem;
+        font-size: var(--text-md);
         line-height: 1.2;
         white-space: normal;
     }
@@ -615,7 +615,7 @@
     /* A much longer word */
     .house-achievements h2:lang(en) {
         grid-column: 1 / 3;
-        font-size: 1.3rem;
+        font-size: var(--text-xl);
         font-stretch: 100%;
     }
 
@@ -632,7 +632,7 @@
     .sheet-order {
         justify-content: space-between;
         gap: 0;
-        font-size: 0.95rem;
+        font-size: var(--text-md);
     }
 
     .house .sheet-order button {
@@ -662,7 +662,7 @@
         gap: 4px;
         max-width: 104px;
         padding: 0 8px 0 10px;
-        font-size: 0.95rem;
+        font-size: var(--text-md);
     }
 
     .sheet-filters > div {
@@ -673,7 +673,7 @@
         max-height: calc(100dvh - 90px);
         padding: 12px 14px 6px;
         overflow: auto;
-        font-size: 0.95rem;
+        font-size: var(--text-md);
     }
 
     .sheet-card {
@@ -690,7 +690,7 @@
 
     .sheet-words h3 {
         padding-right: 0;
-        font-size: 1.5rem;
+        font-size: var(--text-2xl);
     }
 }
 
@@ -721,7 +721,7 @@
     .house .sheet-places button {
         gap: 6px;
         padding: 0 4px;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
     }
 
     .sheet-places i {

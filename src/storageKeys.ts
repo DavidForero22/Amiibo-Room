@@ -29,8 +29,9 @@ export const STORAGE_KEYS = {
 	houseMuted: `${NAMESPACE}:house-muted`,
 	houseQuality: `${NAMESPACE}:house-quality`,
 	houseDiscoveries: `${NAMESPACE}:house-discoveries`,
-	/** These five in sessionStorage, unlike the others. */
+	/** These six in sessionStorage, unlike the others. */
 	eraseAsked: `${NAMESPACE}:erase-asked`,
+	lastChange: `${NAMESPACE}:last-change`,
 	restoreAsked: `${NAMESPACE}:restore-asked`,
 	introSeen: `${NAMESPACE}:intro-seen`,
 	houseGraphicsSeen: `${NAMESPACE}:house-graphics-seen`,

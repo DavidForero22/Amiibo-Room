@@ -36,7 +36,7 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 | Logros | `L` | Abre la lista |
 | Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona y tus datos |
 
-La campana junto a la cuenta atrás activa los avisos de regalos. Llegan mientras el sitio está abierto. Para desactivarlos, restablece los permisos del sitio en el navegador.
+**Avisarme**, junto a la cuenta atrás, activa los avisos de paquetes. Llegan mientras el sitio está abierto. En Android no están disponibles. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
 En **Opciones** puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
 

@@ -3,13 +3,12 @@ import type { Amiibo } from "../context/AmiiboContext";
 import { useAmiibo } from "../context/useAmiibo";
 import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
+import { notifyParcel } from "./notifications";
 import {
 	amiiboId,
 	ApiError,
 	type ApiErrorCode,
 	getFullAmiiboList,
-	readCachedAmiiboList,
-	triggerBrowserNotification,
 } from "./utils";
 
 /** Time between gifts. */
@@ -37,13 +36,16 @@ const chooseFrom = (available: readonly Amiibo[]): Amiibo | null => {
 /**
  * The rules of the gift, shared by every way of opening it: the wait, which
  * figure it holds and when it becomes yours. How it is shown is not its concern.
+ * `known` is every figure there is, or null until it is known.
  */
-export const useGift = () => {
+export const useGift = (known: readonly Amiibo[] | null) => {
 	const { unlockAmiibo, userAmiibos } = useAmiibo();
 	const [remainingTime, setRemainingTime] = useState(readWait);
 	const [isDrawing, setIsDrawing] = useState(false);
 	const [error, setError] = useState<ApiErrorCode | null>(null);
-	const [catalog, setCatalog] = useState(readCachedAmiiboList);
+	/** The list as it was when looking inside the gift, if that was needed. */
+	const [drawnFrom, setDrawnFrom] = useState<readonly Amiibo[] | null>(null);
+	const catalog = drawnFrom ?? known;
 
 	const ownedIds = useMemo(() => new Set(userAmiibos.map(amiiboId)), [userAmiibos]);
 	const isComplete = catalog !== null && catalog.every((amiibo) => ownedIds.has(amiiboId(amiibo)));
@@ -62,7 +64,7 @@ export const useGift = () => {
 			if (local.getItem(STORAGE_KEYS.notificationSent) !== "false") return;
 			local.setItem(STORAGE_KEYS.notificationSent, "true");
 			// Only if the wait ends with the page open, not on finding it over
-			if (!isFirst) triggerBrowserNotification();
+			if (!isFirst) notifyParcel();
 		};
 		check(true);
 		const timer = setInterval(() => check(false), 1000);
@@ -76,7 +78,7 @@ export const useGift = () => {
 		setIsDrawing(true);
 		try {
 			const list = await getFullAmiiboList();
-			setCatalog(list);
+			setDrawnFrom(list);
 			return chooseFrom(list.filter((amiibo) => !latest.current.ownedIds.has(amiiboId(amiibo))));
 		} catch (error) {
 			console.error(error);

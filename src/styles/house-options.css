@@ -70,7 +70,7 @@
     width: 44px;
     height: 44px;
     margin-right: -10px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: none;
 }
 
@@ -89,7 +89,7 @@
     padding: 0;
     font-family: var(--font-body);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: var(--text-base);
     letter-spacing: 0;
 }
 
@@ -152,7 +152,7 @@
 
 .house-options .house-options-credit {
     margin-top: 4px;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
 }
 
 .house-options-credit a {
@@ -163,16 +163,11 @@
     text-underline-offset: 4px;
 }
 
-.house-options label[data-disabled] {
-    color: var(--house-ink-soft);
-    cursor: default;
-}
-
 /* Of the box over it */
 .house-options section > .house-options-help {
     margin: -8px 0 8px 30px;
     color: var(--house-ink-soft);
-    font-size: 0.95rem;
+    font-size: var(--text-md);
 }
 
 /* What the keys do with the figures */
@@ -180,7 +175,7 @@
     display: grid;
     gap: 6px;
     margin: 2px 0 8px 30px;
-    font-size: 0.95rem;
+    font-size: var(--text-md);
 }
 
 .house-options-keys > div {

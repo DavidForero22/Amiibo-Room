@@ -5,6 +5,8 @@
     --notebook-back: #f3ecd6;
     --notebook-pencil: #4a494f;
     --notebook-red: #b23a28;
+    --notebook-cover: #f0bf52;
+    --notebook-cover-dark: #b9852a;
     --notebook-hole: radial-gradient(circle, #17120c 0.17em, transparent 0.21em);
     --notebook-ring: 1.095em;
     --notebook-bar: 170px;
@@ -102,7 +104,7 @@
     padding: 0 1em 0 1.5em;
     border: 0;
     border-radius: 0 8px 8px 0;
-    background: linear-gradient(90deg, #b9852a, #f0bf52 1.5em);
+    background: linear-gradient(90deg, var(--notebook-cover-dark), var(--notebook-cover) 1.5em);
     box-shadow: 0 5px 12px rgb(0 0 0 / 0.5);
     color: #33240c;
     font: inherit;
@@ -311,7 +313,7 @@
     height: 3.3em;
     padding: 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: none;
     color: rgb(59 58 61 / 0.8);
     font: inherit;
@@ -464,7 +466,7 @@
         min-height: 56px;
         padding: 0.6em 1em 0;
         border-radius: 0 0 8px 8px;
-        background: linear-gradient(#b9852a, #f0bf52 1em);
+        background: linear-gradient(var(--notebook-cover-dark), var(--notebook-cover) 1em);
     }
 
     .telescope .notebook-tab:hover {

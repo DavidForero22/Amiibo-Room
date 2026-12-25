@@ -11,15 +11,27 @@ interface Props {
 	isThere: boolean;
 	/** The person is in front of the door. */
 	isAtDoor: boolean;
+	/** The figure that has just come out, while it is in another room. */
+	newcomer: string | null;
 	onGo: () => void;
 	onOpen: () => void;
+	/** Goes to the room of the new figure. */
+	onVisit: () => void;
+	/** Says something for a moment. */
+	onSay: (text: string) => void;
 }
 
 /** The main action: get the parcel, open it or, until there is one, how long is left. */
-const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) => {
+const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, newcomer, onGo, onOpen, onVisit, onSay }) => {
 	const { t } = useTranslation();
 	const { status, request } = useNotifications();
 	const { error, isComplete, isDrawing, isLocked, remainingTime } = gift;
+
+	const askForNotice = async () => {
+		const answer = await request();
+		// Closing the question is not an answer: the button is still there
+		if (answer === "granted" || answer === "denied") onSay(t(`house.gift.notice.${answer}`));
+	};
 
 	if (isThere && !isAtDoor) {
 		return <ParcelButton onClick={onGo}>{t("house.ui.goToParcel")}</ParcelButton>;
@@ -41,23 +53,31 @@ const GiftAction: React.FC<Props> = ({ gift, isThere, isAtDoor, onGo, onOpen }) 
 		);
 	}
 
-	if (isComplete || !isLocked) return null;
+	const visit = newcomer !== null && (
+		<button type="button" className="house-go house-visit" onClick={onVisit}>
+			<span>{t("house.ui.visit", { name: newcomer })}</span>
+		</button>
+	);
+	if (isComplete || !isLocked) return visit;
 
 	return (
-		<div className="house-wait">
-			<p>
-				{t("house.gift.countdown")} <span aria-hidden="true">{formatTime(remainingTime)}</span>
-				<span className="visually-hidden">
-					{t("house.gift.countdownSr", { count: Math.ceil(remainingTime / 60_000) })}
-				</span>
-			</p>
-			{status === "default" && (
-				<button type="button" onClick={() => void request()} title={t("house.gift.notify")}>
-					<IoNotificationsOutline aria-hidden="true" />
-					<span className="visually-hidden">{t("house.gift.notify")}</span>
-				</button>
-			)}
-		</div>
+		<>
+			{visit}
+			<div className="house-wait">
+				<p>
+					{t("house.gift.countdown")} <span aria-hidden="true">{formatTime(remainingTime)}</span>
+					<span className="visually-hidden">
+						{t("house.gift.countdownSr", { count: Math.ceil(remainingTime / 60_000) })}
+					</span>
+				</p>
+				{status === "default" && (
+					<button type="button" onClick={() => void askForNotice()} title={t("house.gift.notice.about")}>
+						<IoNotificationsOutline aria-hidden="true" />
+						{t("house.gift.notice.ask")}
+					</button>
+				)}
+			</div>
+		</>
 	);
 };
 

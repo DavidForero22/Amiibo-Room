@@ -7,6 +7,7 @@ import { chooseLanguage, LANGUAGE_NAMES } from "../../i18n";
 import { SUPPORTED_LANGUAGES } from "../../i18n/languages";
 import { download, readBackup, type Backup } from "../../logic/backup";
 import { readDamaged } from "../../logic/collection";
+import { noteChange } from "../../logic/lastChange";
 import { eraseEverything, isSaving } from "../../storage";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
@@ -109,6 +110,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, onPrivacy, writ
 			setIncoming(null);
 			return leave();
 		}
+		noteChange(figures.length);
 		// The house starts over: the room it was in may not be open any more
 		window.location.reload();
 	};
@@ -221,19 +223,13 @@ const Accessibility: React.FC<Pick<Props, "writtenMoves" | "tapMoves" | "keyHint
 	return (
 		<section>
 			<h3>{t("house.options.accessibility")}</h3>
-			<label data-disabled={!keyHints.isAvailable || undefined}>
-				<input
-					type="checkbox"
-					aria-keyshortcuts={keyName("T")}
-					aria-describedby={keyHints.isAvailable ? undefined : "house-keys-help"}
-					disabled={!keyHints.isAvailable}
-					checked={keyHints.isOn}
-					onChange={keyHints.toggle}
-				/>
-				{t("house.options.keys.show")}
-				<LetterKey>T</LetterKey>
-			</label>
-			{!keyHints.isAvailable && <p id="house-keys-help" className="house-options-help">{t("house.options.keys.unavailable")}</p>}
+			{keyHints.isAvailable && (
+				<label>
+					<input type="checkbox" aria-keyshortcuts={keyName("T")} checked={keyHints.isOn} onChange={keyHints.toggle} />
+					{t("house.options.keys.show")}
+					<LetterKey>T</LetterKey>
+				</label>
+			)}
 			{keyHints.isOn && (
 				<dl className="house-options-keys" aria-label={t("house.options.keys.figures")}>
 					{FIGURE_KEYS.map((action) => (

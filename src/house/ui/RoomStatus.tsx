@@ -13,6 +13,8 @@ interface Props {
 	isComplete: boolean;
 	/** The first figure of all waits at the door. */
 	isFirstWaiting: boolean;
+	/** There are no figures, nor a parcel yet. */
+	isHouseEmpty: boolean;
 	/** Nobody lives in this room. */
 	isEmpty: boolean;
 	/** Nobody has touched a figure yet. */
@@ -20,7 +22,7 @@ interface Props {
 }
 
 /** What there is to know now, under the name of the room. */
-const RoomStatus: React.FC<Props> = ({ notice, tapHeld, movesByTap, isArriving, isComplete, isFirstWaiting, isEmpty, needsTip }) => {
+const RoomStatus: React.FC<Props> = ({ notice, tapHeld, movesByTap, isArriving, isComplete, isFirstWaiting, isHouseEmpty, isEmpty, needsTip }) => {
 	const { t } = useTranslation();
 	if (tapHeld) {
 		const { figure } = tapHeld;
@@ -31,6 +33,7 @@ const RoomStatus: React.FC<Props> = ({ notice, tapHeld, movesByTap, isArriving, 
 			{notice && <p className="house-hint">{notice}</p>}
 			{!notice && isArriving && <p className="house-hint">{t("house.say.vanComing")}</p>}
 			{!notice && isFirstWaiting && <p className="house-hint">{t("house.ui.empty")}</p>}
+			{!notice && isHouseEmpty && <p className="house-hint">{t("house.ui.emptyHouse")}</p>}
 			{!notice && isEmpty && <p className="house-hint">{t("house.ui.emptyRoom")}</p>}
 			{!notice && needsTip && (
 				<p className="house-hint">

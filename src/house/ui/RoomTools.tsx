@@ -70,7 +70,7 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievement
 			id: "sound", key: "N", name: t("house.ui.sound"), Icon: isMuted ? IoVolumeMuteOutline : IoVolumeHighOutline, color: "#2f6aa3",
 			onClick: toggleSound, isPressed: !isMuted,
 		},
-		{ id: "achievements", key: "L", name: t("house.achievements.title"), Icon: IoTrophyOutline, color: "#99650f", onClick: onAchievements, opensDialog: true },
+		{ id: "achievements", key: "L", name: t("house.achievements.short"), Icon: IoTrophyOutline, color: "#99650f", onClick: onAchievements, opensDialog: true },
 		{ id: "options", key: "P", name: t("house.options.title"), Icon: IoSettingsOutline, color: "#6d4a9c", onClick: onOptions, opensDialog: true },
 	];
 
@@ -135,7 +135,9 @@ const RoomTools: React.FC<Props> = ({ engine, hasFigures, hasKeys, onAchievement
 						<i className="house-tools-icon">
 							<tool.Icon aria-hidden="true" />
 						</i>
-						<span>{tool.name}</span>
+						<span aria-hidden="true">{tool.name}</span>
+						{/* Without the hyphens, for those who say it out loud */}
+						<b className="visually-hidden">{tool.name.replaceAll("\u00AD", "")}</b>
 						<LetterKey>{tool.key}</LetterKey>
 					</button>
 				))}

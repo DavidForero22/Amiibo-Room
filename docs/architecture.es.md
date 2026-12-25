@@ -31,7 +31,7 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 | `src/intro` | Pantallas que tapan la carga: la animación de entrada y el plano |
 | `src/i18n` | Configuración de traducciones y textos en inglés y español |
 | `src/seo` | Dirección del sitio y etiquetas de la cabecera HTML |
-| `src/styles` | Archivos CSS |
+| `src/styles` | Archivos CSS. Los tamaños de letra y los radios comunes están en `main.css`, y los colores de la casa, en `house.css` |
 | `scripts` | Prerenderizado durante la compilación |
 | `public` | Archivos estáticos que se sirven tal cual |
 

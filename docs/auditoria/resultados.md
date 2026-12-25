@@ -207,3 +207,35 @@ Con las cabeceras puestas en local se recorrieron las trece estancias y se usaro
 4. **Vercel:** activar la doble verificación en la cuenta y revisar en el equipo que no haya miembros ni integraciones de más.
 5. **Aviso de caídas:** dar de alta `https://amiiboroom.vercel.app/` en un monitor gratuito, por ejemplo [UptimeRobot](https://uptimerobot.com/), con aviso por correo.
 6. **Tras publicar:** pasar la web por [securityheaders.com](https://securityheaders.com/) y [HTTP Observatory](https://developer.mozilla.org/en-US/observatory), y abrir la casa con la consola del navegador a la vista: no debe salir ningún aviso de «Content Security Policy».
+
+## Fase 6. Diseño, UX y flujos
+
+Revisada el 2026-12-25 sobre el commit `b1d524b`, con la web compilada, en escritorio (1280 × 720) y a tamaño de móvil (390 × 760). La tabla recoge lo que se encontró; las siete soluciones ya están aplicadas.
+
+Sin comprobar: un teléfono real y personas que no conozcan la web. Los permisos se probaron simulando las respuestas del navegador.
+
+| ID | Estado | Evidencia | Acción |
+|---|---|---|---|
+| UX-01 Acción principal | ⚠️ | «Ir a por el paquete» y «Abrir el paquete» son evidentes. Con la colección completa y sin la lista de figuras en caché, ofrece un paquete que no existe. Mientras llega el camión, dice «Todas las figuras tienen un hogar», aunque falten | Corregir los dos (H2) |
+| UX-01 Barra de herramientas | ⚠️ | En escritorio cada icono lleva su nombre. En el móvil no lo lleva, y «Sacudir» y «Ordenar» no se adivinan | Nombres en el móvil (H5) |
+| UX-02 Estilos | ⚠️ | La paleta principal son propiedades de CSS, pero hay 82 colores sueltos, muchos de dibujos. Hay más de 20 tamaños de letra fijos y muchos radios casi iguales | Consolidar (H7) |
+| UX-03 Cargas | ⚠️ | La puerta entre cuartos muestra una carga con bombillas. Con red lenta, el telescopio hace desaparecer los controles y no dice que está cargando | Avisar (H6) |
+| UX-04 Revelación | ⚠️ | Se ve la figura, su nombre y su saga, y después la cuenta atrás. Pero la persona se queda en la calle, la figura está en otro cuarto y no hay botón para ir a verla | Botón para ir (H1) |
+| POST-01 Importar y borrar | ⚠️ | Los archivos válidos, vacíos, antiguos y dañados responden bien (fase 5). Cancelar conserva la colección y devuelve el foco. Al terminar de importar o borrar, la página recarga sin confirmar nada | Confirmar (H4) |
+| POST-01 Avisos | ❌ | Aceptar o rechazar hace desaparecer la campana sin decir nada. No explica que solo avisa con la web abierta. Si el navegador no admite este tipo de aviso, como Chrome en Android, se ofrece igual y da un error al llegar el paquete | Rehacer el aviso (H3) |
+| POST-01 Ubicación | ✅ | Permitida, rechazada, sin señal, sin servicio y no disponible: cada caso tiene su mensaje | — |
+| Pantallas pequeñas | ⚠️ | El aviso de un logro tapa parte del mapa y del cajón abiertos. Opciones enseña un ajuste de teclas que dice no estar disponible | H5 |
+
+### Soluciones aplicadas
+
+- **H1.** Tras abrir un paquete, un botón «Ir a ver a …» que lleve al cuarto de la figura nueva.
+- **H2.** No ofrecer paquete con la colección completa y no dar por completa una que no lo está.
+- **H3.** Campana con texto, que diga que avisa con la web abierta, confirme si se activa, explique qué hacer si se rechaza y no salga donde no funciona. Decir siempre «paquete», nunca «regalo».
+- **H4.** Confirmar cuántas figuras se han importado o que la casa se ha vaciado, y qué viene después.
+- **H5.** En el móvil: nombres bajo los iconos, logros que esperan a cerrar el mapa o el cajón, y sin el ajuste de teclas no disponible.
+- **H6.** «Preparando el telescopio…» si tarda más de un segundo.
+- **H7.** Escalas comunes de letra y radios, y los colores repetidos de la interfaz en propiedades de CSS. Los de dibujos se quedan donde están.
+
+Los 21 tamaños de letra fijos son ahora 8 y los radios sueltos, 6. Están en `src/styles/main.css`. axe no encuentra fallos en la calle, el dormitorio ni Opciones, en cuatro tamaños de pantalla, salvo uno pasajero: a 320 × 568, el aviso de un logro tapa unos segundos parte del botón de Opciones, y se puede cerrar.
+
+Los nombres de los iconos no salen en pantallas de menos de 600 píxeles de alto, porque no caben.

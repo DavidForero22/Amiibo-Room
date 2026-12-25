@@ -387,6 +387,8 @@ const en = {
 		},
 		achievements: {
 			title: "Achievements",
+			/** On its button. The hyphen only shows where it does not fit. */
+			short: "Achieve\u00ADments",
 			anywhere: "Anywhere in the house",
 			close: "Close",
 			won: "Achievement won",
@@ -419,6 +421,7 @@ const en = {
 			list: achievements,
 		},
 		telescope: {
+			loading: "Getting the telescope ready…",
 			notebook: "Notebook",
 			close: "Close",
 			something: "There is something here…",
@@ -462,9 +465,14 @@ const en = {
 				network: "Check your internet connection, then try again. Your two-hour wait hasn't started.",
 				server: "The Amiibo database is unavailable right now. Try again in a moment; your wait hasn't started.",
 				timeout: "The Amiibo database is taking too long to answer. Try again in a moment; your wait hasn't started.",
-				unknown: "Nothing was lost. Try opening the gift again.",
+				unknown: "Nothing was lost. Try opening the parcel again.",
 			},
-			notify: "Turn on gift notifications",
+			notice: {
+				ask: "Notify me",
+				about: "Notify me when the parcel arrives, if the site is still open",
+				granted: "We'll tell you when the parcel arrives, if you leave the site open.",
+				denied: "The browser didn't give permission to notify you. You can change it in the site settings.",
+			},
 			notification: "🎁 A parcel is waiting at your door with a new Amiibo.",
 		},
 		graphics: {
@@ -488,7 +496,6 @@ const en = {
 			accessibility: "Accessibility",
 			keys: {
 				show: "Show the keys",
-				unavailable: "Not available on phones or tablets.",
 				figures: "Keys for the figures of the room",
 				choose: { keys: "← ↑ ↓ →", does: "Choose a figure, or move the one you hold" },
 				pick: { keys: "Enter", does: "Pick it up or let it go" },
@@ -531,6 +538,11 @@ const en = {
 				download: "Download the damaged data",
 			},
 			import: "Import",
+			done: {
+				imported_one: "Collection imported: {{count}} figure.",
+				imported_other: "Collection imported: {{count}} figures.",
+				deleted: "Collection deleted.",
+			},
 			importError: {
 				invalid: "That file isn't an Amiibo Room export. Choose a .json file saved from this site.",
 				read: "The file couldn't be read. Try choosing it again.",
@@ -561,11 +573,13 @@ const en = {
 			loading: "Turning on the lights…",
 			goToParcel: "Get the parcel",
 			openParcel: "Open the parcel",
+			visit: "Go and see {{name}}",
 			skip: "Skip",
 			skipScene: "Skip the scene",
 			empty: "Your first figure is waiting at the door, inside a parcel.",
 			tip: "Drag a figure to place it. Let go while moving to throw it, or over another one to swap them.",
 			unsaved: "This browser doesn't allow saving: closing the page will lose what you get.",
+			emptyHouse: "The house is empty. Your next figure will come in the next parcel.",
 			emptyRoom: "Nobody lives here yet. Bring figures from another room in the drawer, or drag them to the door.",
 			tipSlide: "Swipe the background to look around the room.",
 			canvas: "3D room. Arrow keys choose a figure, Enter picks it up or puts it down, arrow keys move it, Page Up and Page Down change shelf or take it to a door, T throws it, G puts it in the drawer, Escape cancels.",

@@ -36,7 +36,7 @@ There are thirteen places. They open as your collection grows, and a closed door
 | Achievements | `L` | Opens the list |
 | Options | `P` | Language, accessibility, graphics quality, your local weather and your data |
 
-The bell next to the countdown turns on gift notifications. They arrive while the site is open. To turn them off, reset the site permissions in your browser.
+**Notify me**, next to the countdown, turns on parcel notifications. They arrive while the site is open. They are not available on Android. To turn them off, reset the site permissions in your browser.
 
 In **Options** you can choose to use the real weather of your area. The site explains what is sent before your browser asks for the location.
 

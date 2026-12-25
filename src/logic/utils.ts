@@ -1,4 +1,3 @@
-import i18n from "../i18n";
 import type { Amiibo } from "../context/AmiiboContext";
 import { local } from "../storage";
 import { STORAGE_KEYS } from "../storageKeys";
@@ -137,16 +136,4 @@ export const formatTime = (ms: number) => {
     return `${hours.toString().padStart(2, "0")}:${minutes
         .toString()
         .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-};
-
-/**
- * Triggers a native browser notification if the user has granted permission.
- */
-export const triggerBrowserNotification = () => {
-    if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(i18n.t("common.appName"), {
-            body: i18n.t("house.gift.notification"),
-            lang: i18n.resolvedLanguage,
-        });
-    }
 };

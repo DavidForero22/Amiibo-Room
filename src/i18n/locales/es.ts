@@ -385,6 +385,8 @@ const es: Catalog = {
 		},
 		achievements: {
 			title: "Logros",
+			/** On its button. The hyphen only shows where it does not fit. */
+			short: "Logros",
 			anywhere: "Toda la casa",
 			close: "Cerrar",
 			won: "Logro conseguido",
@@ -417,6 +419,7 @@ const es: Catalog = {
 			list: achievements,
 		},
 		telescope: {
+			loading: "Preparando el telescopio…",
 			notebook: "Cuaderno",
 			close: "Cerrar",
 			something: "Hay algo aquí…",
@@ -460,9 +463,14 @@ const es: Catalog = {
 				network: "Comprueba tu conexión a internet y vuelve a intentarlo. Tu espera de dos horas no ha empezado.",
 				server: "La base de datos de Amiibo no está disponible ahora mismo. Inténtalo de nuevo en un momento; tu espera no ha empezado.",
 				timeout: "La base de datos de Amiibo tarda demasiado en responder. Inténtalo de nuevo en un momento; tu espera no ha empezado.",
-				unknown: "No se ha perdido nada. Prueba a abrir el regalo de nuevo.",
+				unknown: "No se ha perdido nada. Prueba a abrir el paquete de nuevo.",
 			},
-			notify: "Activar avisos de regalos",
+			notice: {
+				ask: "Avisarme",
+				about: "Avisarme cuando llegue el paquete, si la web sigue abierta",
+				granted: "Te avisaremos cuando llegue el paquete, si dejas la web abierta.",
+				denied: "El navegador no ha dado permiso para avisarte. Puedes cambiarlo en los ajustes del sitio.",
+			},
 			notification: "🎁 Hay un paquete en tu puerta con un Amiibo nuevo.",
 		},
 		graphics: {
@@ -486,7 +494,6 @@ const es: Catalog = {
 			accessibility: "Accesibilidad",
 			keys: {
 				show: "Mostrar las teclas",
-				unavailable: "No está disponible en móviles ni tabletas.",
 				figures: "Teclas para las figuras del cuarto",
 				choose: { keys: "← ↑ ↓ →", does: "Elegir figura, o mover la que llevas" },
 				pick: { keys: "Intro", does: "Cogerla o soltarla" },
@@ -529,6 +536,11 @@ const es: Catalog = {
 				download: "Descargar lo dañado",
 			},
 			import: "Importar",
+			done: {
+				imported_one: "Colección importada: {{count}} figura.",
+				imported_other: "Colección importada: {{count}} figuras.",
+				deleted: "Colección borrada.",
+			},
 			importError: {
 				invalid: "Ese archivo no es una exportación de Amiibo Room. Elige un archivo .json guardado desde esta web.",
 				read: "No se pudo leer el archivo. Prueba a elegirlo de nuevo.",
@@ -559,11 +571,13 @@ const es: Catalog = {
 			loading: "Encendiendo las luces…",
 			goToParcel: "Ir a por el paquete",
 			openParcel: "Abrir el paquete",
+			visit: "Ir a ver a {{name}}",
 			skip: "Saltar",
 			skipScene: "Saltar cinemática",
 			empty: "Tu primera figura te espera en la puerta, dentro de un paquete.",
 			tip: "Arrastra una figura para colocarla. Suéltala en movimiento para lanzarla, o sobre otra para cambiarlas.",
 			unsaved: "Este navegador no deja guardar: al cerrar la página perderás lo que consigas.",
+			emptyHouse: "La casa está vacía. Tu próxima figura llegará en el siguiente paquete.",
 			emptyRoom: "Aquí aún no vive nadie. Trae figuras de otro cuarto en el cajón, o arrástralas hasta la puerta.",
 			tipSlide: "Desliza el fondo para recorrer el cuarto.",
 			canvas: "Habitación 3D. Las flechas eligen figura, Intro la coge o la suelta, las flechas la mueven, Re Pág y Av Pág cambian de balda o la llevan a una puerta, T la lanza, G la guarda en el cajón y Escape cancela.",

@@ -59,7 +59,7 @@
     align-content: center;
     padding: 18px clamp(24px, 4vmin, 48px) 12px;
     overflow: auto;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--sign-face);
 }
 
@@ -86,7 +86,7 @@
     width: 44px;
     height: 44px;
     margin-right: -10px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: none;
 }
 

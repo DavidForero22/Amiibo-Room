@@ -22,7 +22,7 @@
     min-height: 48px;
     padding: 8px 16px;
     border: 1.5px solid;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: rgb(12 28 31 / 0.92);
     color: #f3e3c8;
 }
