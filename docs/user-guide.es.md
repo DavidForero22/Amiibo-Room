@@ -6,9 +6,11 @@
 
 Amiibo Room funciona en el navegador, en <https://amiiboroom.vercel.app>. No hace falta crear una cuenta.
 
-![El dormitorio de la casa, con figuras en sus estanterías](../public/home_social_thumb.jpg)
+![El dormitorio de la casa, con figuras en sus estanterías](images/es/home.webp)
 
 ## Conseguir figuras
+
+![El camión llega, suelta el paquete en la puerta y la figura nueva sale de la caja](images/es/delivery.webp)
 
 1. Cada dos horas, un camión deja un paquete en la puerta. Pulsa **Ir a por el paquete**, o sal al exterior desde el mapa.
 2. Ábrelo: arrastra la cinta o mantén pulsado el botón. Con **Saltar** no hace falta ver al camión ni la apertura.
@@ -20,11 +22,17 @@ Puedes salir del sitio; el tiempo sigue corriendo. Si no se puede acceder al cat
 
 Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dice cuántas figuras faltan.
 
+![El mapa al principio: los cuartos cerrados llevan un candado y el siguiente dice con cuántas figuras se abre](images/es/map-start.webp)
+
 - **Figuras:** arrastra una para colocarla, suéltala en movimiento para lanzarla o sobre otra para cambiarlas de sitio. Tócala para ver su nombre.
 - **Cosas del cuarto:** casi todo reacciona al tocarlo.
 - **Mapa:** su botón, `M` o `Alt` muestran la casa entera, para moverte por ella.
 - **Cajón:** se abre con su tirador o con `C`. Lleva figuras de un cuarto a otro y no tiene límite. Con «Guardado rápido», cada figura que toques va al cajón.
-- **Logros:** la lista muestra todos, primero los conseguidos. De los bloqueados solo se ve el lugar donde se consiguen.
+- **Logros:** son cien sellos en un pliego, que se puede ordenar y filtrar. Pulsa uno para verlo en grande. De los bloqueados solo se ven su dificultad y su lugar.
+
+| Cajón | Logros |
+|---|---|
+| ![El cajón abierto, con ocho figuras guardadas](images/es/drawer.webp) | ![El pliego de logros, con los conseguidos y los que faltan](images/es/achievements.webp) |
 
 ## Botones
 
@@ -33,16 +41,26 @@ Hay trece lugares. Se abren según crece tu colección, y una puerta cerrada dic
 | Ordenar | `O` | Coloca las figuras por saga |
 | Sacudir | `S` | Sacude el cuarto |
 | Sonido | `N` | Lo activa o lo silencia, y se recuerda al volver |
-| Logros | `L` | Abre la lista |
+| Logros | `L` | Abre el pliego de sellos |
 | Opciones | `P` | Idioma, accesibilidad, calidad gráfica, el tiempo de tu zona, los adornos de fiesta y tus datos |
 
 **Avisarme**, junto a la cuenta atrás, activa los avisos de paquetes. Llegan mientras el sitio está abierto. En Android no están disponibles. Para desactivarlos, restablece los permisos del sitio en el navegador.
 
 En **Opciones** puedes elegir que se use el tiempo real de tu zona. La web explica qué se envía antes de que el navegador pida la ubicación.
 
+![La calle de día, al atardecer, con nieve y con tormenta](images/es/sky.webp)
+
 La casa se adorna en Año Nuevo Chino, Carnaval, San Patricio, Pascua, Halloween y Navidad. Si la prefieres como siempre, quítalo en **Opciones**.
 
+![La fachada con los adornos de cada fiesta](images/es/festivities.webp)
+
 El cartel luminoso de la calle cuenta quién ha hecho la web, de dónde salen los datos y con qué licencias.
+
+## En el móvil
+
+Se juega igual, con el dedo. Desliza el fondo para recorrer el cuarto.
+
+![En el móvil: un cuarto, el mapa, el cajón y los logros](images/es/mobile.webp)
 
 ## Si va lenta
 

@@ -4,7 +4,7 @@
 
 A 3D house to fill with Amiibo figures. You cannot browse every figure at once: a van brings a parcel every two hours, with one you do not own yet. New rooms open as your collection grows.
 
-![The bedroom of the house, with figures on its shelves](public/home_social_thumb.jpg)
+![The bedroom of the house, with figures on its shelves](docs/images/en/home.webp)
 
 ## How it works
 
@@ -20,6 +20,15 @@ flowchart TD
 ```
 
 See the [user guide](docs/user-guide.md) for every feature.
+
+## A quick look
+
+| | |
+|---|---|
+| ![The van arrives, drops the parcel and the new figure comes out](docs/images/en/delivery.webp)<br>**Deliveries:** a van brings every figure | ![The map, with every room of the house](docs/images/en/map.webp)<br>**Map:** thirteen places that open as you grow |
+| ![The sheet of achievements, each one on its stamp](docs/images/en/achievements.webp)<br>**Achievements:** a hundred stamps to win | ![The front of the house dressed up for six festivities](docs/images/en/festivities.webp)<br>**Festivities:** the house dresses up on six dates |
+
+There are more photos in the [gallery](docs/gallery.md).
 
 ## Quick start
 
@@ -45,9 +54,12 @@ There are no accounts, cookies or tracking. The [privacy](https://amiiboroom.ver
 | Document | Contents |
 |---|---|
 | [User guide](docs/user-guide.md) | How to play, features and your data |
+| [Gallery](docs/gallery.md) | Photos of the rooms and of each feature |
 | [Accessibility](docs/accessibility.md) | What works, known limits and how to report a problem |
 | [Architecture](docs/architecture.md) | Code structure, data flow, scripts and deployment |
-| [The house](docs/casa.md) | How the 3D house is built (in Spanish) |
-| [Rooms](docs/habitaciones.md) and [achievements](docs/logros.md) | What there is in each room (in Spanish, with spoilers) |
+| [The house](docs/house.md) | How the 3D house is built |
+| [Rooms](docs/rooms.md) and [achievements](docs/achievements.md) | What there is in each room (with spoilers) |
+| [Product](PRODUCT.md) | Who it is for and the principles it follows |
+| [Audit plan](docs/quality-audit-plan.md) and [third parties](docs/auditoria/third-parties.md) | How quality is reviewed and who the site connects to |
 | [License](LICENSE) | MIT License |
 | [Third-party notices](public/THIRD_PARTY_NOTICES.txt) | Licenses and credits |

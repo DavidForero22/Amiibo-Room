@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# High-resolution photos for the portfolio
+/portfolio

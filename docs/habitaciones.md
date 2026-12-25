@@ -1,5 +1,9 @@
 # Habitaciones de la casa
 
+⬅️ [Volver al README](../README.es.md)
+
+🌐 [English](rooms.md) | Español
+
 Qué hay en cada habitación, cuándo se abre y qué hace cada objeto al tocarlo. Para saber cómo está hecha la casa por dentro, los requisitos de cada cuarto y el rendimiento, ver [casa.md](casa.md).
 
 ## Plano
@@ -18,6 +22,19 @@ Qué hay en cada habitación, cuándo se abre y qué hace cada objeto al tocarlo
       ├─────────────┴─────────────┼─────────────┴─────────────┴──────────────┘
       │   SALA RECREATIVA (75)    │      LAVADERO (55)        │
       └───────────────────────────┴───────────────────────────┘
+```
+
+Las puertas unen los cuartos así:
+
+```mermaid
+flowchart LR
+    calle[Exterior] -->|solo entrar| dormitorio[Dormitorio]
+    dormitorio --- cocina[Cocina] & bano[Baño] & biblioteca[Biblioteca]
+    cocina --- salon[Salón] & garaje[Garaje]
+    garaje ---|trampilla| lavadero[Lavadero] --- recreativa[Sala recreativa]
+    salon --- invernadero[Invernadero]
+    biblioteca -.-|libro rojo| oscuro[Cuarto oscuro]
+    biblioteca --- desvan[Desván] --- tejado[Tejado]
 ```
 
 ## Desbloqueo
@@ -51,11 +68,14 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 - **Mudanza:** al soltar una figura sobre una puerta abierta, se va a vivir al otro cuarto. Caben 30 por habitación, y en el exterior no vive ninguna.
 - **Objetos sueltos:** se cogen y se lanzan igual que las figuras. Al tocarlos, saltan.
 - **Teclado:** los objetos y las puertas son también botones, y las figuras se mueven con las flechas.
-- **Botones:** «Ordenar» coloca las figuras por saga, «Sacudir» sacude el cuarto, «Sonido» lo activa o lo silencia, «Logros» abre el [pliego de logros](logros.md) y «Opciones», el idioma, las animaciones, la calidad gráfica, el tiempo de tu zona y los datos.
+- **Fiestas:** en seis fechas del año, las paredes y los muebles se adornan. El suelo queda libre.
+- **Botones:** «Ordenar» coloca las figuras por saga, «Sacudir» sacude el cuarto, «Sonido» lo activa o lo silencia, «Logros» abre el [pliego de logros](logros.md) y «Opciones», el idioma, las animaciones, la calidad gráfica, el tiempo de tu zona, los adornos de fiesta y los datos.
 
 ## Dormitorio
 
 «Cuarto a medianoche» · desde el principio
+
+![El dormitorio, con el neón del mando y el telescopio](images/es/room-bedroom.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -72,6 +92,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 «Delante de casa» · desde el principio
 
+![La fachada de la casa, con el buzón y el cartel](images/es/room-outside.webp)
+
 | Objeto | Qué hace |
 |---|---|
 | Paquete | Se abre para conseguir una figura. El camión deja uno cada dos horas |
@@ -87,6 +109,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 ## Cocina
 
 «Cocina de madrugada» · 6 figuras
+
+![La cocina, con la nevera y la encimera](images/es/room-kitchen.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -107,6 +131,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 «Baño con vapor» · 14 figuras
 
+![El baño, con la bañera y el espejo](images/es/room-bathroom.webp)
+
 | Objeto | Qué hace |
 |---|---|
 | Bañera | Se llena de agua y espuma, o se vacía. Lo que haya dentro flota |
@@ -124,6 +150,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 ## Garaje
 
 «Garaje de noche» · 24 figuras
+
+![El garaje, con el coche y la trampilla del lavadero](images/es/room-garage.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -145,6 +173,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 «Salón junto al fuego» · 38 figuras
 
+![El salón, con la chimenea y la televisión](images/es/room-living-room.webp)
+
 | Objeto | Qué hace |
 |---|---|
 | Tocadiscos | Pone o para la música, y las figuras saltan a su ritmo. **Con una figura encima**, le da una vuelta |
@@ -161,6 +191,8 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 **Sueltos:** dos cojines y cuatro cintas.
 
+![La televisión con una de las películas](images/es/television.webp)
+
 | Cinta | Qué se ve |
 |---|---|
 | El pato que surgió de la bañera | Un patito de goma gigante contra el ejército |
@@ -175,6 +207,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 ## Lavadero
 
 «Lavadero del sótano» · 55 figuras
+
+![El lavadero, con las máquinas y la ropa tendida](images/es/room-laundry.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -195,6 +229,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 
 «Recreativos del sótano» · 75 figuras
 
+![La sala recreativa, con las máquinas, la gramola y el futbolín](images/es/room-arcade.webp)
+
 | Objeto | Qué hace |
 |---|---|
 | Máquina recreativa | Abre «Tejados», un minijuego de saltar chimeneas y agacharse bajo la ropa tendida, con música y, en la propia pantalla de la máquina, una tabla de récords donde salen los tuyos |
@@ -206,12 +242,16 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 | Luz de las baldas del banco | Se enciende y se apaga (desde 78 figuras) |
 | Luz de la estantería | Se enciende y se apaga (desde 82 figuras) |
 
+![«Tejados», el minijuego de la máquina recreativa](images/es/minigame.webp)
+
 **Sueltos:** la bola del futbolín.
 **Pasos:** puerta al lavadero.
 
 ## Invernadero
 
 «Invernadero bajo la lluvia» · 100 figuras
+
+![El invernadero, con las luciérnagas sueltas](images/es/room-greenhouse.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -227,6 +267,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 ## Biblioteca
 
 «Biblioteca a media luz» · 130 figuras
+
+![La biblioteca, con su escalera y el globo](images/es/room-library.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -244,6 +286,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 
 «Cuarto oscuro» · 165 figuras · secreto
 
+![El cuarto oscuro, con la luz roja y las fotos colgadas](images/es/room-darkroom.webp)
+
 | Objeto | Qué hace |
 |---|---|
 | Cubetas de revelado | Revelan una foto de una de las figuras del cuarto y la cuelgan en la cuerda. Antes se apaga la luz blanca |
@@ -258,6 +302,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 ## Desván
 
 «Desván de los trastos» · 205 figuras
+
+![El desván, con el baúl y el tren](images/es/room-attic.webp)
 
 | Objeto | Qué hace |
 |---|---|
@@ -275,6 +321,8 @@ Las películas están en `rooms/livingRoom/films/`: se dibujan en el momento y s
 ## Tejado
 
 «Tejado sobre la ciudad» · todas las figuras
+
+![El tejado de noche, con fuegos artificiales](images/es/room-roof.webp)
 
 | Objeto | Qué hace |
 |---|---|

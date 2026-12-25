@@ -2,7 +2,11 @@
 
 ⬅️ [Volver al README](../README.es.md)
 
+🌐 [English](quality-audit-plan.md) | Español
+
 Plan para auditar Amiibo Room con la guía [Web-Quality-Guide](https://github.com/DavidForero22/Web-Quality-Guide) (verificada el 2026-10-10). Primero clasifica qué medidas aplican al proyecto y por qué; después ordena la auditoría en fases con lo que hay que comprobar, cómo y qué cuenta como cumplido.
+
+> Este es el plan tal como se escribió. Los siete riesgos del apartado 5 ya están resueltos en el código; lo que queda pendiente de accesibilidad está en la [declaración](accesibilidad.md).
 
 ## 1. Perfil del proyecto
 

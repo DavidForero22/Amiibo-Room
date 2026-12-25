@@ -1,5 +1,9 @@
 # Cómo está hecha la casa
 
+⬅️ [Volver al README](../README.es.md)
+
+🌐 [English](house.md) | Español
+
 Cómo se reparte el código de `src/house/`, para poder cambiar una habitación sin tocar las demás. Lo que hay en cada cuarto está en [habitaciones.md](habitaciones.md); los logros, en [logros.md](logros.md); lo demás de la web, en [architecture.es.md](architecture.es.md).
 
 ## Tres reglas
@@ -22,7 +26,14 @@ Cómo se reparte el código de `src/house/`, para poder cambiar una habitación 
 | `ui/` | Componentes de React sobre la escena |
 | `dev/` | Panel «Pruebas», solo en desarrollo |
 
-Las dependencias van en una sola dirección: `ui → state → plan` y `rooms → objects → engine`. La página que lo une todo es `src/pages/House.tsx`.
+Las dependencias van en una sola dirección, y la página lo une todo:
+
+```mermaid
+flowchart LR
+    page[pages/House.tsx] --> ui & rooms
+    ui --> state --> plan[plan.ts]
+    rooms --> objects --> engine
+```
 
 ## Objetos
 
@@ -47,6 +58,9 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 - Arrastrar una figura hasta una puerta abierta la muda.
 
 **Minimapa**
+
+![El mapa, con todos los cuartos abiertos y quién vive en cada uno](images/es/map.webp)
+
 - Es la casa entera en sección, a pantalla completa, con una foto de cada cuarto abierto y las figuras que viven en él. Se despliega con su botón, con `M` o con `Alt`: mantenida, se ve mientras la pulsas; con un toque, se queda abierto.
 - Marca dónde estás y dónde te espera una puerta nueva. Tocar un cuarto abierto te lleva a él.
 - De los cuartos cerrados solo se ve el nombre. **Solo el siguiente por abrir dice con cuántas figuras se abre.**
@@ -55,6 +69,9 @@ Cada figura es su foto dentro de una placa de metacrilato, sobre un pie redondo.
 - Es HTML con botones normales, no parte del 3D, así que funciona con teclado y lector de pantalla.
 
 **Cajón**
+
+![El cajón abierto al pie del cuarto](images/es/drawer.webp)
+
 - Sirve para llevar figuras de un cuarto a otro. **No tiene límite**: enseña ocho por página, en una fila o en dos si la pantalla es estrecha. Lo último guardado sale primero.
 - Se abre solo al levantar una figura, y con su tirador o con `C`. Sigue abierto al cambiar de cuarto.
 - Para guardar: arrastrar la figura al cajón, tocarla y pulsar «Guardar», o `G` con el teclado. Con **Guardado rápido**, un botón del cajón, basta con tocar cada figura (`Intro` con el teclado); se apaga al cerrar el cajón.
@@ -78,12 +95,30 @@ Hay **una sola forma de recibir figuras**: un camión deja un paquete en la puer
 | Con la página delante | La vista sale a la calle, llega el camión, una pierna saca el paquete de una patada, rebota en el felpudo y el camión se va |
 | Con la página cerrada o en segundo plano | El paquete ya está en la puerta |
 
+![El camión llega, suelta el paquete y la figura sale de la caja](images/es/delivery.webp)
+
 - **Aviso:** mientras el paquete espera, el minimapa muestra un bocadillo rojo con una exclamación sobre el exterior. En el móvil sale también en el botón del mapa. El botón principal pasa a ser «Ir a por el paquete», con la caja dando saltitos (`ui/ParcelButton.tsx`).
 - **Abrirlo:** se despega la cinta arrastrando, o manteniendo pulsado el botón. La caja se aplasta como un muelle y lanza la figura hacia arriba, se cierra para recogerla encima y la figura entra en casa. Dobla la esquina antes de que se cierre la puerta, para que no se la vea desaparecer. Va al último cuarto en el que estuviste o, si está lleno, a otro abierto.
 - **Saltar:** las dos escenas tienen un botón «Saltar» arriba a la derecha (`ui/SkipButton.tsx`), que también responde a `Esc`. Mientras se despega la cinta, `Esc` deja el paquete cerrado y el botón lo abre. Todo ocurre igual, pero de golpe, a oscuras y sin sonido (`skipScene` en el motor y `skip` en `tweens.ts`), así que una escena nueva se puede saltar si se mueve con `tweens`.
 - **Al exterior solo se sale desde el mapa** o con el botón del paquete. La puerta de la calle solo sirve para entrar (`WAY_IN` en `plan.ts`).
 - **El exterior no guarda figuras.** Sus ventanas se encienden a medida que se abren cuartos.
 - Si llevas una figura en la mano, el camión espera a que la sueltes. Con las animaciones reducidas no hay camión: aparece el paquete, y al abrirlo la figura sale ya encima de la caja.
+
+```mermaid
+sequenceDiagram
+    participant G as useGift
+    participant D as useDelivery
+    participant C as Calle
+    participant P as Persona
+    G->>D: Han pasado dos horas
+    D->>C: Que venga el camión
+    C->>P: Paquete en la puerta
+    P->>C: Despega la cinta
+    C->>G: ¿Qué figura hay dentro?
+    G->>G: La elige y la guarda
+    C->>P: La figura sale y entra en casa
+    G->>G: Empieza otra espera
+```
 
 Cómo se reparte el código:
 
@@ -108,6 +143,10 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 
 ## El telescopio
 
+| Cielo | Bloc |
+|---|---|
+| ![Saturno en el centro de la lente](images/es/telescope.webp) | ![La hoja de una constelación en el bloc](images/es/notebook.webp) |
+
 - Está en el dormitorio, asomado a la ventana (`rooms/bedroom/telescope.ts`).
 - Al tocarlo, la cámara va hasta el ocular y se abre una pantalla de la página encima del cuarto, que se para mientras tanto (`openScreen` en `LiveRoom`). El cielo es un dibujo 2D: siempre es una noche despejada.
 - Está en `src/house/telescope/`. `Eyepiece` mueve la vista y nota lo que hay en el centro, `SkyPainter` dibuja y `SkyInput` recoge ratón, dedos y teclado. Los botones son `src/house/ui/Telescope.tsx`. `TelescopeLoader.tsx` lo descarga la primera vez que se usa: nada más de la casa debe importarlo, o volvería a cargarse siempre.
@@ -117,6 +156,8 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 - Las constelaciones están en su sitio aproximado, menos El Mando, que es inventada. Los planetas están en sitios fijos, no en los de esa noche.
 
 ## El espejo del baño
+
+![El espejo empañado, con una palabra escrita](images/es/mirror.webp)
 
 - Está en `rooms/bathroom/mirror.ts` y sus piezas en `rooms/bathroom/glass/`: `mistedGlass` pinta el cristal y el vaho, `reflection` lo que se refleja, `handwriting` compara lo escrito y `apparition` lleva los tiempos de la escena.
 - **Vaho:** depende de cuántos grifos hay abiertos entre bañera, lavabo y ducha. Con uno se empaña un poco; con dos ya se puede escribir.
@@ -128,6 +169,8 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 - `room.power` es la corriente que llega a todas las lámparas del cuarto, de 0 a 1.
 
 ## El cielo
+
+![La calle de día, al atardecer, con nieve y con tormenta](images/es/sky.webp)
 
 - La calle sigue la hora: noche, amanecer, día y atardecer. De día, la farola y las ventanas se apagan.
 - **Dentro**, lo que se ve por las ventanas y la luz que entra siguen el mismo cielo: dormitorio, cocina, garaje, invernadero y desván. Las lámparas no cambian, y los truenos suenan más bajos.
@@ -146,6 +189,8 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 ## Fiestas
 
 La casa se adorna sola en Año Nuevo Chino, Carnaval, San Patricio, Pascua, Halloween y Navidad. Se apaga en Opciones.
+
+![La fachada en cada fiesta](images/es/festivities.webp)
 
 - **Las fechas** están en `state/festivities.ts`, con el reloj del dispositivo. Pascua y Carnaval se calculan. Año Nuevo Chino es una tabla escrita a mano hasta 2040: después hay que ampliarla.
 - **Si coinciden dos,** manda la más cercana. Si caen el mismo día, una viste la fachada y la otra, los cuartos.

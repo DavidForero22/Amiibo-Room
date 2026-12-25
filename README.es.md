@@ -4,7 +4,7 @@
 
 Una casa en 3D para llenar de figuras Amiibo. No se pueden ver todas las figuras de golpe: cada dos horas un camión trae un paquete con una que todavía no tienes. Según crece tu colección, se abren habitaciones nuevas.
 
-![El dormitorio de la casa, con figuras en sus estanterías](public/home_social_thumb.jpg)
+![El dormitorio de la casa, con figuras en sus estanterías](docs/images/es/home.webp)
 
 ## Cómo funciona
 
@@ -20,6 +20,15 @@ flowchart TD
 ```
 
 En la [guía de usuario](docs/user-guide.es.md) se explican todas las funciones.
+
+## Un vistazo
+
+| | |
+|---|---|
+| ![El camión llega, suelta el paquete y sale la figura nueva](docs/images/es/delivery.webp)<br>**Entregas:** un camión trae cada figura | ![El mapa, con todos los cuartos de la casa](docs/images/es/map.webp)<br>**Mapa:** trece lugares que se abren según creces |
+| ![El pliego de logros, con cada uno en su sello](docs/images/es/achievements.webp)<br>**Logros:** cien sellos por conseguir | ![La fachada con los adornos de seis fiestas](docs/images/es/festivities.webp)<br>**Fiestas:** la casa se adorna en seis fechas |
+
+Hay más fotos en la [galería](docs/galeria.md).
 
 ## Inicio rápido
 
@@ -45,9 +54,12 @@ No hay cuentas, cookies ni seguimiento. El texto de [privacidad](https://amiibor
 | Documento | Contenido |
 |---|---|
 | [Guía de usuario](docs/user-guide.es.md) | Cómo jugar, funciones y tus datos |
+| [Galería](docs/galeria.md) | Fotos de los cuartos y de cada función |
 | [Accesibilidad](docs/accesibilidad.md) | Qué se puede hacer, qué falla y cómo avisar |
 | [Arquitectura](docs/architecture.es.md) | Estructura del código, flujo de datos, comandos y despliegue |
 | [La casa](docs/casa.md) | Cómo está hecha la casa 3D |
 | [Habitaciones](docs/habitaciones.md) y [logros](docs/logros.md) | Qué hay en cada cuarto (destripan los secretos) |
+| [Producto](PRODUCT.es.md) | Para quién es y qué principios sigue |
+| [Plan de auditoría](docs/plan-auditoria-calidad.md) y [terceros](docs/auditoria/terceros.md) | Cómo se revisa la calidad y a quién se conecta la web |
 | [Licencia](LICENSE) | Licencia MIT |
 | [Avisos de terceros](public/THIRD_PARTY_NOTICES.txt) | Licencias y créditos |

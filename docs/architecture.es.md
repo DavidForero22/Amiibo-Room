@@ -23,7 +23,7 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 
 | Ruta | Contenido |
 |---|---|
-| `src/pages` | La casa, la única página |
+| `src/pages` | La casa, que es la única página, y la que sale si la aplicación falla |
 | `src/house` | La casa 3D: motor, habitaciones, datos guardados y controles. Ver [casa.md](casa.md) |
 | `src/modules` | Piezas que comparte la interfaz, como la imagen de una figura |
 | `src/context` | Proveedores de estado global |
@@ -32,8 +32,24 @@ Amiibo Room es una aplicación de una sola página sin backend. La lógica de ne
 | `src/i18n` | Configuración de traducciones y textos en inglés y español |
 | `src/seo` | Dirección del sitio y etiquetas de la cabecera HTML |
 | `src/styles` | Archivos CSS. Los tamaños de letra y los radios comunes están en `main.css`, y los colores de la casa, en `house.css` |
-| `scripts` | Prerenderizado durante la compilación |
+| `scripts` | Lo que se hace al compilar, como el prerenderizado o los límites de peso, y la impresión de los sellos |
 | `public` | Archivos estáticos que se sirven tal cual |
+
+Así van los datos de una parte a otra:
+
+```mermaid
+flowchart LR
+    api[(AmiiboAPI)] -->|catálogo, 24 h en caché| logic[src/logic]
+    meteo[(Open-Meteo)] -.->|solo con permiso| state[src/house/state]
+    logic --> context[src/context]
+    context --> page[src/pages/House.tsx]
+    state <--> page
+    page --> ui[src/house/ui]
+    page --> engine[src/house/engine]
+    engine --> rooms[src/house/rooms]
+    storage[(Navegador)] <--> logic
+    storage <--> state
+```
 
 ## Proveedores
 
@@ -87,6 +103,8 @@ La primera vez en cada sesión, un camión circula mientras se descarga la aplic
 
 Al recargar sale el plano de la casa. El nombre se rellena de amarillo según avanza la carga y, al terminar, el dormitorio crece desde su sitio en el plano hasta ocupar la pantalla.
 
+![El camión de la primera visita y el plano que sale al recargar](images/es/loading.webp)
+
 - `index.html` decide cuál toca (`data-intro`: `van` o `plan`) y pinta el fondo. Con las animaciones reducidas sale siempre el plano, que se va con un fundido.
 - `src/main.tsx` solo contiene estas pantallas y pide el resto (`src/mount.tsx`), que `scripts/preloadApp.ts` precarga.
 - El plano avanza con `advance()`: hasta el 85 % sigue los bytes que llegan de la aplicación (`src/download.ts`) y el resto es el primer cuarto. No retrocede ni tiene una duración mínima.
@@ -104,6 +122,7 @@ Al recargar sale el plano de la casa. El nombre se rellena de amarillo según av
 | `npm run build` | Comprueba los tipos y genera la versión de producción |
 | `npm run preview` | Sirve en local la versión de producción |
 | `npm run lint` | Ejecuta ESLint |
+| `npm run stamps` | Vuelve a imprimir los sellos de los [logros](logros.md#los-sellos) |
 
 ## Compilación y despliegue
 
