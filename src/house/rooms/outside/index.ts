@@ -9,6 +9,7 @@ import { PLAN } from "../../plan";
 import { achievements } from "./achievements";
 import { ball } from "./ball";
 import { delivery } from "./delivery";
+import { festiveFront } from "./festiveFront";
 import { doorHole, frontDoor } from "./frontDoor";
 import { houseFront } from "./houseFront";
 import { mailbox } from "./mailbox";
@@ -95,6 +96,7 @@ export default defineRoom({
 		place(van, { at: [2.6, -0.18, 8.3], body: COLORS.cream, cab: COLORS.red, stripe: COLORS.mustard, trousers: 0x2f5f8a }),
 		place(sign, { at: [4, 0, 1.4], facing: -0.12, frame: COLORS.mustard, post: COLORS.wood, light: 0xffdf9a }),
 		place(ball, { at: [-4.7, 0.5, 2.3], colors: ["#e6d3ab", "#c8452c"] }),
+		place(festiveFront, {}),
 		place(achievements, {}),
 	],
 

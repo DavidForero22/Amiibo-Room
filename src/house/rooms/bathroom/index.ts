@@ -82,7 +82,7 @@ export default defineRoom({
 		place(faucet, { at: [BASIN.x, BASIN.height, -3.85], fall: 0.4, label: "house.bathroom.objects.faucet" }),
 		place(mirror, { at: [BASIN.x, 4.35, -4], frame: COLORS.brass, light: COLORS.warmLight, litAt: 14 }),
 		place(globeLamp, { at: [1.4, 5.8, 1.4], metal: COLORS.brass, light: 0xffdfb0 }),
-		place(door, { at: [DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x3c6d6c, light: 0xffb566 }),
+		place(door, { at: [DOOR_X, 0, -4], side: "left", wood: COLORS.wood, leaf: 0x3c6d6c, light: 0xffb566, isFestive: true }),
 
 		place(duck, { at: [4.6, 0.8, -1.6], color: COLORS.mustard, beak: COLORS.coral }),
 		place(paperRoll, { at: [-3.75, 0.3, -2.9], paper: 0xe6dfd2, core: 0x8f6f55 }),

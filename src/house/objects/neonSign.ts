@@ -2,6 +2,7 @@ import { ColliderDesc } from "@dimforge/rapier3d-compat";
 import { CatmullRomCurve3, Group, PointLight, TubeGeometry, Vector3, type Mesh } from "three";
 import { defineObject } from "../engine/defineObject";
 import type { TextKey } from "../engine/text";
+import { FESTIVE_COLORS } from "./festive/palette";
 
 export interface NeonTube {
 	/** Seen from the front, from the middle of the sign. */
@@ -21,16 +22,21 @@ interface NeonSignOptions {
 	light: number;
 	strength?: number;
 	litAt?: number;
+	/** On some festivities it changes colour. */
+	isFestive?: true;
 	label: TextKey;
 }
 
 /** Neon sign on the wall. Tap it to switch it. */
-export const neonSign = defineObject<NeonSignOptions>((room, at, { tubes, width, height, light, strength = 1, litAt, label }) => {
+export const neonSign = defineObject<NeonSignOptions>((room, at, { tubes, width, height, light: usual, strength = 1, litAt, isFestive, label }) => {
 	const { materials } = room;
 	const { x, y, z } = at;
+	const tint = isFestive && room.festivity ? FESTIVE_COLORS[room.festivity].neon : undefined;
+	const light = tint ?? usual;
 	const gases = new Map([[light, materials.glow(light, 4.5)]]);
 	const gasTubes: Mesh[] = [];
-	for (const { points, closed = false, straight, color = light } of tubes) {
+	for (const { points, closed = false, straight, color: own } of tubes) {
+		const color = tint ?? own ?? usual;
 		const gas = gases.get(color) ?? materials.glow(color, 4.5);
 		gases.set(color, gas);
 		const path = points.map(([across, up]) => new Vector3(across, up, 0));

@@ -71,6 +71,6 @@ export default defineRoom({
 		place(photoLine, { at: [COUNTER.x + 0.5, 4.3, -3.2], width: 3.9, count: 4, peg: COLORS.mustard }),
 		place(trays, { at: [COUNTER.x + 0.62, COUNTER.top, COUNTER.z + 0.1], gap: 1.22, colors: [COLORS.red, COLORS.cream, COLORS.teal], liquid: 0x8a7a78 }),
 		place(enlarger, { at: [COUNTER.x - 1.85, COUNTER.top, COUNTER.z], body: COLORS.dark, metal: 0xb9b4aa, light: 0xffe0b0 }),
-		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x3d5a44, light: 0xffc98a }),
+		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x3d5a44, light: 0xffc98a, isFestive: true }),
 	],
 });

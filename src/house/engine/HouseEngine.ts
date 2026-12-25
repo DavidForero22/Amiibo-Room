@@ -17,6 +17,7 @@ import { Outline } from "./Outline";
 import { initialQuality, lowerQuality, QUALITY, SpeedWatch, type QualityLevel } from "./quality";
 import { RoomCamera } from "./RoomCamera";
 import type { Screen, ScreenId, TouchSurface } from "./screen";
+import type { Festivity } from "./festivity";
 import type { Sky } from "./sky";
 import type { Achieve } from "../achievements/catalogue";
 import { Sound } from "./sound";
@@ -40,6 +41,8 @@ export interface RoomVisit {
 	places: FigurePlaces;
 	progress: RoomProgress;
 	sky: Sky;
+	/** What to dress it up for. */
+	festivity: Festivity | null;
 }
 
 /** A figure being carried with the pointer, at a point of the window. */
@@ -465,6 +468,18 @@ export class HouseEngine {
 		this.lastTime = performance.now();
 	}
 
+	/** What the room is dressed up for. */
+	get festivity() {
+		return this.room?.festivity ?? null;
+	}
+
+	/** Builds the room again, with the ornaments of the visit. */
+	async redress(visit: RoomVisit) {
+		const isGiftReady = this.room?.giftReady ?? false;
+		await this.enterRoom(visit);
+		this.setGiftReady(isGiftReady);
+	}
+
 	/** Shows a parcel being brought. Only in the room where they are left. */
 	receiveParcel(): Promise<void> {
 		return this.present((room, delivery) => delivery.arrive(room));
@@ -540,7 +555,7 @@ export class HouseEngine {
 		this.view.dispose();
 	}
 
-	private enter({ room: definition, progress, sky }: RoomVisit) {
+	private enter({ room: definition, progress, sky, festivity }: RoomVisit) {
 		const room = (this.room = new LiveRoom(definition, {
 			camera: this.camera,
 			tweens: this.tweens,
@@ -561,7 +576,7 @@ export class HouseEngine {
 				this.events.onSend(figure, side);
 			},
 			achieve: this.events.onAchieve,
-		}, progress, sky));
+		}, progress, sky, festivity));
 		this.acrylic = createAcrylic();
 		Object.values(this.acrylic).forEach((material) => room.materials.keep(material));
 

@@ -6,6 +6,7 @@ import { useMotion } from "../../context/MotionContext";
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "../../i18n";
 import { graphics } from "../engine/graphics";
 import { QUALITY_CHOICES, type QualityControls } from "./useQuality";
+import type { FestivityControls } from "./useFestivities";
 import type { KeyHints } from "./useKeyHints";
 import { useShortcuts } from "./useShortcuts";
 import type { SkyControls } from "./useSky";
@@ -23,10 +24,11 @@ interface Props {
 	keyHints: KeyHints;
 	quality: QualityControls;
 	weather: SkyControls;
+	festivities: FestivityControls;
 }
 
 /** Language, accessibility, the quality of the 3D, the weather and the saved collection. Everything has its key. */
-const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, keyHints, quality, weather }) => {
+const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, keyHints, quality, weather, festivities }) => {
 	const { t } = useTranslation();
 	const { userAmiibos, replaceCollection } = useAmiibo();
 	const titleId = useId();
@@ -124,6 +126,7 @@ const Options: React.FC<Props> = ({ opener, onClose, onGraphics, writtenMoves, k
 					<Accessibility writtenMoves={writtenMoves} keyHints={keyHints} />
 					<Quality {...quality} />
 					<WeatherOptions controls={weather} isBack={weatherQuestion === "answered"} onAsk={() => setWeatherQuestion("asking")} />
+					<Festivities {...festivities} />
 					<Collection onImport={(list) => (userAmiibos.length > 0 ? setIncoming(list) : replace(list))} onDelete={() => setIncoming([])} />
 				</div>
 			)}
@@ -232,6 +235,26 @@ const Quality: React.FC<QualityControls> = ({ choice, choose }) => {
 				))}
 			</fieldset>
 			<p id="house-quality-help">{t(choice === "auto" ? "house.options.quality.autoHelp" : "house.options.quality.fixedHelp")}</p>
+		</section>
+	);
+};
+
+const Festivities: React.FC<FestivityControls> = ({ isOn, toggle, today }) => {
+	const { t } = useTranslation();
+	useShortcuts({ f: toggle });
+	const names = today && [...new Set([today.outside, today.inside])].map((festivity) => t(`house.options.festivities.names.${festivity}`));
+
+	return (
+		<section>
+			<h3>{t("house.options.festivities.title")}</h3>
+			<label>
+				<input type="checkbox" aria-keyshortcuts="F" aria-describedby="house-festivities-help" checked={isOn} onChange={toggle} />
+				{t("house.options.festivities.decorate")}
+				<kbd aria-hidden="true">F</kbd>
+			</label>
+			<p id="house-festivities-help">
+				{names ? t("house.options.festivities.now", { name: names.join(" + ") }) : t("house.options.festivities.none")}
+			</p>
 		</section>
 	);
 };

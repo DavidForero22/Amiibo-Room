@@ -1,6 +1,7 @@
 import { place } from "../../engine/defineObject";
 import { defineRoom } from "../../engine/defineRoom";
 import { door, doorOpening } from "../../objects/door";
+import { decorations } from "../../objects/festive/decorations";
 import { roomShell } from "../../objects/roomShell";
 import { bench, stool } from "../../objects/seats";
 import { steps } from "../../objects/steps";
@@ -87,10 +88,13 @@ export default defineRoom({
 		place(ceilingFan, { at: [-2.4, 6.1, 1.2], wood: COLORS.wood, metal: COLORS.trim }),
 		place(bigPlant, { at: [6.2, 0, 2.6], pot: COLORS.clay, leaf: COLORS.darkLeaf, size: 2.3 }),
 		place(bigPlant, { at: [4.45, 0, -3.3], pot: 0x4f8f9a, leaf: 0x5f9a50, size: 1.6, leaves: 11 }),
-		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x35645a, light: 0xffc675 }),
+		place(door, { at: [DOOR_X, 0, -4], side: "right", wood: COLORS.wood, leaf: 0x35645a, light: 0xffc675, isFestive: true }),
 
 		place(flowerPot, { at: [3, 0.3, 2.6], pot: COLORS.clay, cactus: COLORS.darkLeaf, flower: COLORS.pink }),
 		place(flowerPot, { at: [-6, 0.3, 4], pot: 0x4f8f9a, cactus: COLORS.leaf, flower: COLORS.mustard }),
+		place(decorations, {
+			garlands: [[-6.5, -2.8], [-2.8, 1.2], [1.2, 4.8], [4.8, 6.9]], egg: [3.65, 1.46, -2.9], ghost: [5.1, 5.15, -3.3], bats: [[-4, 5.4, 0.7, 0.2]],
+		}),
 		place(achievements, {}),
 	],
 });

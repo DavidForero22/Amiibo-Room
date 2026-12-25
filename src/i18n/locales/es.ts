@@ -271,6 +271,8 @@ const es: Catalog = {
 		},
 		objects: {
 			shelfLight: "Luz de la estantería",
+			ghost: "Fantasma",
+			egg: "Huevo de Pascua",
 			lamp: "Lámpara de pie",
 		},
 		say: {
@@ -461,6 +463,20 @@ const es: Catalog = {
 			},
 			reduceMotion: "Reducir animaciones",
 			writtenMoves: "Avisar por escrito al mover figuras",
+			festivities: {
+				title: "Fiestas",
+				decorate: "Adornar la casa en las fiestas",
+				none: "Se viste en Carnaval, Año Nuevo Chino, San Patricio, Pascua, Halloween y Navidad.",
+				now: "Ahora es {{name}}.",
+				names: {
+					carnival: "Carnaval",
+					lunarNewYear: "Año Nuevo Chino",
+					saintPatrick: "San Patricio",
+					easter: "Pascua",
+					halloween: "Halloween",
+					christmas: "Navidad",
+				},
+			},
 			quality: {
 				title: "Calidad gráfica",
 				auto: "Automática",

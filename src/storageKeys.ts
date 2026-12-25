@@ -22,6 +22,7 @@ export const STORAGE_KEYS = {
 	houseWeather: `${NAMESPACE}:house-weather`,
 	houseWrittenMoves: `${NAMESPACE}:house-written-moves`,
 	houseKeyHints: `${NAMESPACE}:house-key-hints`,
+	houseFestivities: `${NAMESPACE}:house-festivities`,
 	houseQuality: `${NAMESPACE}:house-quality`,
 	houseDiscoveries: `${NAMESPACE}:house-discoveries`,
 	/** These three in sessionStorage, unlike the others. */

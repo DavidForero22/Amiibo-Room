@@ -4,6 +4,8 @@ import type { LiveRoom } from "../../engine/LiveRoom";
 import type { BackOpening } from "../../objects/roomShell";
 
 const THICK = 0.4;
+/** On Halloween, what is behind the windows is not a lamp. */
+const HAUNTED = [0x70ff80, 0x9050ff];
 /** Height of the band between the two floors. */
 const BAND = 5.35;
 
@@ -60,7 +62,7 @@ export const houseFront = defineObject<HouseFrontOptions, HouseFrontApi>((room, 
 	room.decor(new BoxGeometry(width + 1.8, 0.3, 6), tiles, [middle, height + 1.9, back - 1.6], { rotation: [0.68, 0, 0] });
 	room.decor(new BoxGeometry(1.3, 3, 1.3), materials.matte(0x553334), [left + 3.4, height + 3, back - 2.4]);
 
-	const panes = windows.map((window) => ({ ...window, power: buildWindow(room, window, paint) }));
+	const panes = windows.map((window, i) => ({ ...window, power: buildWindow(room, window, paint, room.festivity === "halloween" ? HAUNTED[i % 2] : 0xffffff) }));
 
 	// Either side of the porch
 	const leaves = materials.matte(hedge, { roughness: 0.95 });
@@ -78,12 +80,12 @@ export const houseFront = defineObject<HouseFrontOptions, HouseFrontApi>((room, 
 	};
 });
 
-const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt }: FrontWindow, paint: MeshStandardMaterial) => {
+const buildWindow = (room: LiveRoom, { at: [x, y], size: [width, height], litAt }: FrontWindow, paint: MeshStandardMaterial, tint: number) => {
 	const { materials } = room;
 	const { back } = room.definition.bounds;
 	const inside = materials.paint(128, 128, drawInside);
 	const glass = new MeshStandardMaterial({
-		color: 0x1b2233, roughness: 0.25, emissive: 0xffffff, emissiveMap: inside, emissiveIntensity: 1.15,
+		color: 0x1b2233, roughness: 0.25, emissive: tint, emissiveMap: inside, emissiveIntensity: 1.15,
 	});
 	room.decor(new PlaneGeometry(width, height), glass, [x, y, back + 0.03], { castShadow: false });
 	const power = room.switchable({ glows: [glass], litAt, afterDark: true });

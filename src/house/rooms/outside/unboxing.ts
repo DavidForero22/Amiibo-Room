@@ -2,6 +2,7 @@ import { Quaternion, type Vector3 } from "three";
 import type { Item } from "../../engine/Item";
 import type { LiveRoom } from "../../engine/LiveRoom";
 import { clamp, easeInOutSoft, lerp, linear, UP, vec, type Easing } from "../../engine/math";
+import { FESTIVE_COLORS } from "../../objects/festive/palette";
 import { createSparks } from "../../objects/sparks";
 import type { FrontDoor } from "./frontDoor";
 import { PARCEL_HEIGHT, type Parcel } from "./parcel";
@@ -54,7 +55,10 @@ export const springOut = async (room: LiveRoom, box: Parcel, item: Item, reveal:
 	camera.shake(0.12);
 	// They fall on their own clock: skipping the scene would leave them in the air
 	if (!tweens.isSkipping) {
-		createSparks(room, PAPER, { count: 16, glow: 1, seconds: [1.6, 2.6], size: [0.07, 0.11] })
+		const { festivity } = room;
+		// Carnival is the day for confetti
+		const count = festivity === "carnival" ? 110 : festivity ? 34 : 16;
+		createSparks(room, festivity ? FESTIVE_COLORS[festivity].confetti : PAPER, { count, glow: 1, seconds: [1.6, 2.6], size: [0.07, 0.11] })
 			.burst(home.clone().add(vec(0, PARCEL_HEIGHT, 0)), UP, 3.8, 0.8);
 	}
 	void tweens.run(0.7, (t) => box.press(PRESSED * Math.cos(t * Math.PI * 3.5) * (1 - t) ** 2), linear);

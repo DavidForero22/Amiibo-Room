@@ -141,6 +141,17 @@ Una lámpara con `litAt` no funciona hasta tener esas figuras. Se cambia en el `
 - **El cartel** (`rooms/outside/sign.ts`) guarda el «Acerca de». Al tocarlo, la cámara se acerca y la página lo muestra con el mismo aspecto (`ui/AboutSign.tsx`). A diferencia del telescopio, la calle sigue viva detrás.
 - Para probar cualquier cielo, el panel «Pruebas» tiene sol, clima y fuerza.
 
+## Fiestas
+
+La casa se adorna sola en Año Nuevo Chino, Carnaval, San Patricio, Pascua, Halloween y Navidad. Se apaga en Opciones.
+
+- **Las fechas** están en `state/festivities.ts`, con el reloj del dispositivo. Pascua y Carnaval se calculan. Año Nuevo Chino es una tabla escrita a mano hasta 2040: después hay que ampliarla.
+- **Si coinciden dos,** manda la más cercana. Si caen el mismo día, una viste la fachada y la otra, los cuartos.
+- **Un cuarto solo sabe qué fiesta es** (`room.festivity`), no cuándo. Si cambia con la casa abierta, el cuarto se vuelve a montar con todo en su sitio (`redress`).
+- **Dentro, solo paredes y muebles.** El suelo es de las figuras. Cada cuarto da sus sitios libres a `decorations`, y una de sus puertas lleva `isFestive`.
+- **Las piezas** están en `objects/festive/`. `Trimmings` las junta con el acabado de la madera, así que se dibujan con los muebles: un cuarto gasta como mucho cuatro órdenes más. Las bombillas brillan, pero no iluminan.
+- El panel «Pruebas» tiene un botón para cada fiesta.
+
 ## Datos guardados
 
 Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
@@ -151,6 +162,7 @@ Además de la colección, la casa guarda estas claves de `src/storageKeys.ts`:
 | `houseVisited` | Puertas que ya abriste, para no repetir la animación |
 | `houseWeather` | Que la persona aceptó y el último tiempo recibido. Nunca la ubicación |
 | `houseQuality` | La calidad gráfica elegida |
+| `houseFestivities` | Si la casa se adorna en las fiestas |
 | `houseWrittenMoves` | Si se avisa por escrito al mover figuras |
 | `houseDiscoveries` | Lo descubierto con el telescopio |
 | `pendingGift` | La figura que hay dentro del paquete aún sin abrir |
@@ -205,6 +217,8 @@ En pantallas pequeñas, cada cuarto declara paradas para el deslizamiento, y tod
 | Abrir un cuarto al aire libre | `weather` y `openAir` los primeros en `objects`, y después `skyline`, `rain` y `snow` |
 | Poner una ventana en un cuarto | `weather` el primero en `objects`, `skyGlass` detrás del hueco y `followDaylight` en sus luces |
 | Cambiar qué tiempo hace sin permiso, o el servicio | `state/weather.ts` |
+| Cambiar las fechas de una fiesta | `state/festivities.ts` |
+| Cambiar los adornos de un cuarto, o de la fachada | `decorations` en su `index.ts`, o `rooms/outside/festiveFront.ts` |
 | Cambiar el mapa o el cajón | `ui/Minimap.tsx`, `ui/Drawer.tsx`, `ui/drawerMotion.ts` y `styles/house.css` |
 | Cambiar qué pasa al mudar o guardar una figura | `ui/useMoving.ts` |
 | Cambiar cómo se lanzan las figuras | `engine/figures/` |

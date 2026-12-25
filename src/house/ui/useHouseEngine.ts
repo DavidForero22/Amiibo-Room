@@ -13,6 +13,7 @@ import { DOOR_BULBS, type Passage, type Side } from "../engine/passage";
 import { lowerQuality, type QualityLevel } from "../engine/quality";
 import type { Screen } from "../engine/screen";
 import type { Sky } from "../engine/sky";
+import type { Celebration } from "../state/festivities";
 import type { TextKey, TextParams } from "../engine/text";
 import { DOORSTEP } from "../plan";
 import { loadRoom, type BuiltRoomId } from "../rooms";
@@ -44,6 +45,8 @@ interface HouseOptions {
 	/** Figures in the whole house. */
 	collected: number;
 	sky: Sky;
+	/** What the house is dressed up for. */
+	celebration: Celebration | null;
 	placements: Placements;
 	/** Only these are saved: test figures leave no trace. */
 	isSaved: (id: string) => boolean;
@@ -69,6 +72,10 @@ interface HouseOptions {
 	onAchieve: Achieve;
 }
 
+/** The street and the rooms can celebrate different things. */
+const festivityOf = (room: BuiltRoomId, celebration: Celebration | null) =>
+	celebration && (room === DOORSTEP ? celebration.outside : celebration.inside);
+
 const levelOf = (choice: QualityChoice) => (choice === "auto" ? undefined : choice);
 
 const translate = (key: TextKey, params?: TextParams): string => String(i18n.t(key, params ?? {}));
@@ -81,7 +88,7 @@ const untilDrawn = () =>
 
 /** Runs the 3D house: opens it, goes from room to room and tells React what happens in it. */
 export const useHouseEngine = (options: HouseOptions) => {
-	const { room, figures, passages, collected, sky, placements, reducedMotion, quality: choice, container, tag, gestureButton } = options;
+	const { room, figures, passages, collected, sky, celebration, placements, reducedMotion, quality: choice, container, tag, gestureButton } = options;
 	const latest = useRef(options);
 	useEffect(() => {
 		latest.current = options;
@@ -267,7 +274,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 			const loaded = await loadRoom(room);
 			advance(0.92);
 			if (left) return;
-			const { figures, passages, collected, sky, placements, reducedMotion, quality: choice } = latest.current;
+			const { figures, passages, collected, sky, celebration, placements, reducedMotion, quality: choice } = latest.current;
 			drawnFor.current = choice;
 			onScreen.current = room;
 			const opened = await HouseEngine.open(
@@ -312,7 +319,7 @@ export const useHouseEngine = (options: HouseOptions) => {
 						onLost: recover,
 					},
 				},
-				{ room: loaded, figures, places: placements.in(room), progress: { passages, collected }, sky }
+				{ room: loaded, figures, places: placements.in(room), progress: { passages, collected }, sky, festivity: festivityOf(room, celebration) }
 			);
 			if (left) return opened.dispose();
 			current = opened;
@@ -351,9 +358,12 @@ export const useHouseEngine = (options: HouseOptions) => {
 		}
 		arrival.current = null;
 		onScreen.current = room;
-		const { passages, collected, sky } = latest.current;
+		const { passages, collected, sky, celebration } = latest.current;
 		engine
-			.enterRoom({ room: arriving.definition, figures, places, progress: { passages, collected }, sky }, arriving.from)
+			.enterRoom(
+				{ room: arriving.definition, figures, places, progress: { passages, collected }, sky, festivity: festivityOf(room, celebration) },
+				arriving.from
+			)
 			.then(untilDrawn)
 			.then(() => {
 				setDefinition(arriving.definition);
@@ -377,6 +387,29 @@ export const useHouseEngine = (options: HouseOptions) => {
 	useEffect(() => {
 		engine?.setSky(sky);
 	}, [engine, sky]);
+
+	useEffect(() => {
+		if (!engine || !definition) return;
+		let left = false;
+		const redress = async () => {
+			// Not in the middle of a scene, a trip or with a figure in the hand
+			if (!(await untilFree()) || left) return;
+			const { room, figures, passages, collected, sky, placements } = latest.current;
+			const festivity = festivityOf(room, celebration);
+			if (engine.festivity === festivity) return;
+			travelling.current = true;
+			record(engine);
+			await engine.redress({ room: definition, figures, places: placements.in(room), progress: { passages, collected }, sky, festivity });
+			travelling.current = false;
+		};
+		redress().catch((error: unknown) => {
+			console.error(error);
+			setStatus("failed");
+		});
+		return () => {
+			left = true;
+		};
+	}, [engine, definition, celebration, untilFree, record]);
 
 	useEffect(() => {
 		engine?.setReducedMotion(reducedMotion);

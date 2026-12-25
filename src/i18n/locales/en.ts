@@ -273,6 +273,8 @@ const en = {
 		},
 		objects: {
 			shelfLight: "Shelf light",
+			ghost: "Ghost",
+			egg: "Easter egg",
 			lamp: "Floor lamp",
 		},
 		say: {
@@ -463,6 +465,20 @@ const en = {
 			},
 			reduceMotion: "Reduce animations",
 			writtenMoves: "Say in writing when a figure moves",
+			festivities: {
+				title: "Festivities",
+				decorate: "Decorate the house on festivities",
+				none: "It dresses up for Carnival, Chinese New Year, St Patrick's Day, Easter, Halloween and Christmas.",
+				now: "Right now it is {{name}}.",
+				names: {
+					carnival: "Carnival",
+					lunarNewYear: "Chinese New Year",
+					saintPatrick: "St Patrick's Day",
+					easter: "Easter",
+					halloween: "Halloween",
+					christmas: "Christmas",
+				},
+			},
 			quality: {
 				title: "Graphics quality",
 				auto: "Automatic",
