@@ -1,10 +1,14 @@
 import { clamp, easeInOutSoft, lerp } from "../engine/math";
+import { BODIES, type BodyId } from "./bodies";
+import { prepareGlobes } from "./globes";
+import { preparePortraits } from "./portraits";
 import { SIGHTS, type Sight, type SightId } from "./sights";
 import { SkyInput } from "./SkyInput";
 import { SkyPainter } from "./SkyPainter";
 import { angleBetween, mod, toAim, toDirection, type Aim } from "./sphere";
+import { WONDERS, type WonderId } from "./wonders";
 
-/** What is in the middle of the lens. "far" is a planet that has to be seen from closer. */
+/** What is in the middle of the lens. "far" is something that has to be seen from closer. */
 export interface Focus {
 	id: SightId;
 	state: "found" | "finding" | "far";
@@ -21,10 +25,10 @@ export interface EyepieceOptions {
 }
 
 /** In the empty sky over Orion, which everybody knows. Nothing is discovered by just opening it. */
-const START: Aim = { turn: 84, rise: 13 };
+const START: Aim = { turn: 84, rise: 20 };
 const START_FIELD = 70;
 /** Degrees that fit across the lens. */
-const FIELD = { min: 5, max: 100 };
+const FIELD = { min: 1, max: 100 };
 /** With more than this in sight, planets are only dots. */
 const CLOSE_FIELD = 24;
 const MAX_RISE = 88;
@@ -34,8 +38,22 @@ const FLY_SECONDS = 1.1;
 const FAST = 500;
 
 /** How far from the middle it still counts as being looked at, in degrees. */
-const reachOf = ({ kind, size }: Sight, field: number) =>
-	kind === "constellation" ? Math.max(5, size * 0.7) : Math.max(size * 1.3, field * 0.05);
+const reachOf = ({ kind, size }: Sight, field: number) => {
+	if (kind === "constellation") return Math.max(5, size * 0.7);
+	return Math.max(size * (kind === "body" ? 1.3 : 1), field * 0.05);
+};
+
+/** Small things go before the large ones they are inside of. */
+const rankOf = ({ kind, size }: Sight) => {
+	if (kind === "constellation") return 0;
+	return kind === "wonder" && size >= 1 ? 1 : 2;
+};
+
+/** Degrees across the lens from which something can be discovered. */
+const closeOf = (sight: Sight) => {
+	if (sight.kind === "constellation") return FIELD.max;
+	return sight.kind === "body" ? CLOSE_FIELD : sight.wonder.close;
+};
 
 /** The telescope from inside: moves around the sky and notices what is in the middle of the lens. */
 export class Eyepiece {
@@ -62,6 +80,9 @@ export class Eyepiece {
 		this.options = options;
 		this.found = new Set(found);
 		this.painter = new SkyPainter(canvas);
+		// Ready by the time they are found
+		prepareGlobes(Object.keys(BODIES) as BodyId[]);
+		preparePortraits(Object.keys(WONDERS) as WonderId[]);
 		this.input = new SkyInput(canvas, { slide: this.slide, zoom: this.zoom });
 		this.resizing = new ResizeObserver(() => {
 			this.painter.resize();
@@ -95,7 +116,9 @@ export class Eyepiece {
 	/** Turns to something, at the distance it is best seen from. */
 	goTo(id: SightId) {
 		const sight = SIGHTS.find((sight) => sight.id === id)!;
-		const toField = sight.kind === "constellation" ? clamp(sight.size * 4.5, CLOSE_FIELD, START_FIELD) : 9;
+		let toField = 9;
+		if (sight.kind === "constellation") toField = clamp(sight.size * 4.5, CLOSE_FIELD, START_FIELD);
+		else if (sight.kind === "wonder") toField = clamp(sight.size * 5, FIELD.min, sight.wonder.close);
 		this.flight = { from: this.aim, to: toAim(sight.at), fromField: this.field, toField, progress: 0 };
 	}
 
@@ -149,9 +172,9 @@ export class Eyepiece {
 		const sight = this.sightInMiddle();
 		if (sight?.id !== this.focus?.id) this.progress = 0;
 		if (!sight) return this.setFocus(null);
-		const { id, kind } = sight;
+		const { id } = sight;
 		if (this.found.has(id)) return this.setFocus({ id, state: "found" });
-		if (kind === "body" && this.field > CLOSE_FIELD) {
+		if (this.field > closeOf(sight)) {
 			this.progress = 0;
 			return this.setFocus({ id, state: "far" });
 		}
@@ -165,7 +188,7 @@ export class Eyepiece {
 		this.setFocus({ id, state: "found" });
 	}
 
-	/** The closest to the middle. Planets go before the figure they are in. */
+	/** The closest to the middle, the smallest kinds first. What does not show yet is not there. */
 	private sightInMiddle(): Sight | undefined {
 		const middle = toDirection(this.aim);
 		let best: Sight | undefined;
@@ -173,8 +196,9 @@ export class Eyepiece {
 		for (const sight of SIGHTS) {
 			const closeness = angleBetween(middle, sight.at) / reachOf(sight, this.field);
 			if (closeness >= 1) continue;
-			const isBetter = best?.kind === sight.kind || !best ? closeness < bestCloseness : sight.kind === "body";
-			if (!isBetter) continue;
+			if (sight.kind === "wonder" && !this.found.has(sight.id) && this.field > sight.wonder.close * 2.5) continue;
+			const lead = best ? rankOf(sight) - rankOf(best) : 1;
+			if (lead < 0 || (lead === 0 && closeness >= bestCloseness)) continue;
 			best = sight;
 			bestCloseness = closeness;
 		}

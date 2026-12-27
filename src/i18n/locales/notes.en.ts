@@ -33,7 +33,7 @@ const notes = {
 	lyra: {
 		label: "Vega",
 		when: "Summer",
-		fact: "Vega was the first star to be photographed, after the Sun. That was in 1850.",
+		fact: "Vega was the first star photographed after the Sun, in 1850.",
 		more: "In about 12,000 years, Vega will be the pole star.",
 	},
 	aquila: {
@@ -161,6 +161,84 @@ const notes = {
 		when: "Its year: 165 of ours",
 		fact: "It was found by doing sums, before anyone saw it. In 1846.",
 		more: "It has the fastest winds of all the planets.",
+	},
+	andromeda: {
+		label: "",
+		when: "Autumn",
+		fact: "Its light takes 2.5 million years to get here.",
+		more: "It is coming toward us: about 110 km every second.",
+	},
+	magellanicCloud: {
+		label: "",
+		when: "Best from the southern hemisphere",
+		fact: "A galaxy that travels with ours, about 160,000 light years away.",
+		more: "The pink patch is the Tarantula: huge stars are born there.",
+	},
+	orionNebula: {
+		label: "",
+		when: "Winter",
+		fact: "Stars are being born in here right now.",
+		more: "The four in the middle are the Trapezium: they light up the gas.",
+	},
+	helix: {
+		label: "",
+		when: "Autumn",
+		fact: "What is left of a star like the Sun: it let its layers go into space.",
+		more: "Something like it will happen to the Sun in about 5,000 million years.",
+	},
+	butterfly: {
+		label: "",
+		when: "Summer",
+		fact: "The star that made the wings is hidden behind a belt of dust.",
+		more: "It is over 200,000 degrees. One of the hottest known!",
+	},
+	pleiades: {
+		label: "",
+		when: "Winter",
+		fact: "They are called the seven sisters, but there are more than a thousand.",
+		more: "Very young: about 100 million years. In Japan they are called Subaru.",
+	},
+	blackHole: {
+		label: "",
+		when: "Picture released in 2019",
+		fact: "It weighs as much as 6,500 million suns. Not even light gets out.",
+		more: "The ring is glowing gas. It took half the world to see it.",
+	},
+	pulsar: {
+		label: "",
+		when: "Found in 1967",
+		fact: "Jocelyn Bell Burnell saw its flashes: one every 1.337 seconds.",
+		more: "At first they nicknamed it “little green men”.",
+	},
+	supernova: {
+		label: "",
+		when: "Seen in February 1987",
+		fact: "The blast was so bright it could be seen without a telescope.",
+		more: "The string of pearls is gas lit up by the shock wave.",
+	},
+	interstellarComet: {
+		label: "",
+		when: "Found in 2025",
+		fact: "Only the third visitor from outside the solar system ever seen.",
+		more: "It went past the Sun and is leaving. It will not come back.",
+	},
+	kleopatra: {
+		label: "",
+		when: "Found in 1880",
+		fact: "It is shaped like a dog bone, about 270 km long.",
+		more: "Its moons are Alexhelios and Cleoselene, after Cleopatra's twins.",
+	},
+	twoSuns: {
+		label: "",
+		when: "Announced in 2011",
+		fact: "From there you would see two sunsets in a row.",
+		more: "A cold giant. I draw it my way: nobody has seen it.",
+	},
+	voyager: {
+		label: "the record!",
+		when: "Left in 1977",
+		fact: "Nothing made by people has gone farther.",
+		more: "It carries a golden record with sounds and pictures of Earth.",
 	},
 };
 

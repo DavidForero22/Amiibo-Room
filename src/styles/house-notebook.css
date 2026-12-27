@@ -298,11 +298,22 @@
     opacity: 0.3;
 }
 
+/* Where to look, for what is still missing */
+.notebook-sheet .notebook-hint {
+    position: absolute;
+    right: 1.6em;
+    bottom: 2.6em;
+    left: 2em;
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+}
+
 .notebook-index {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.2em;
-    margin-top: 0.5em;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.15em;
+    margin-top: 0.35em;
 }
 
 .telescope .notebook-index button {
@@ -310,7 +321,7 @@
     place-items: center;
     min-width: 0;
     min-height: 0;
-    height: 3.3em;
+    height: 2.7em;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
@@ -360,7 +371,7 @@
 }
 
 .notebook-index .notebook-sketch {
-    width: 2.75em;
+    width: 2.3em;
 }
 
 .notebook-sketch path {

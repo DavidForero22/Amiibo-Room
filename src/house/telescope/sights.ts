@@ -1,6 +1,7 @@
 import { BODIES, type Body } from "./bodies";
 import { CONSTELLATIONS, type Constellation, type Tint } from "./constellations";
 import { angleBetween, middleOf, toDirection, type Direction } from "./sphere";
+import { WONDERS, type Wonder } from "./wonders";
 
 export interface Star {
 	at: Direction;
@@ -8,7 +9,7 @@ export interface Star {
 	tint?: Tint;
 }
 
-export type SightId = keyof typeof CONSTELLATIONS | keyof typeof BODIES;
+export type SightId = keyof typeof CONSTELLATIONS | keyof typeof BODIES | keyof typeof WONDERS;
 
 interface Found {
 	id: SightId;
@@ -28,8 +29,13 @@ export interface BodySight extends Found {
 	body: Body;
 }
 
+export interface WonderSight extends Found {
+	kind: "wonder";
+	wonder: Wonder;
+}
+
 /** Something that can be found through the telescope. */
-export type Sight = ConstellationSight | BodySight;
+export type Sight = ConstellationSight | BodySight | WonderSight;
 
 /** From the hours and degrees of a star atlas. */
 export const fromAtlas = (hours: number, declination: number) => toDirection({ turn: hours * 15, rise: declination });
@@ -45,10 +51,15 @@ const toBody = ([id, body]: [string, Body]): BodySight => ({
 	kind: "body", id: id as SightId, at: fromAtlas(body.hours, body.declination), size: body.size, body,
 });
 
+const toWonder = ([id, wonder]: [string, Wonder]): WonderSight => ({
+	kind: "wonder", id: id as SightId, at: fromAtlas(wonder.hours, wonder.declination), size: wonder.size, wonder,
+});
+
 /** Everything to be found, in the order of the notebook. */
 export const SIGHTS: readonly Sight[] = [
 	...Object.entries(CONSTELLATIONS).map(toConstellation),
 	...Object.entries(BODIES).map(toBody),
+	...Object.entries(WONDERS).map(toWonder),
 ];
 
-export const isSightId = (id: unknown): id is SightId => typeof id === "string" && (id in CONSTELLATIONS || id in BODIES);
+export const isSightId = (id: unknown): id is SightId => typeof id === "string" && (id in CONSTELLATIONS || id in BODIES || id in WONDERS);

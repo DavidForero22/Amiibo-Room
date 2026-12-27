@@ -59,7 +59,7 @@ Una habitación se abre al llegar a cierto número de figuras en toda la colecci
 
 | Objeto | Qué hace |
 |---|---|
-| Telescopio | Se mira por él y se recorre el cielo libremente, también de día o con nubes. Hay 19 constelaciones, siete planetas y la luna por descubrir: se dejan en el centro de la lente un momento, y a los planetas hay que acercarse. Lo encontrado queda en un bloc de anillas, con una hoja de apuntes a mano por hallazgo y su fecha; lo que falta es una hoja con una interrogación. Las hojas se pasan tirando de ellas, con los botones o con las flechas |
+| Telescopio | Se mira por él y se recorre el cielo libremente, también de día o con nubes. Hay 19 constelaciones, siete planetas, la luna y 13 objetos lejanos (galaxias, nebulosas, un agujero negro, un púlsar, un cometa, la Voyager 1…) por descubrir: se dejan en el centro de la lente un momento, y a todo lo que no sea una constelación hay que acercarse, a lo más pequeño mucho. Lo encontrado queda en un bloc de anillas, con una hoja de apuntes a mano por hallazgo y su fecha; lo que falta es una hoja con una interrogación y una pista de dónde buscar. Las hojas se pasan tirando de ellas, con los botones o con las flechas |
 | Neón del mando | Se enciende y se apaga (desde 3 figuras) |
 | Luz de la estantería grande | Se enciende y se apaga (desde 1 figura) |
 | Luz de la estantería pequeña | Se enciende y se apaga (desde 5 figuras) |

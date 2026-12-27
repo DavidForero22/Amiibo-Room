@@ -160,7 +160,7 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 						>
 							{written.includes(i + 1) && (found.has(sight.id)
 								? <Notes sight={sight} foundOn={found.get(sight.id)!} />
-								: <p className="notebook-missing" aria-label={t("house.telescope.undiscovered")}>?</p>)}
+								: <Missing sight={sight} />)}
 						</div>
 					))}
 					<div ref={shadow} className="notebook-cast" />
@@ -189,6 +189,18 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 				{t("house.telescope.page", { page, pages: LAST_PAGE })}
 			</p>
 		</dialog>
+	);
+};
+
+/** A sheet still blank, but for where to look. */
+const Missing: React.FC<{ sight: Sight }> = ({ sight }) => {
+	const { t } = useTranslation();
+
+	return (
+		<>
+			<p className="notebook-missing" aria-label={t("house.telescope.undiscovered")}>?</p>
+			<p className="notebook-hint">{t(`house.telescope.sights.${sight.id}.hint`)}</p>
+		</>
 	);
 };
 

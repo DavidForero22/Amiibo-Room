@@ -162,6 +162,84 @@ const notes = {
 		fact: "Lo encontraron haciendo cuentas, antes de verlo. En 1846.",
 		more: "Tiene los vientos más rápidos de todos los planetas.",
 	},
+	andromeda: {
+		label: "",
+		when: "Otoño",
+		fact: "Su luz sale de allí y tarda 2,5 millones de años en llegar.",
+		more: "Se acerca a nosotros: unos 110 km cada segundo.",
+	},
+	magellanicCloud: {
+		label: "",
+		when: "Mejor desde el hemisferio sur",
+		fact: "Es una galaxia que acompaña a la nuestra, a unos 160.000 años luz.",
+		more: "La mancha rosa es la Tarántula: allí nacen estrellas enormes.",
+	},
+	orionNebula: {
+		label: "",
+		when: "Invierno",
+		fact: "Aquí dentro están naciendo estrellas ahora mismo.",
+		more: "Las cuatro del centro son el Trapecio: ellas encienden el gas.",
+	},
+	helix: {
+		label: "",
+		when: "Otoño",
+		fact: "Es lo que queda de una estrella como el Sol: soltó sus capas al espacio.",
+		more: "Al Sol le pasará algo parecido dentro de unos 5.000 millones de años.",
+	},
+	butterfly: {
+		label: "",
+		when: "Verano",
+		fact: "La estrella que hizo las alas está tapada por un cinturón de polvo.",
+		more: "Está a más de 200.000 grados. ¡De las más calientes que se conocen!",
+	},
+	pleiades: {
+		label: "",
+		when: "Invierno",
+		fact: "Las llaman las siete hermanas, aunque son más de mil.",
+		more: "Son jovencísimas: unos 100 millones de años. En Japón se llaman Subaru.",
+	},
+	blackHole: {
+		label: "",
+		when: "Foto publicada en 2019",
+		fact: "Pesa como 6.500 millones de soles. Ni la luz sale de ahí.",
+		more: "El anillo es gas que brilla. Hizo falta medio mundo para verlo.",
+	},
+	pulsar: {
+		label: "",
+		when: "Descubierto en 1967",
+		fact: "Jocelyn Bell Burnell vio sus destellos: uno cada 1,337 segundos.",
+		more: "Al principio lo apodaron «hombrecillos verdes».",
+	},
+	supernova: {
+		label: "",
+		when: "Se vio en febrero de 1987",
+		fact: "La explosión brilló tanto que se veía sin telescopio.",
+		more: "El collar de perlas es gas que la onda de choque ha encendido.",
+	},
+	interstellarComet: {
+		label: "",
+		when: "Descubierto en 2025",
+		fact: "Es solo el tercer visitante de fuera del sistema solar que se ha visto.",
+		more: "Pasó junto al Sol y se marcha. No va a volver.",
+	},
+	kleopatra: {
+		label: "",
+		when: "Descubierto en 1880",
+		fact: "Tiene forma de hueso de perro y mide unos 270 km.",
+		more: "Dos lunas: Alexhelios y Cleoselene, los gemelos de Cleopatra.",
+	},
+	twoSuns: {
+		label: "",
+		when: "Anunciado en 2011",
+		fact: "Desde allí se verían dos atardeceres seguidos.",
+		more: "Es un gigante frío. Lo dibujo a mi manera: nadie lo ha visto.",
+	},
+	voyager: {
+		label: "¡el disco!",
+		when: "Salió en 1977",
+		fact: "Es lo más lejos que ha llegado algo hecho por personas.",
+		more: "Lleva un disco de oro con sonidos y fotos de la Tierra.",
+	},
 };
 
 export default notes;

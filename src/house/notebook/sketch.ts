@@ -1,6 +1,8 @@
-import type { BodySight, ConstellationSight, Sight } from "../telescope/sights";
+import type { BodySight, ConstellationSight, Sight, WonderSight } from "../telescope/sights";
+import type { WonderId } from "../telescope/wonders";
 import { Lens, toAim } from "../telescope/sphere";
 import { Pencil, type Mark, type Point } from "./Pencil";
+import { drawWonder } from "./wonderSketches";
 
 /** Size of the drawings, in their own units. */
 export const SKETCH = { width: 300, height: 236 };
@@ -14,13 +16,31 @@ const FIGURE = { width: 190, height: 150 };
 
 /** Place and radius, for a disc of radius 1. */
 const CRATERS = [[-0.4, -0.35, 0.2], [0.25, -0.5, 0.12], [0.2, 0.15, 0.24], [-0.35, 0.4, 0.15], [-0.7, 0.1, 0.1]] as const;
+/** The seas of the moon where they really are: Imbrium, Serenitatis, Tranquillitatis, Crisium, Fecunditatis, Nubium, Humorum and the Ocean of Storms. */
+const SEAS = [
+	[-0.23, -0.54, 0.24, 0.2], [0.27, -0.46, 0.16, 0.15], [0.51, -0.15, 0.17, 0.17], [0.8, -0.29, 0.09, 0.11],
+	[0.76, 0.14, 0.11, 0.17], [-0.27, 0.34, 0.18, 0.13], [-0.56, 0.41, 0.1, 0.1], [-0.68, -0.18, 0.17, 0.34],
+] as const;
+/** Tycho, from where the longest streaks start. */
+const TYCHO = [-0.14, 0.68] as const;
 const CLOUDS = [-0.5, -0.1, 0.35, 0.7];
 const BANDS = [-0.6, -0.42, -0.1, 0.08, 0.42, 0.62];
 const FAINT_BANDS = [-0.3, 0.2];
+/** The great moons of Jupiter, in radii of the planet. */
+const JOVIAN_MOONS = [-1.75, -1.35, 1.4, 1.7];
 
 /** What is drawn by hand of something seen through the telescope. `isSmall` is only its shape, for the index. */
-export const drawSketch = (sight: Sight, isSmall = false): Mark[] =>
-	sight.kind === "constellation" ? drawConstellation(sight, isSmall) : drawBody(sight, isSmall);
+export const drawSketch = (sight: Sight, isSmall = false): Mark[] => {
+	if (sight.kind === "constellation") return drawConstellation(sight, isSmall);
+	return sight.kind === "body" ? drawBody(sight, isSmall) : drawFar(sight, isSmall);
+};
+
+const drawFar = ({ id }: WonderSight, isSmall: boolean) => {
+	const width = isSmall ? 5 : 2.2;
+	const pencil = new Pencil(id, width);
+	drawWonder(pencil, id as WonderId, width);
+	return pencil.marks;
+};
 
 const drawConstellation = (sight: ConstellationSight, isSmall: boolean) => {
 	const pencil = new Pencil(sight.id, isSmall ? 5 : 2.2);
@@ -95,6 +115,8 @@ const drawBody = ({ id, body, size }: BodySight, isSmall: boolean) => {
 	const width = isSmall ? 6 : 2.2;
 	const pencil = new Pencil(id, width);
 	const radius = isSmall ? 64 : 58 + size * 8;
+	/** A point of the disc, from -1 to 1 in each direction. */
+	const on = (left: number, top: number): Point => [CENTER[0] + left * radius, CENTER[1] + top * radius];
 	const [x, y] = CENTER;
 	const thin = { width: width * 0.7 };
 	/** From one side of the disc to the other, at a height between -1 and 1. */
@@ -109,34 +131,50 @@ const drawBody = ({ id, body, size }: BodySight, isSmall: boolean) => {
 	if (isSmall) return pencil.marks;
 
 	pencil.loop(CENTER, radius + 1, radius - 1, { width: width * 0.5 });
-	switch (body.surface) {
-		case "craters":
-		case "patches":
-			for (const [left, top, crater] of CRATERS) {
-				pencil.loop([x + left * radius, y + top * radius], crater * radius, crater * radius * 0.85, thin);
-			}
+	switch (id) {
+		case "moon":
+			for (const [left, top, width, height] of SEAS) pencil.loop(on(left, top), width * radius, height * radius, thin);
+			pencil.loop(on(...TYCHO), radius * 0.07, radius * 0.07, thin);
+			for (const [left, top] of [[-0.55, 0.62], [0.12, 0.95], [0.32, 0.55], [-0.42, 0.25]]) pencil.line(on(...TYCHO), on(left, top), { width: 1 });
 			break;
-		case "clouds":
-			for (const height of CLOUDS) {
-				const [[left, top], [right]] = across(height);
-				const bend = radius * 0.3;
-				pencil.path(`M${left} ${top}C${left + (right - left) * 0.3} ${top - bend} ${left + (right - left) * 0.6} ${top + bend} ${right} ${top}`, thin);
-			}
+		case "mars":
+			// Syrtis Major, the dark wedge, and the ice of the north
+			pencil.path(`M${on(0.14, -0.3)}Q${on(0.42, -0.14)} ${on(0.3, 0.2)}Q${on(0.2, -0.02)} ${on(0.14, -0.3)}`, thin);
+			pencil.path(`M${on(-0.66, 0.08)}Q${on(-0.2, 0.26)} ${on(0.3, 0.2)}Q${on(0.55, 0.3)} ${on(0.78, 0.22)}`, thin);
+			pencil.loop(on(-0.32, -0.52), radius * 0.16, radius * 0.1, thin);
+			pencil.loop(on(0.04, -0.87), radius * 0.26, radius * 0.09, thin);
 			break;
-		case "bands":
-			for (const height of BANDS) pencil.line(...across(height), thin);
+		case "mercury":
+			for (const [left, top, crater] of CRATERS) pencil.loop(on(left, top), crater * radius, crater * radius * 0.85, thin);
 			break;
-		case "faintBands":
-			for (const height of FAINT_BANDS) {
-				const [from, to] = across(height);
-				// Lying on its side, the bands stand up
-				const stand = ([left, top]: Point): Point => [x + (top - y), y + (left - x)];
-				if (body.tilt) pencil.line(stand(from), stand(to), thin);
-				else pencil.line(from, to, thin);
+		default:
+			if (body.surface === "clouds") {
+				for (const height of CLOUDS) {
+					const [[left, top], [right]] = across(height);
+					const bend = radius * 0.3;
+					pencil.path(`M${left} ${top}C${left + (right - left) * 0.3} ${top - bend} ${left + (right - left) * 0.6} ${top + bend} ${right} ${top}`, thin);
+				}
+			} else if (body.surface === "bands") {
+				for (const height of BANDS) pencil.line(...across(height), thin);
+			} else {
+				for (const height of FAINT_BANDS) {
+					const [from, to] = across(height);
+					// Lying on its side, the bands stand up
+					const stand = ([left, top]: Point): Point => [x + (top - y), y + (left - x)];
+					if (body.tilt) pencil.line(stand(from), stand(to), thin);
+					else pencil.line(from, to, thin);
+				}
 			}
 	}
+	// Phases, as they are seen
+	if (id === "mercury" || id === "venus") pencil.path(`M${on(0, -1)}Q${on(0.7, 0)} ${on(0, 1)}`, { width });
+	if (id === "jupiter") for (const along of JOVIAN_MOONS) pencil.dot(on(along, along * 0.05), 3, PENCIL);
+	// The division between the two brightest rings, and the thin ring of Uranus
+	if (body.hasRings) pencil.path(drawRing(radius, 0.86), thin);
+	if (id === "uranus") pencil.loop(CENTER, radius * 0.34, radius * 1.5, thin);
+	if (id === "neptune") pencil.loop(on(-0.2, 0.36), radius * 0.22, radius * 0.12, thin);
 	if (body.spot) {
-		const spot: Point = [x + radius * 0.35, y + radius * 0.26];
+		const spot: Point = on(0.3, 0.36);
 		pencil.loop(spot, radius * 0.2, radius * 0.11, { ink: "red" });
 		pencil.path(`M236 172Q222 152 ${spot[0] + 17} ${spot[1] + 5}`, { ink: "red", width: 1.8 });
 		pencil.word([250, 190]);
@@ -146,10 +184,10 @@ const drawBody = ({ id, body, size }: BodySight, isSmall: boolean) => {
 };
 
 /** All around but behind the disc. */
-const drawRing = (radius: number) => Array.from({ length: 21 }, (_, i) => {
+const drawRing = (radius: number, scale = 1) => Array.from({ length: 21 }, (_, i) => {
 	const angle = -1 + (i / 20) * 5.14;
-	const along = Math.cos(angle) * radius * 1.75;
-	const down = Math.sin(angle) * radius * 0.42;
+	const along = Math.cos(angle) * radius * 1.75 * scale;
+	const down = Math.sin(angle) * radius * 0.42 * scale;
 	return `${i ? "L" : "M"}${(CENTER[0] + along * 0.94 + down * 0.34).toFixed(1)} ${(CENTER[1] - along * 0.34 + down * 0.94).toFixed(1)}`;
 }).join("");
 

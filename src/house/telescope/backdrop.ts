@@ -4,6 +4,7 @@ import { toDirection, type Direction } from "./sphere";
 
 const FAINT_STARS = 2100;
 const CLOUDS = 110;
+const DUST = 130;
 const TINTS: readonly Tint[] = ["orange", "blue", "yellow"];
 
 /** Bright stars that belong to no figure here. */
@@ -38,7 +39,7 @@ export interface Cloud {
 }
 
 /** What fills the sky around the things to be found. */
-export const buildBackdrop = (): { stars: Star[]; clouds: Cloud[] } => {
+export const buildBackdrop = (): { stars: Star[]; clouds: Cloud[]; dust: Cloud[] } => {
 	const random = sequence(7);
 	const faint = Array.from({ length: FAINT_STARS }, (_, i): Star => ({
 		// Half of them, in the Milky Way
@@ -54,6 +55,10 @@ export const buildBackdrop = (): { stars: Star[]; clouds: Cloud[] } => {
 		stars: [...inFigures, ...lone, ...faint],
 		clouds: Array.from({ length: CLOUDS }, (_, i) => ({
 			at: inMilkyWay((i * 360) / CLOUDS, (random() - 0.5) * 13), size: 0.6 + random(), color: i,
+		})),
+		// Dark lanes that hide part of its light
+		dust: Array.from({ length: DUST }, (_, i) => ({
+			at: inMilkyWay((i * 360) / DUST + random() * 4, (random() - 0.5) * 7), size: 0.12 + random() * 0.3, color: 0,
 		})),
 	};
 };
