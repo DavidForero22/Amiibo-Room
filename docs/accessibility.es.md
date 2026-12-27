@@ -13,6 +13,8 @@ Amiibo Room es un proyecto personal. Su objetivo es cumplir las pautas WCAG 2.2,
 - Usar los objetos y las puertas como botones normales, con los cambios anunciados a los lectores de pantalla.
 - Ampliar la página hasta el 400 %.
 
+![El apartado de accesibilidad en Opciones](images/es/options.webp)
+
 Las opciones se explican en la [guía de usuario](user-guide.es.md#accesibilidad).
 
 ## Límites conocidos

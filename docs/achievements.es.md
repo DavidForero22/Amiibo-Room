@@ -1,17 +1,23 @@
 # Logros de la casa
 
-Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [habitaciones.md](habitaciones.md).
+⬅️ [Volver al README](../README.es.md)
+
+🌐 [English](achievements.md) | Español
+
+Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su dificultad y el lugar donde se desbloquean. Qué hace cada objeto está en [rooms.es.md](rooms.es.md).
 
 **100 logros** ya integrados en el juego y 12 ideas a futuro con figuras concretas, sin programar. Cada uno es un sello de colección, y el menú es el pliego donde se reúnen. Al conseguir uno, sale en una tira de sellos en la esquina inferior derecha.
 
-**Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/logros-cerillas.html). Al final se hicieron como sellos.
+**Propuesta inicial de los iconos:** etiquetas de [caja de cerillas](mockups/matchbox-achievements.es.html). Al final se hicieron como sellos.
 
 ## Cómo funciona
+
+![El pliego de logros, con los conseguidos impresos y los demás en blanco](images/es/achievements.webp)
 
 - **Menú:** el botón «Logros» abre un pliego con 100 sellos. Al pasar el cursor por uno sale su nombre y cómo se consigue; al pulsarlo, se arranca de la hoja para verlo en grande. De los bloqueados solo se dicen la dificultad y el lugar.
 - **Orden:** por nombre, fecha, dificultad o ubicación, en los dos sentidos. Por nombre y por fecha, los bloqueados van al final. De entrada salen primero los más recientes.
 - **Filtros:** por dificultad y por ubicación. El platino no tiene filtro, porque es uno solo.
-- **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. No forma parte de la exportación de la colección, y borrar la colección no los borra.
+- **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. Van en la copia que se exporta. Borrar la colección no los borra; «Borrar todo», sí.
 - **Pruebas:** el panel de desarrollo puede conseguir uno, conseguirlos todos o quitarlos todos. Tras usarlo, también con sus figuras, los logros se ven pero no se guardan: al recargar vuelven los tuyos.
 
 ### Dónde está cada cosa
@@ -31,6 +37,8 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 
 ### Los sellos
 
+![Un sello en grande, con su dificultad, su lugar y su fecha](images/es/stamp.webp)
+
 - **Conseguido:** el sello enseña su dibujo. El color del marco y las estrellas dicen la rareza: una estrella para bronce, dos para plata, tres para oro y cuatro para platino.
 - **Bloqueado:** el sello está sin imprimir. Solo se ven su número y sus estrellas.
 - **Dibujos:** formas planas sobre un papel de 100 × 112, con solo cuatro tintas por cuarto (oscura, papel y dos propias), definidas en `stamps/index.ts`. Las figuras que salen no son ningún personaje concreto.
@@ -39,6 +47,8 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 - **Ya impresos:** el menú no dibuja los sellos al momento, porque con muchos se atasca: usa las imágenes de `stamps/printed/`, una por logro, y así solo se descargan los conseguidos. **Hay que rehacerlas con `npm run stamps` al añadir, cambiar o reordenar logros;** usa Edge o Chrome. El aviso usa las mismas; el sello en grande sí se dibuja al momento.
 
 ### El aviso
+
+![La tira que sale al conseguir un logro](images/es/notice.webp)
 
 - **Tira:** entra por la derecha y se queda quieta unos segundos, más cuanto más difícil es el logro. Con el cursor encima no se va. Al pulsarla, se va antes: sus sellos vuelan igual.
 - **Varios a la vez:** entran juntos, hasta tres.

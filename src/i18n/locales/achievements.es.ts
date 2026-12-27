@@ -1,4 +1,4 @@
-/** Names of the achievements and how each one is won, by the order of docs/logros.md. */
+/** Names of the achievements and how each one is won, by the order of docs/achievements.md. */
 const achievements = {
 	firstContact: { name: "Primer contacto", how: "Toca una figura y descubre su nombre." },
 	pyramid: { name: "Pirámide", how: "Apila cuatro figuras, una encima de otra." },

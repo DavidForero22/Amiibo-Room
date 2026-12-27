@@ -14,7 +14,7 @@ const gold = (goal = 1): Achievement => ({ rarity: "gold", goal });
 
 /**
  * Every achievement, by the place that hints at it. Their texts are in the
- * translation files, and docs/logros.md explains them. What wins each one is
+ * translation files, and docs/achievements.md explains them. What wins each one is
  * where it happens: in the object, in the `achievements.ts` of its room or, if
  * it can happen anywhere, in `everywhere.ts`.
  */

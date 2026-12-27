@@ -31,7 +31,7 @@ const FESTIVITY_NAMES: Record<Festivity, string> = {
 	carnival: "Carnaval", lunarNewYear: "Año Nuevo Chino", saintPatrick: "San Patricio", easter: "Pascua", halloween: "Halloween", christmas: "Navidad",
 };
 
-/** Limits for a room at rest, from docs/casa.md. */
+/** Limits for a room at rest, from docs/house.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
 /** Shortcuts to test a room. Only in development, so its text is not translated. */

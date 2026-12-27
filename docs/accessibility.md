@@ -2,7 +2,7 @@
 
 ⬅️ [Back to the README](../README.md)
 
-🌐 English | [Español](accesibilidad.md)
+🌐 English | [Español](accessibility.es.md)
 
 Amiibo Room is a personal project. It aims to meet WCAG 2.2, level AA. Today it meets it **in part**: what is missing is listed below.
 
@@ -12,6 +12,8 @@ Amiibo Room is a personal project. It aims to meet WCAG 2.2, level AA. Today it 
 - Turn off one-key shortcuts, reduce animations, mute the sound and read what happens when figures move. All of it is remembered.
 - Use things and doors as normal buttons, with changes announced to screen readers.
 - Zoom the page up to 400%.
+
+![The accessibility section in Options](images/en/options.webp)
 
 The options are explained in the [user guide](user-guide.md#accessibility).
 

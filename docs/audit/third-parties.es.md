@@ -2,6 +2,8 @@
 
 ⬅️ [Volver al README](../../README.es.md)
 
+🌐 [English](third-parties.md) | Español
+
 ## A quién se conecta la web
 
 Todos reciben la IP y los datos técnicos normales de cualquier petición.

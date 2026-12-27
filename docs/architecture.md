@@ -23,8 +23,8 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 
 | Path | Contents |
 |---|---|
-| `src/pages` | The house, the only page |
-| `src/house` | The 3D house: engine, rooms, saved state and controls. See [casa.md](casa.md) (in Spanish) |
+| `src/pages` | The house, which is the only page, and the one shown if the application fails |
+| `src/house` | The 3D house: engine, rooms, saved state and controls. See [house.md](house.md) |
 | `src/modules` | Pieces shared by the interface, such as the figure image |
 | `src/context` | Global state providers |
 | `src/logic` | Gift rules and API access |
@@ -32,8 +32,24 @@ Amiibo Room is a single-page application with no backend. Business logic is kept
 | `src/i18n` | Translation setup and English and Spanish text |
 | `src/seo` | Site address and head tags |
 | `src/styles` | CSS files. The shared letter sizes and radii are in `main.css`, and the colours of the house, in `house.css` |
-| `scripts` | Build-time prerendering |
+| `scripts` | What is done at build time, such as prerendering or the weight limits, and the printing of the stamps |
 | `public` | Static files served as they are |
+
+This is how data goes from one part to another:
+
+```mermaid
+flowchart LR
+    api[(AmiiboAPI)] -->|catalog, cached for 24 h| logic[src/logic]
+    meteo[(Open-Meteo)] -.->|only with permission| state[src/house/state]
+    logic --> context[src/context]
+    context --> page[src/pages/House.tsx]
+    state <--> page
+    page --> ui[src/house/ui]
+    page --> engine[src/house/engine]
+    engine --> rooms[src/house/rooms]
+    storage[(Browser)] <--> logic
+    storage <--> state
+```
 
 ## Providers
 
@@ -87,6 +103,8 @@ The first time in each session, a van drives along while the app downloads. When
 
 On a reload there is the blueprint of the house. The name fills with yellow as the loading goes on and, at the end, the bedroom grows from its place in the blueprint until it takes up the screen.
 
+![The van of the first visit and the blueprint shown on a reload](images/en/loading.webp)
+
 - `index.html` decides which one it is (`data-intro`: `van` or `plan`) and paints the background. With reduced animations it is always the blueprint, which fades out.
 - `src/main.tsx` only holds these screens and asks for the rest (`src/mount.tsx`), which `scripts/preloadApp.ts` preloads.
 - The blueprint moves on with `advance()`: up to 85% it follows the bytes of the application as they arrive (`src/download.ts`), and the rest is the first room. It never goes back and has no minimum duration.
@@ -104,6 +122,7 @@ On a reload there is the blueprint of the house. The name fills with yellow as t
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
+| `npm run stamps` | Prints the stamps of the [achievements](achievements.md#the-stamps) again |
 
 ## Build and deployment
 

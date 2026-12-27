@@ -2,6 +2,8 @@
 
 ⬅️ [Back to README](README.md)
 
+🌐 English | [Español](PRODUCT.es.md)
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -29,9 +31,10 @@ Not a catalogue or database viewer: a gacha-style ritual around real Amiibo data
 
 - One page: the house, at `/`.
 - Loop: parcel at the door → open it → the figure moves in → wait two hours (browser notification when ready) → place figures and explore.
-- Rooms open with the number of figures owned. They hold things to tap, secret achievements, a minigame and a telescope.
-- Options: language, reduce animations, export and import to JSON, delete collection (with confirmation) and credits.
-- Everything persists in localStorage; there are no accounts or backend.
+- Rooms open with the number of figures owned. They hold things to tap, 100 secret achievements, a minigame and a telescope.
+- The street, the windows and the roof follow the time of day and, with permission, the local weather. The house dresses up for six festivities.
+- Options: language, accessibility, graphics quality, local weather, festive decorations, export and import to JSON, delete the collection or erase everything (with confirmation) and privacy. The credits are on the sign in the street.
+- Everything persists in the browser; there are no accounts or backend. If the browser does not allow saving, one can still play.
 - Visitors arrive on desktop and mobile browsers.
 
 ## Capabilities and Constraints
@@ -39,13 +42,13 @@ Not a catalogue or database viewer: a gacha-style ritual around real Amiibo data
 - Stack: React 19 + TypeScript, Vite, Three.js, Rapier, i18next, vanilla CSS, react-icons. Deployed on Vercel.
 - Data: community AmiiboAPI fork (`amiiboapi.org/api/amiibo/?type=figure`, 260 figures in December 2026), cached locally. Collections saved before the API switch lack `imgwebp`, so `image` is the fallback.
 - UI languages: English and Spanish. Layouts must tolerate ~30% longer strings.
-- Rooms must stay editable one by one. See [docs/casa.md](docs/casa.md).
+- Rooms must stay editable one by one. See [docs/house.md](docs/house.md).
 
 ## Brand Commitments
 
 - Name: **Amiibo Room**.
 - Fan-made project, not affiliated with or endorsed by Nintendo. Nintendo logos and trade dress must not be used as the product's own branding; Amiibo figure images come from the API.
-- MIT licensed; the options carry the license and disclaimer.
+- MIT licensed; the sign in the street carries the license and disclaimer.
 
 ## Evidence on Hand
 

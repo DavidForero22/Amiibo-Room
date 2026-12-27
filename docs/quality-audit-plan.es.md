@@ -2,7 +2,11 @@
 
 ⬅️ [Volver al README](../README.es.md)
 
+🌐 [English](quality-audit-plan.md) | Español
+
 Plan para auditar Amiibo Room con la guía [Web-Quality-Guide](https://github.com/DavidForero22/Web-Quality-Guide) (verificada el 2026-10-10). Primero clasifica qué medidas aplican al proyecto y por qué; después ordena la auditoría en fases con lo que hay que comprobar, cómo y qué cuenta como cumplido.
+
+> Este es el plan tal como se escribió. Los siete riesgos del apartado 5 ya están resueltos en el código; lo que queda pendiente de accesibilidad está en la [declaración](accessibility.es.md).
 
 ## 1. Perfil del proyecto
 
@@ -60,7 +64,7 @@ Cada fase produce una hoja de resultados (§6). Orden pensado para que lo más a
 
 ### Fase 0. Preparación (½ día)
 
-- [ ] Rama `audit/calidad-web` y carpeta `docs/auditoria/` para evidencias (capturas, informes de Lighthouse, salidas de axe).
+- [ ] Rama `audit/calidad-web` y carpeta `docs/audit/` para evidencias (capturas, informes de Lighthouse, salidas de axe).
 - [ ] Build de producción local (`npm run build && npm run preview`) y URL pública `https://amiiboroom.vercel.app/` como dos entornos de prueba.
 - [ ] Inventario de pantallas y estados a recorrer: intro de la furgoneta, plano, cada habitación, paquete (cerrado, abriéndose, revelado, en espera, catálogo no disponible, colección completa), opciones, cajón, mapa, logros, telescopio, minijuego, 404.
 - [ ] Inventario de recursos externos: abrir DevTools → Network en una sesión limpia y anotar cada dominio y cuándo se contacta.
@@ -75,10 +79,10 @@ Cada fase produce una hoja de resultados (§6). Orden pensado para que lo más a
 | PRIV-02 | Hay un texto de privacidad accesible desde Opciones o el cartel: responsable, qué se guarda en el navegador, a quién se envía la ubicación (Open-Meteo) y la IP (AmiiboAPI, Vercel), sin cuentas ni seguimiento | Existe, en inglés y español, enlazado desde la interfaz y el README |
 | PRIV-05 | Cómo borra el usuario sus datos | Opciones → Borrar explica que logros y espera no se borran; documentar cómo borrar todo (datos del sitio) o añadir «Borrar todo» |
 | PRIV-06 / PRIV-07 | Lista de todo el almacenamiento usado y su finalidad; ausencia de cookies de terceros | Todo es necesario o de preferencia pedida → sin banner; la lista va en el texto de privacidad |
-| PRIV-08 | Cada tercero: qué datos recibe, cuándo, si es imprescindible, su política | Tabla en `docs/auditoria/terceros.md`; ningún tercero carga antes de que haga falta |
+| PRIV-08 | Cada tercero: qué datos recibe, cuándo, si es imprescindible, su política | Tabla en `docs/audit/third-parties.es.md`; ningún tercero carga antes de que haga falta |
 | PRIV-09 | Que ninguna fuente se pide a `fonts.googleapis.com` / `fonts.gstatic.com` | Network limpio de Google Fonts |
 | PRIV-13 | No se pide la edad ni datos que la impliquen | Confirmado |
-| PRIV-17 / 18 | Nota interna de tratamientos y qué hacer si una dependencia sale comprometida | Párrafo en `docs/auditoria/` |
+| PRIV-17 / 18 | Nota interna de tratamientos y qué hacer si una dependencia sale comprometida | Párrafo en `docs/audit/` |
 | COM-01 | Aviso legal mínimo (responsable, contacto) | Presente en créditos o en el texto legal |
 | COM-06 | Patrones oscuros: la espera de 2 h, las notificaciones y los logros no presionan ni engañan; pedir permiso de notificaciones solo tras una acción y con opción clara de rechazar | Sin urgencias falsas ni permisos pedidos al cargar |
 | COM-08 | Ninguna afirmación no verificable («260 figuras», «la colección completa»…) | Datos coinciden con la API o se matizan |
@@ -201,7 +205,7 @@ Detectados al preparar el plan; conviene confirmarlos al principio de cada fase:
 
 ## 6. Cómo registrar los resultados
 
-Una tabla por fase en `docs/auditoria/resultados.md`:
+Una tabla por fase en `docs/audit/results.md`:
 
 | ID | Estado | Evidencia | Acción | Issue |
 |---|---|---|---|---|
