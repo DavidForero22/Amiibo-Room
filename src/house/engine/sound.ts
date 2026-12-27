@@ -16,6 +16,10 @@ interface Tone {
 	slide?: number;
 	/** Times per second it goes up and down, how far in hertz, and how far by the end. */
 	wobble?: readonly [speed: number, from: number, to: number];
+	/** From -1, on the left, to 1. */
+	pan?: number;
+	/** How much of it rings on in a great hall. */
+	echo?: number;
 }
 
 interface Hiss {
@@ -68,6 +72,11 @@ const RISE = { step: 2, most: 4 };
 /** `turn` is the place of an achievement among the ones won in a row, from 0. */
 const rise = (turn: number) => 2 ** ((Math.min(turn, RISE.most) * RISE.step) / 12);
 
+/** The bells of a discovery, one answering the other: pitch, seconds after the first and side. */
+const CHIMES = [[784, 0, -0.5], [1175, 0.17, 0.45], [1568, 0.36, -0.25], [2349, 0.6, 0.3]] as const;
+/** Seconds the great hall goes on ringing. */
+const HALL = 3;
+
 /** Seconds a rub goes on if nobody moves it. */
 const RUB_GRACE = 0.1;
 
@@ -79,6 +88,8 @@ export class Sound {
 	private volume?: GainNode;
 	private isHushed = false;
 	private noise?: AudioBuffer;
+	/** Made the first time something echoes. */
+	private hall?: ConvolverNode;
 	private lastKnock = 0;
 	/** It has just been allowed, and it will be running in a moment. */
 	private isWaking = false;
@@ -177,6 +188,20 @@ export class Sound {
 		for (let i = 0; i < 4; i++) {
 			this.hiss({ frequency: randomBetween(1400, 4200), focus: 3, volume: randomBetween(0.05, 0.16), duration: 0.02, delay: randomBetween(0, 0.35) });
 		}
+	}
+
+	/** Something new in the sky: glass bells from side to side, far into the night. */
+	discovery() {
+		CHIMES.forEach(([frequency, delay, pan], i) => {
+			const volume = 0.09 - i * 0.012;
+			const chime = { delay, pan, echo: 0.8, attack: 0.006 };
+			this.tone({ ...chime, frequency, volume, duration: 2.4 });
+			// The partials of a bell are not those of a string
+			this.tone({ ...chime, frequency: frequency * 2.76, volume: volume * 0.22, duration: 0.9 });
+			this.tone({ ...chime, frequency: frequency * 5.4, volume: volume * 0.07, duration: 0.35, echo: 0.6 });
+			// Almost the same note from the other side, so that it shimmers
+			this.tone({ ...chime, frequency: frequency + 1.7, volume: volume * 0.5, duration: 2.2, pan: -pan });
+		});
 	}
 
 	/** The strike of a tall clock. */
@@ -462,6 +487,36 @@ export class Sound {
 		limiter.connect(volume).connect(context.destination);
 		this.output = limiter;
 		this.volume = volume;
+		// What was ringing stays behind with the old one
+		this.hall = undefined;
+	}
+
+	/** Where to send a sound to put it to one side, and to let it ring on. */
+	private place(pan: number, echo: number) {
+		const context = this.context!;
+		const panner = context.createStereoPanner();
+		panner.pan.value = pan;
+		panner.connect(this.output!);
+		if (echo) {
+			const send = context.createGain();
+			send.gain.value = echo;
+			panner.connect(send).connect((this.hall ??= this.buildHall()));
+		}
+		return panner;
+	}
+
+	/** A hall that does not exist: noise that dies away, a different one for each ear. */
+	private buildHall() {
+		const context = this.context!;
+		const ringing = context.createBuffer(2, context.sampleRate * HALL, context.sampleRate);
+		for (let ear = 0; ear < ringing.numberOfChannels; ear++) {
+			const samples = ringing.getChannelData(ear);
+			for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 2.8;
+		}
+		const hall = context.createConvolver();
+		hall.buffer = ringing;
+		hall.connect(this.output!);
+		return hall;
 	}
 
 	private xylophone(frequency: number, volume: number, delay = 0) {
@@ -470,7 +525,7 @@ export class Sound {
 		this.hiss({ frequency: 2600, focus: 0.8, volume: volume * 0.3, duration: 0.012, delay });
 	}
 
-	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003, slide = duration, wobble }: Tone) {
+	private tone({ frequency, volume, duration, shape = "sine", to, delay = 0, attack = 0.003, slide = duration, wobble, pan, echo = 0 }: Tone) {
 		if (!this.context || this.isSilent) return;
 		const start = this.context.currentTime + delay;
 		const source = this.context.createOscillator();
@@ -488,7 +543,8 @@ export class Sound {
 			swing.start(start);
 			swing.stop(start + duration + attack + 0.05);
 		}
-		source.connect(this.envelope(volume, attack, duration, start));
+		const into = pan === undefined && !echo ? this.output! : this.place(pan ?? 0, echo);
+		source.connect(this.envelope(volume, attack, duration, start, into));
 		source.start(start);
 		source.stop(start + duration + attack + 0.05);
 	}
@@ -509,12 +565,12 @@ export class Sound {
 		source.stop(start + duration + attack + 0.05);
 	}
 
-	private envelope(volume: number, attack: number, decay: number, start: number) {
+	private envelope(volume: number, attack: number, decay: number, start: number, into: AudioNode = this.output!) {
 		const gain = this.context!.createGain();
 		gain.gain.setValueAtTime(0, start);
 		gain.gain.linearRampToValueAtTime(volume, start + attack);
 		gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
-		gain.connect(this.output!);
+		gain.connect(into);
 		return gain;
 	}
 }

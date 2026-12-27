@@ -108,12 +108,6 @@ const notes = {
 		fact: "Aquí vive Próxima, la estrella más cercana después del Sol.",
 		more: "Alfa Centauri no es una estrella: son tres.",
 	},
-	gamepad: {
-		label: "",
-		when: "Cuando quiere",
-		fact: "No sale en ningún atlas. ¿Quién la habrá puesto ahí?",
-		more: "Las dos estrellas de dentro parecen los botones.",
-	},
 	moon: {
 		label: "",
 		when: "Vuelta a la Tierra: 27 días",
@@ -196,13 +190,19 @@ const notes = {
 		label: "",
 		when: "Invierno",
 		fact: "Las llaman las siete hermanas, aunque son más de mil.",
-		more: "Son jovencísimas: unos 100 millones de años. En Japón se llaman Subaru.",
+		more: "Son jovencísimas: unos 125 millones de años. En Japón se llaman Subaru.",
 	},
 	blackHole: {
 		label: "",
 		when: "Foto publicada en 2019",
 		fact: "Pesa como 6.500 millones de soles. Ni la luz sale de ahí.",
 		more: "El anillo es gas que brilla. Hizo falta medio mundo para verlo.",
+	},
+	ton618: {
+		label: "",
+		when: "Anotado en 1957",
+		fact: "Un agujero negro que traga tanto gas que brilla más que galaxias enteras.",
+		more: "Está tan lejos que lo vemos como era antes de que existiera el Sol.",
 	},
 	pulsar: {
 		label: "",

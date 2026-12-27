@@ -57,6 +57,20 @@ const DRAWINGS: Record<WonderId, (pencil: Pencil, width: number) => void> = {
 		for (const [x, y, radius] of [[-14, 10, 17], [-52, 20, 11], [26, 8, 12], [14, -18, 11], [8, 40, 10], [30, -36, 9], [-56, 2, 7], [38, -12, 6]]) pencil.star(at(x, y), radius);
 		for (const [x, y] of [[-30, 46], [-2, 58], [-48, 44]]) pencil.line(at(x, y), at(x + 34, y - 22), { width: 0.9 });
 	},
+	ton618: (pencil, width) => {
+		// The shadow, the disc bent over it and under it, and a jet from each pole
+		pencil.dot(CENTER, 27, PENCIL);
+		pencil.loop(CENTER, 33, 33, { width: width * 0.8 });
+		pencil.path(oval(0, 0, 48, 48, 0, Math.PI * 1.02, Math.PI * 1.98), { width });
+		pencil.path(oval(0, 0, 62, 60, 0, Math.PI * 1.08, Math.PI * 1.92), { width: width * 0.6 });
+		pencil.path(oval(0, 2, 44, 40, 0, 0.3, Math.PI - 0.3), { width: width * 0.6 });
+		pencil.path(oval(0, 11, 104, 27, 0), { width });
+		pencil.path(oval(0, 12, 70, 17, 0, 0, Math.PI), { width: width * 0.7 });
+		for (const side of [-1, 1]) {
+			const from = side < 0 ? -64 : 50;
+			for (const lean of [-9, 0, 9]) pencil.line(at(0, from), at(lean, side * 104), { width: width * (lean ? 0.5 : 1) });
+		}
+	},
 	blackHole: (pencil, width) => {
 		pencil.dot(CENTER, 27, PENCIL);
 		for (const radius of [36, 44, 62]) pencil.loop(CENTER, radius, radius, { width: radius === 62 ? width * 0.6 : width });

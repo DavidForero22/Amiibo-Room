@@ -108,12 +108,6 @@ const notes = {
 		fact: "Home of Proxima, the closest star after the Sun.",
 		more: "Alpha Centauri is not one star: it is three.",
 	},
-	gamepad: {
-		label: "",
-		when: "Whenever it likes",
-		fact: "It is not in any atlas. Who can have put it there?",
-		more: "The two stars inside look like the buttons.",
-	},
 	moon: {
 		label: "",
 		when: "Around the Earth: 27 days",
@@ -196,13 +190,19 @@ const notes = {
 		label: "",
 		when: "Winter",
 		fact: "They are called the seven sisters, but there are more than a thousand.",
-		more: "Very young: about 100 million years. In Japan they are called Subaru.",
+		more: "Very young: about 125 million years. In Japan they are called Subaru.",
 	},
 	blackHole: {
 		label: "",
 		when: "Picture released in 2019",
 		fact: "It weighs as much as 6,500 million suns. Not even light gets out.",
 		more: "The ring is glowing gas. It took half the world to see it.",
+	},
+	ton618: {
+		label: "",
+		when: "Listed in 1957",
+		fact: "A black hole swallowing so much gas that it outshines whole galaxies.",
+		more: "It is so far off that we see it as it was before there was a Sun.",
 	},
 	pulsar: {
 		label: "",

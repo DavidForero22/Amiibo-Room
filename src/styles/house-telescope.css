@@ -24,6 +24,84 @@
     }
 }
 
+/* And leaves it: the lens closes, stays black for a moment and the room is back */
+.telescope[data-leaving] {
+    /* The ring starts wider than the window */
+    overflow: hidden;
+    background: none;
+    pointer-events: none;
+}
+
+.telescope[data-leaving] > canvas {
+    position: relative;
+    animation: telescope-shut 650ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.telescope[data-leaving] > :is(button, .telescope-zoom, .telescope-arrows) {
+    opacity: 0;
+    transition: opacity 120ms;
+}
+
+.telescope-dark {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    animation: telescope-dark 1050ms ease-in forwards;
+}
+
+/* The brass around the lens, as wide as the hole it closes */
+.telescope-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: 0;
+    height: 0;
+    border: 7px solid #d9a94e;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #6b4a17, inset 0 0 0 2px #6b4a17;
+    translate: -50% -50%;
+    animation: telescope-ring 650ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes telescope-shut {
+    from {
+        clip-path: circle(72vmax at 50% 50%);
+    }
+
+    to {
+        clip-path: circle(0 at 50% 50%);
+    }
+}
+
+@keyframes telescope-ring {
+    from {
+        width: 144vmax;
+        height: 144vmax;
+    }
+
+    92% {
+        opacity: 1;
+    }
+
+    to {
+        width: 0;
+        height: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes telescope-dark {
+    0%,
+    62% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
 .telescope > canvas {
     display: block;
     width: 100%;
@@ -78,6 +156,82 @@
     bottom: max(14px, env(safe-area-inset-bottom));
     display: grid;
     gap: 8px;
+}
+
+/* Written by hand beside the zoom: something new is in the notebook */
+.found-notice {
+    position: absolute;
+    right: 76px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    color: #f8f0da;
+    font-family: "Patrick Hand", cursive;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    text-shadow: 0 0 4px #000, 0 0 12px #000;
+    pointer-events: none;
+    animation: found-leave 500ms 4.2s ease-in forwards;
+}
+
+.found-notice svg {
+    flex: none;
+    width: 90px;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px #000);
+}
+
+.found-notice path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.found-notice .found-vane {
+    fill: rgb(248 240 218 / 0.18);
+}
+
+.found-notice .found-ink {
+    stroke: var(--telescope-ink);
+}
+
+.found-notice p {
+    margin: 0 0 2px;
+    animation: found-write 700ms 60ms steps(22) both;
+}
+
+@keyframes found-write {
+    from {
+        clip-path: inset(-30% 100% -30% -10px);
+    }
+
+    to {
+        clip-path: inset(-30% -10px -30% -10px);
+    }
+}
+
+@keyframes found-leave {
+    to {
+        opacity: 0;
+        translate: 0 14px;
+    }
+}
+
+/* Between the button to leave and the zoom */
+@media (max-width: 560px) {
+    .found-notice {
+        right: 72px;
+        gap: 2px;
+        max-width: calc(100vw - 200px);
+        font-size: 1.2rem;
+    }
+
+    .found-notice svg {
+        width: 56px;
+    }
 }
 
 /* A cross, over the button to leave */

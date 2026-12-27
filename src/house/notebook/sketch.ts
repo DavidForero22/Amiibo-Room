@@ -45,7 +45,7 @@ const drawFar = ({ id }: WonderSight, isSmall: boolean) => {
 const drawConstellation = (sight: ConstellationSight, isSmall: boolean) => {
 	const pencil = new Pencil(sight.id, isSmall ? 5 : 2.2);
 	const points = placeStars(sight);
-	const brightest = sight.id === "gamepad" ? -1 : findBrightest(sight);
+	const brightest = findBrightest(sight);
 
 	for (const [from, to] of sight.lines) {
 		if (isSmall) pencil.line(points[from], points[to]);
@@ -57,7 +57,7 @@ const drawConstellation = (sight: ConstellationSight, isSmall: boolean) => {
 		pencil.dot(point, radius, PAPER);
 		pencil.star(point, radius + 1);
 	});
-	if (!isSmall && brightest >= 0) circle(pencil, points[brightest], findRoom(points[brightest], points, sight.lines));
+	if (!isSmall) circle(pencil, points[brightest], findRoom(points[brightest], points, sight.lines));
 	return pencil.marks;
 };
 

@@ -1,4 +1,5 @@
 import achievements from "./achievements.es";
+import details, { facts } from "./details.es";
 import notes from "./notes.es";
 import sights from "./sights.es";
 import type { Catalog } from "./en";
@@ -430,6 +431,8 @@ const es: Catalog = {
 			zoomIn: "Acercar",
 			zoomOut: "Alejar",
 			myStars: "Mis estrellas",
+			noted: "{{noted}} de {{total}} anotados",
+			discovered: "Has descubierto algo…",
 			undiscovered: "Sin descubrir",
 			previous: "Anterior",
 			index: "Índice",
@@ -440,6 +443,11 @@ const es: Catalog = {
 			canvas: "Cielo por el telescopio. Las flechas lo mueven, más y menos acercan y alejan, y Escape sale. Deja algo en el centro para descubrirlo.",
 			sights,
 			notes,
+			details,
+			facts,
+			knowMore: "Para saber más",
+			readOn: "Seguir leyendo",
+			newTab: "Se abre en otra pestaña",
 		},
 		drawer: {
 			title: "Cajón",

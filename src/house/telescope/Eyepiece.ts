@@ -33,6 +33,8 @@ const FIELD = { min: 1, max: 100 };
 const CLOSE_FIELD = 24;
 const MAX_RISE = 88;
 const FIND_SECONDS = 1.3;
+/** How fast a name gets to what it should show, so that it never pops up. */
+const NAME_EASE = 7;
 const FLY_SECONDS = 1.1;
 /** Sweeping the sky, in pixels per second, nothing is discovered. */
 const FAST = 500;
@@ -55,6 +57,17 @@ const closeOf = (sight: Sight) => {
 	return sight.kind === "body" ? CLOSE_FIELD : sight.wonder.close;
 };
 
+/**
+ * How much of its name shows, from 0 to 1. It comes in little by little as the
+ * look gets closer and as the thing gets to the middle, and leaves the same way.
+ */
+const nameShowing = (sight: Sight, field: number, away: number) => {
+	// Constellations are read from where the telescope starts, the rest from where they can be discovered
+	const near = sight.kind === "constellation" ? clamp((105 - field) / 40, 0, 1) : clamp((closeOf(sight) * 2.5 - field) / (closeOf(sight) * 1.5), 0, 1);
+	const centred = clamp((1.8 - away / reachOf(sight, field)) / 1.1, 0, 1);
+	return near * centred;
+};
+
 /** The telescope from inside: moves around the sky and notices what is in the middle of the lens. */
 export class Eyepiece {
 	private readonly options: EyepieceOptions;
@@ -68,6 +81,8 @@ export class Eyepiece {
 	private flight: { from: Aim; to: Aim; fromField: number; toField: number; progress: number } | null = null;
 	private focus: Focus | null = null;
 	private progress = 0;
+	/** How much each name shows right now. */
+	private readonly names = new Map<SightId, number>();
 	/** Pixels slid since the last frame. */
 	private slid = 0;
 	private time = 0;
@@ -140,14 +155,15 @@ export class Eyepiece {
 		if (!this.options.reducedMotion) this.time += dt;
 		this.fly(dt);
 		this.look(dt);
+		this.fadeNames(dt);
 		this.paint();
 	};
 
 	private paint() {
-		const { aim, field, found, focus, progress, time } = this;
+		const { aim, field, found, focus, progress, time, names } = this;
 		this.painter.paint({
 			aim, fieldOfView: field, found, time,
-			named: focus?.state === "found" ? { id: focus.id, text: this.options.nameOf(focus.id) } : null,
+			names, nameOf: this.options.nameOf,
 			finding: focus?.state === "finding" ? { id: focus.id, progress } : null,
 		});
 	}
@@ -163,6 +179,19 @@ export class Eyepiece {
 		this.field = lerp(fromField, toField, t);
 		this.aim = { turn: mod(from.turn + turn * t, 360), rise: lerp(from.rise, to.rise, t) };
 		if (progress === 1) this.flight = null;
+	}
+
+	/** Each name of something discovered goes towards what it should show from here. */
+	private fadeNames(dt: number) {
+		const middle = toDirection(this.aim);
+		const step = 1 - Math.exp(-dt * NAME_EASE);
+		for (const sight of SIGHTS) {
+			if (!this.found.has(sight.id)) continue;
+			const wanted = nameShowing(sight, this.field, angleBetween(middle, sight.at));
+			const shown = lerp(this.names.get(sight.id) ?? 0, wanted, step);
+			if (shown < 0.01 && !wanted) this.names.delete(sight.id);
+			else this.names.set(sight.id, shown);
+		}
 	}
 
 	/** Notices what is in the middle, and discovers it after a while looking at it. */

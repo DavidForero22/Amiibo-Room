@@ -104,7 +104,7 @@ Para añadir uno: ponlo en el catálogo, escribe sus textos en los dos idiomas, 
 | Fuerte de cojines | Apila los tres cojines uno sobre otro. | Plata |
 | Fiesta de pijamas | Acuesta tres figuras sobre los cojines. | Plata |
 | Astrónomo | Descubre tres astros con el telescopio, entre la luna y los planetas. | Plata |
-| Constelación perdida | Encuentra la constelación con forma de mando. | Plata |
+| Medio cielo | Descubre la mitad de lo que se ve por el telescopio. | Plata |
 | El cielo entero | Descubre todo lo que se ve por el telescopio. | Oro |
 
 ## Cocina

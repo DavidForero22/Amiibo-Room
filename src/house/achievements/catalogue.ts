@@ -51,7 +51,7 @@ export const CATALOGUE = {
 		cushionFort: silver(),
 		pyjamaParty: silver(),
 		astronomer: silver(3),
-		lostConstellation: silver(),
+		halfSky: silver(),
 		wholeSky: gold(),
 	},
 	kitchen: {

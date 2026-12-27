@@ -94,7 +94,7 @@ const achievements = {
 	upstairsNeighbour: { name: "Upstairs neighbour", how: "Make the spider come down three times." },
 	summit: { name: "At the summit", how: "Reach the roof." },
 	astronomer: { name: "Astronomer", how: "Discover three of the moon and the planets through the telescope." },
-	lostConstellation: { name: "Lost constellation", how: "Find the constellation shaped like a gamepad." },
+	halfSky: { name: "Half the sky", how: "Discover half of everything there is to see through the telescope." },
 	wholeSky: { name: "The whole sky", how: "Discover everything there is to see through the telescope." },
 	grandFinale: { name: "Grand finale", how: "Set off fireworks ten times." },
 	distantSignal: { name: "Distant signal", how: "Pick up the station of the antenna with the garland on." },

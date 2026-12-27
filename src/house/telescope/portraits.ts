@@ -208,6 +208,76 @@ const blackHole: Shade = (x, y) => {
 	return [light[0] * edge, light[1] * edge, light[2] * edge];
 };
 
+/** Gas so hot that it goes from dark red to nearly white. */
+const fire = (hot: number): Light => [Math.min(255, hot * 330), Math.max(0, hot - 0.2) * 225, Math.max(0, hot - 0.62) * 330];
+
+/**
+ * The quasar TON 618, as quasars are imagined: the shadow of its black hole, the
+ * disc that feeds it seen almost edge on, the far side of that disc bent over
+ * and under the shadow by gravity, a jet from each pole and the dust around.
+ */
+const quasar: Shade = (x, y) => {
+	const [u, v] = turned(x, y, -0.06);
+	const r = Math.hypot(u, v);
+	const around = Math.atan2(v, u);
+	const [cos, sin] = [Math.cos(around), Math.sin(around)];
+	const SHADOW = 0.38;
+	const light: Light = [0, 0, 0];
+
+	// Dust and the stars caught in it
+	const cloud = smooth(1.2, 0.3, Math.hypot(u / 1.75, v / 1.4) + (grain(u * 2.2, v * 2.2, 71) - 0.5) * 0.9);
+	add(light, [104, 68, 50], cloud * (0.15 + 0.85 * grain(u * 5, v * 5, 72)) * 0.7);
+	add(light, [255, 180, 112], cloud * smooth(0.74, 0.86, grain(u * 34, v * 34, 73, 2)) * 0.9);
+	// Space itself, bent in faint circles
+	for (const reach of [1.12, 1.4, 1.72]) {
+		add(light, [128, 150, 214], gauss((r - reach) / 0.01) * (0.03 + 0.2 * grain(cos * 2 + reach * 9, sin * 2, 79)));
+	}
+	// The jets: a white thread in a blue spray that opens as it goes
+	const far = Math.abs(v);
+	const jet = smooth(0.3, 0.6, far) * smooth(2.36, 0.9, far);
+	if (jet > 0) {
+		const strands = grain(u * 20 / (0.6 + far), v * 3.4, 74);
+		add(light, [70, 108, 255], gauss(u / (0.05 + far * 0.11)) * (0.1 + 1.6 * strands * strands) * jet * 0.85);
+		add(light, [232, 242, 255], gauss(u / (0.016 + far * 0.012)) * jet * 1.15);
+		for (const seed of [75, 76]) {
+			const stray = (grain(v * 2.6, seed * 0.37, seed, 2) - 0.5) * 0.4 * far;
+			add(light, [130, 172, 255], gauss((u - stray) / 0.022) * jet * 0.4);
+		}
+	}
+	// The far side of the disc, bent by gravity: wide over the shadow and thinner under it
+	for (const [side, outer, strength] of [[1, 0.9, 1], [-1, 0.68, 0.75]]) {
+		const bent = Math.hypot(u / (1 + 0.7 * gauss(v / 0.24)), v);
+		const band = smooth(SHADOW, SHADOW + 0.05, r) * smooth(outer, SHADOW + 0.06, bent) * smooth(-0.14, 0.14, v * side);
+		if (band <= 0) continue;
+		const streaks = grain(bent * 34 + cos * 1.4, sin * 1.4, 77 + side);
+		add(light, fire(band * (0.16 + 2 * streaks * streaks) * strength), 1);
+	}
+	add(light, [210, 112, 52], gauss((r - 1.0) / 0.018) * 0.22);
+	// The shadow, which nothing leaves, and the thin ring of light around it
+	const shadow = smooth(SHADOW + 0.012, SHADOW - 0.012, r);
+	dim(light, shadow);
+	add(light, [255, 232, 170], gauss((r - SHADOW * 1.05) / 0.016) * (0.85 + 0.3 * grain(cos * 5, sin * 5, 80)));
+	// The disc: its near side passes in front of the shadow, and the far one behind
+	const down = (v + 0.16) / 0.25;
+	const along = Math.hypot(u, down);
+	const turn = Math.atan2(down, u);
+	const ragged = along + (grain(u * 3, down * 3, 81) - 0.5) * 0.4;
+	const disc = smooth(0.4, 0.56, along) * smooth(1.65, 0.55, ragged) * (down < 0 ? 1 : smooth(SHADOW, SHADOW * 1.3, r));
+	if (disc > 0) {
+		const spiral = turn + along * 2.6;
+		const streaks = grain(along * 22 + Math.cos(spiral) * 1.5, Math.sin(spiral) * 1.5, 82, 5);
+		dim(light, disc * 0.6);
+		add(light, fire(disc * (0.12 + 2.2 * streaks * streaks) * (1.4 - along * 0.45)), 1);
+	}
+
+	const edge = fade(x, y, 2.4);
+	// What hides the stars behind has to cover them as well as shine
+	const alpha = Math.max(shadow, Math.min(1, Math.max(...light) / 255)) * edge;
+	if (alpha <= 0) return [0, 0, 0, 0];
+	const by = edge / alpha;
+	return [light[0] * by, light[1] * by, light[2] * by, alpha];
+};
+
 /** The neutron star and its magnetic field. Its beams are painted as they turn. */
 const pulsar: Shade = (x, y) => {
 	const [u, v] = turned(x, y, -0.45);
@@ -505,6 +575,7 @@ const PORTRAITS: Record<Exclude<WonderId, "voyager">, readonly [detail: number, 
 	butterfly: [150, 1.25, butterfly],
 	pleiades: [160, 1.3, pleiadesVeil],
 	blackHole: [120, 1.75, blackHole],
+	ton618: [110, 2.4, quasar],
 	pulsar: [120, 1.3, pulsar],
 	supernova: [150, 1.3, supernova],
 	interstellarComet: [130, 1.45, interstellarComet],

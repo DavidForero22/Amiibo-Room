@@ -1,4 +1,5 @@
 import achievements from "./achievements.en";
+import details, { facts } from "./details.en";
 import notes from "./notes.en";
 import sights from "./sights.en";
 
@@ -432,6 +433,8 @@ const en = {
 			zoomIn: "Zoom in",
 			zoomOut: "Zoom out",
 			myStars: "My stars",
+			noted: "{{noted}} of {{total}} noted",
+			discovered: "You have discovered something…",
 			undiscovered: "Not discovered yet",
 			previous: "Previous",
 			index: "Index",
@@ -442,6 +445,11 @@ const en = {
 			canvas: "Sky through the telescope. The arrows move it, plus and minus zoom, and Escape leaves. Keep something in the middle to discover it.",
 			sights,
 			notes,
+			details,
+			facts,
+			knowMore: "Find out more",
+			readOn: "Keep reading",
+			newTab: "Opens in a new tab",
 		},
 		drawer: {
 			title: "Drawer",

@@ -769,7 +769,10 @@ export class HouseEngine {
 		await new Promise<void>((close) => {
 			// The others are seen with the room behind
 			this.isCovered = id === "telescope";
-			this.events.onScreen({ id, sound: this.sound, close, surface });
+			const uncover = () => {
+				this.isCovered = false;
+			};
+			this.events.onScreen({ id, sound: this.sound, close, uncover, surface });
 		});
 		this.isCovered = false;
 		this.events.onScreen(null);

@@ -1,17 +1,19 @@
 import "@fontsource/patrick-hand/latin-400.css";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
+import type { facts } from "../../i18n/locales/details.en";
 import type { Sound } from "../engine/sound";
 import type { Discoveries } from "../state/discoveries";
 import { SIGHTS, type Sight, type SightId } from "../telescope/sights";
-import { ARRIVAL, enter, leave, type NotebookParts } from "./entrance";
+import { enter, leave, type NotebookParts } from "./entrance";
+import { linksTo } from "./links";
 import { PageTurner } from "./PageTurner";
 import SightSketch from "./SightSketch";
 
 interface Props {
 	found: Discoveries;
-	/** Discovered since the last time it was open. They write themselves when they are reached. */
+	/** Discovered since the last time it was open. It opens at the newest one. */
 	unread: readonly SightId[];
 	sound: Sound;
 	reducedMotion: boolean;
@@ -20,21 +22,50 @@ interface Props {
 	onClose: () => void;
 }
 
-const LAST_PAGE = SIGHTS.length;
+type FactName = keyof typeof facts;
+
 const KEYS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
 
-/** Page of a sight. The first one is the index. */
-const pageOf = (id: SightId) => SIGHTS.findIndex((sight) => sight.id === id) + 1;
+/** Wide enough for the two halves of a sheet side by side. */
+const spread = window.matchMedia("(min-width: 900px) and (min-aspect-ratio: 5/4)");
+const watchSpread = (onChange: () => void) => {
+	spread.addEventListener("change", onChange);
+	return () => spread.removeEventListener("change", onChange);
+};
 
-/** A field notepad, with a sheet of handwritten notes for each thing discovered through the telescope. */
+interface Sheet {
+	key: string;
+	sight?: Sight;
+	/** On a narrow pad, the second sheet of a sight: what to know about it. */
+	isMore?: boolean;
+}
+
+/** The first sheet is the index. Then one for each sight, or two if it has to be split. */
+const sheetsFor = (isWide: boolean, found: Discoveries): Sheet[] => [
+	{ key: "index" },
+	...SIGHTS.flatMap((sight): Sheet[] => {
+		const first = { key: sight.id, sight };
+		return isWide || !found.has(sight.id) ? [first] : [first, { key: `${sight.id}+`, sight, isMore: true }];
+	}),
+];
+
+/** A key that is not there was the second half of a sheet that is now whole. */
+const pageOf = (sheets: readonly Sheet[], key: string) => {
+	const page = sheets.findIndex((sheet) => sheet.key === key);
+	return page >= 0 ? page : Math.max(0, sheets.findIndex((sheet) => sheet.key === key.replace("+", "")));
+};
+
+/** A field notepad, with handwritten notes about each thing discovered through the telescope. */
 const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead, onGo, onClose }) => {
 	const { t } = useTranslation();
-	const [fresh] = useState(unread);
-	const [firstPage] = useState(() => (fresh.length ? pageOf(fresh.at(-1)!) : 0));
-	const [page, setPage] = useState(firstPage);
+	const isWide = useSyncExternalStore(watchSpread, () => spread.matches);
+	const sheets = useMemo(() => sheetsFor(isWide, found), [isWide, found]);
+	/** The key of the sheet on top, which stays when the sheets are counted anew. */
+	const [spot, setSpot] = useState<string>(() => unread.at(-1) ?? "index");
+	const page = pageOf(sheets, spot);
+	const lastPage = sheets.length - 1;
 	/** Sheets that have been needed. Writing all of them from the start would be slow. */
-	const [written, setWritten] = useState<readonly number[]>([firstPage]);
-	const [reached, setReached] = useState<readonly SightId[]>([]);
+	const [written, setWritten] = useState<readonly string[]>([]);
 	const dialog = useRef<HTMLDialogElement>(null);
 	const pad = useRef<HTMLDivElement>(null);
 	const shadow = useRef<HTMLDivElement>(null);
@@ -51,9 +82,9 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 		controls: [closer.current!, bar.current!],
 	});
 
-	const latest = useRef({ onRead });
+	const latest = useRef({ onRead, spot });
 	useEffect(() => {
-		latest.current = { onRead };
+		latest.current = { onRead, spot };
 	});
 
 	// Closed while it is still in the page, it gives the focus back
@@ -84,34 +115,42 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 			pad: pad.current!,
 			sheets: [...pad.current!.querySelectorAll<HTMLElement>(".notebook-sheet")],
 			shadow: shadow.current!,
-			page: firstPage,
+			page: pageOf(sheets, latest.current.spot),
 			reducedMotion,
-			onNeed: (pages) => flushSync(() => setWritten((written) => [...new Set([...written, ...pages])])),
-			onTurn: setPage,
+			onNeed: (pages) => flushSync(() => setWritten((written) => [...new Set([...written, ...pages.map((page) => sheets[page].key)])])),
+			onTurn: (page) => setSpot(sheets[page].key),
 			onRest: (page) => {
-				const sight = SIGHTS[page - 1];
-				if (!sight) return;
-				setReached((reached) => (reached.includes(sight.id) ? reached : [...reached, sight.id]));
-				latest.current.onRead(sight.id);
+				const { sight } = sheets[page];
+				if (sight) latest.current.onRead(sight.id);
 			},
 			onRustle: (isForward, seconds) => sound.rustle(isForward, seconds),
 		});
 		turner.current = created;
 		return () => created.dispose();
-	}, [firstPage, reducedMotion, sound]);
+	}, [sheets, reducedMotion, sound]);
 
-	const inkOf = (id: SightId) => {
-		if (!fresh.includes(id)) return "";
-		return reached.includes(id) ? "is-writing" : "is-unwritten";
-	};
-
-	const sight = SIGHTS[page - 1];
+	const { sight } = sheets[page];
 	const isFound = sight && found.has(sight.id);
+	const turnTo = (key: string) => {
+		holdPad();
+		turner.current?.open(pageOf(sheets, key));
+	};
+	const indexButton = (sight: Sight) => (
+		<button
+			key={sight.id}
+			type="button"
+			aria-label={found.has(sight.id) ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.undiscovered")}
+			onClick={() => turnTo(sight.id)}
+		>
+			{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : <span>?</span>}
+		</button>
+	);
 
 	return (
 		<dialog
 			ref={dialog}
 			className="notebook"
+			data-wide={isWide || undefined}
 			data-leaving={isLeaving || undefined}
 			aria-label={t("house.telescope.notebook")}
 			onCancel={(event) => {
@@ -127,40 +166,31 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 			}}
 		>
 			<div className="notebook-desk">
-				<div ref={pad} className="notebook-pad" tabIndex={-1} style={{ "--read": page / LAST_PAGE } as React.CSSProperties}>
+				<div ref={pad} className="notebook-pad" tabIndex={-1} style={{ "--read": page / lastPage } as React.CSSProperties}>
 					<div className="notebook-board" />
 					{[0, 1, 2].map((i) => <div key={i} className="notebook-under" style={{ "--depth": i } as React.CSSProperties} />)}
-					<div className="notebook-sheet">
-						{written.includes(0) && (
-							<>
-								<h2>{t("house.telescope.myStars")}</h2>
-								<div className="notebook-index">
-									{SIGHTS.map((sight) => (
-										<button
-											key={sight.id}
-											type="button"
-											aria-label={found.has(sight.id) ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.undiscovered")}
-											onClick={() => {
-												holdPad();
-												turner.current?.open(pageOf(sight.id));
-											}}
-										>
-											{found.has(sight.id) ? <SightSketch sight={sight} isSmall /> : <span>?</span>}
-										</button>
-									))}
-								</div>
-							</>
-						)}
-					</div>
-					{SIGHTS.map((sight, i) => (
-						<div
-							key={sight.id}
-							className={`notebook-sheet ${inkOf(sight.id)}`}
-							style={{ "--arrival": i + 1 === firstPage ? `${ARRIVAL}ms` : undefined } as React.CSSProperties}
-						>
-							{written.includes(i + 1) && (found.has(sight.id)
-								? <Notes sight={sight} foundOn={found.get(sight.id)!} />
-								: <Missing sight={sight} />)}
+					{sheets.map(({ key, sight, isMore }, i) => (
+						<div key={key} className="notebook-sheet">
+							{(i === page || written.includes(key)) && (!sight ? (
+								<>
+									<h2>{t("house.telescope.myStars")}</h2>
+									<Tally count={found.size} />
+									{isWide ? (
+										<div className="notebook-spread">
+											{[SIGHTS.slice(0, 20), SIGHTS.slice(20)].map((half, i) => (
+												<div key={i} className="notebook-index is-half">{half.map(indexButton)}</div>
+											))}
+										</div>
+									) : <div className="notebook-index">{SIGHTS.map(indexButton)}</div>}
+								</>
+							) : found.has(sight.id) ? (
+								isWide ? (
+									<>
+										<div className="notebook-half"><Notes sight={sight} foundOn={found.get(sight.id)!} /></div>
+										<div className="notebook-half"><About sight={sight} /></div>
+									</>
+								) : isMore ? <About sight={sight} isAlone /> : <Notes sight={sight} foundOn={found.get(sight.id)!} />
+							) : <Missing sight={sight} />)}
 						</div>
 					))}
 					<div ref={shadow} className="notebook-cast" />
@@ -179,16 +209,64 @@ const Notebook: React.FC<Props> = ({ found, unread, sound, reducedMotion, onRead
 			<div ref={bar} className="notebook-bar">
 				<button type="button" disabled={page === 0} onClick={() => turner.current?.turn(-1)}>{t("house.telescope.previous")}</button>
 				<button type="button" disabled={page === 0} onClick={() => turner.current?.open(0)}>{t("house.telescope.index")}</button>
-				<button type="button" disabled={page === LAST_PAGE} onClick={() => turner.current?.turn(1)}>{t("house.telescope.next")}</button>
+				<button type="button" disabled={page === lastPage} onClick={() => turner.current?.turn(1)}>{t("house.telescope.next")}</button>
 			</div>
 			<button ref={closer} type="button" className="notebook-close" aria-keyshortcuts="Escape" onClick={() => leaveTo(onClose)}>
 				{t("house.telescope.close")}
 				<kbd aria-hidden="true">Esc</kbd>
 			</button>
 			<p className="visually-hidden" role="status">
-				{t("house.telescope.page", { page, pages: LAST_PAGE })}
+				{t("house.telescope.page", { page, pages: lastPage })}
 			</p>
 		</dialog>
+	);
+};
+
+/** How many there are so far, and a line that grows with them. */
+const Tally: React.FC<{ count: number }> = ({ count }) => {
+	const { t } = useTranslation();
+	const line = "M4 9Q80 5 150 9T296 8";
+
+	return (
+		<div className="notebook-tally">
+			<p>{t("house.telescope.noted", { noted: count, total: SIGHTS.length })}</p>
+			<svg viewBox="0 0 300 16" aria-hidden="true">
+				<path d={line} />
+				{count > 0 && <path d={line} pathLength={SIGHTS.length} strokeDasharray={`${count} ${SIGHTS.length}`} />}
+			</svg>
+		</div>
+	);
+};
+
+/** The printed part: the data, a few lines about it and where to read more. */
+const About: React.FC<{ sight: Sight; isAlone?: boolean }> = ({ sight, isAlone }) => {
+	const { t, i18n } = useTranslation();
+	const data = t(`house.telescope.details.${sight.id}.facts`, { returnObjects: true }) as Partial<Record<FactName, string>>;
+	const { wikipedia, nasa } = linksTo(sight.id, i18n.language);
+	const link = (href: string, name: string) => (
+		<a href={href} target="_blank" rel="noreferrer" draggable={false} title={t("house.telescope.newTab")}>
+			{t("house.telescope.readOn")}: {name} ↗
+		</a>
+	);
+
+	return (
+		<>
+			{/* On a sheet of its own it has to say what it is about */}
+			<h3>{isAlone ? t(`house.telescope.sights.${sight.id}.name`) : t("house.telescope.knowMore")}</h3>
+			<dl className="notebook-facts">
+				{(Object.entries(data) as [FactName, string][]).map(([name, value]) => (
+					<div key={name}>
+						<dt>{t(`house.telescope.facts.${name}`)}</dt>
+						<dd>{value}</dd>
+					</div>
+				))}
+			</dl>
+			<p className="notebook-about">{t(`house.telescope.details.${sight.id}.about`)}</p>
+			<p className="notebook-links">
+				{link(wikipedia, "Wikipedia")}
+				{nasa && link(nasa, "NASA")}
+			</p>
+		</>
 	);
 };
 
@@ -204,7 +282,6 @@ const Missing: React.FC<{ sight: Sight }> = ({ sight }) => {
 	);
 };
 
-/** Each paragraph is written after the one before. */
 const Notes: React.FC<{ sight: Sight; foundOn: number }> = ({ sight, foundOn }) => {
 	const { t, i18n } = useTranslation();
 	const date = useMemo(
@@ -215,12 +292,12 @@ const Notes: React.FC<{ sight: Sight; foundOn: number }> = ({ sight, foundOn }) 
 
 	return (
 		<>
-			<h2><span>{t(`house.telescope.sights.${sight.id}.name`)}</span></h2>
+			<h2>{t(`house.telescope.sights.${sight.id}.name`)}</h2>
 			<div><SightSketch sight={sight} label={t(`${note}.label`)} /></div>
-			<p className="notebook-red"><span>{t(`${note}.when`)}</span></p>
-			<p><span>{t(`${note}.fact`)}</span></p>
-			<p className="notebook-aside"><span>{t(`${note}.more`)}</span></p>
-			<p className="notebook-date"><span>{t("house.telescope.writtenOn", { date })}</span></p>
+			<p className="notebook-red">{t(`${note}.when`)}</p>
+			<p>{t(`${note}.fact`)}</p>
+			<p className="notebook-aside">{t(`${note}.more`)}</p>
+			<p className="notebook-date">{t("house.telescope.writtenOn", { date })}</p>
 		</>
 	);
 };

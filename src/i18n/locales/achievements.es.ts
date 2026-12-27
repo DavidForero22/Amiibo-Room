@@ -94,7 +94,7 @@ const achievements = {
 	upstairsNeighbour: { name: "Vecina de arriba", how: "Haz bajar a la araña tres veces." },
 	summit: { name: "En la cima", how: "Llega al tejado." },
 	astronomer: { name: "Astrónomo", how: "Descubre tres astros con el telescopio, entre la luna y los planetas." },
-	lostConstellation: { name: "Constelación perdida", how: "Encuentra la constelación con forma de mando." },
+	halfSky: { name: "Medio cielo", how: "Descubre la mitad de lo que se ve por el telescopio." },
 	wholeSky: { name: "El cielo entero", how: "Descubre todo lo que se ve por el telescopio." },
 	grandFinale: { name: "Gran final", how: "Lanza fuegos artificiales diez veces." },
 	distantSignal: { name: "Señal lejana", how: "Capta la emisora de la antena con la guirnalda encendida." },

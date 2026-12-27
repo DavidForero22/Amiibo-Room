@@ -13,9 +13,6 @@ const CLEAR = "rgb(7 7 13 / 0)";
 const ENTER = 860;
 const LEAVE = 440;
 
-/** When the pad is still enough to start writing on it, in milliseconds. */
-export const ARRIVAL = 520;
-
 /** The pad comes up as if thrown on the desk: it goes a bit too far, drops and settles. */
 export const enter = ({ dialog, pad, tab, controls }: NotebookParts) => {
 	dialog.animate({ backgroundColor: [CLEAR, "rgb(7 7 13 / 0.78)"] }, { duration: 420, easing: "ease-out" });

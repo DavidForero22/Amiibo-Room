@@ -14,6 +14,8 @@ export interface Screen {
 	sound: Sound;
 	/** The person has seen enough. */
 	close: () => void;
+	/** It is about to close: what it covered has to be drawn behind it again. */
+	uncover?: () => void;
 	surface?: TouchSurface;
 }
 

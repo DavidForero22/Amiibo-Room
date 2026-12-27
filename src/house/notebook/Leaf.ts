@@ -87,7 +87,6 @@ export class Leaf {
 	private cut(sheet: HTMLElement, index: number): Strip {
 		const top = index * this.stripHeight;
 		const page = create(sheet.className);
-		page.classList.remove("is-writing");
 		page.style.top = `${-top}px`;
 		page.style.height = `${sheet.clientHeight}px`;
 		page.append(...copyBetween(sheet, top - SPILL, top + this.stripHeight + SPILL));
@@ -103,15 +102,21 @@ export class Leaf {
 const isBetween = (element: HTMLElement, top: number, bottom: number) =>
 	element.offsetTop + element.offsetHeight > top && element.offsetTop < bottom;
 
+/** What is on a sheet. The halves of a wide one are opened up, as each strip needs only bits of them. */
+const partsOf = (sheet: HTMLElement) =>
+	([...sheet.children] as HTMLElement[]).flatMap((child) =>
+		child.classList.contains("notebook-half") || child.classList.contains("notebook-spread") ? ([...child.children] as HTMLElement[]) : [child]);
+
 /** Copies only what can be seen in a strip: twenty whole pages would be too much to move. */
 const copyBetween = (sheet: HTMLElement, top: number, bottom: number) =>
-	([...sheet.children] as HTMLElement[]).filter((child) => isBetween(child, top, bottom)).map((child) => {
+	partsOf(sheet).filter((child) => isBetween(child, top, bottom)).map((child) => {
 		const copy = child.cloneNode(true) as HTMLElement;
 		const cells = child.querySelectorAll<HTMLElement>("button");
 		copy.querySelectorAll("button").forEach((cell, i) => {
 			if (!isBetween(cells[i], top, bottom)) cell.replaceChildren();
 		});
-		copy.style.margin = "0";
+		// The place is already where and as big as the original: the styles that put it there must not do it again
+		Object.assign(copy.style, { position: "static", width: "100%", margin: "0" });
 		const place = create("notebook-place", copy);
 		place.style.cssText = `top: ${child.offsetTop}px; left: ${child.offsetLeft}px; width: ${child.offsetWidth}px; height: ${child.offsetHeight}px`;
 		return place;

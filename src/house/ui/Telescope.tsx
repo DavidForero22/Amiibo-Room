@@ -7,6 +7,7 @@ import Notebook from "../notebook/Notebook";
 import { readDiscoveries, saveDiscoveries } from "../state/discoveries";
 import { BODIES } from "../telescope/bodies";
 import { Eyepiece, type Focus } from "../telescope/Eyepiece";
+import FoundNotice from "./FoundNotice";
 import { SIGHTS, type SightId } from "../telescope/sights";
 import "../../styles/house-telescope.css";
 import "../../styles/house-notebook.css";
@@ -19,7 +20,6 @@ export interface TelescopeProps {
 	onAchieve: Achieve;
 }
 
-const FOUND_CHORD = [523, 659, 784];
 const ZOOM_STEP = 1.5;
 /** In pixels: what is in the middle has to be able to stay there. */
 const SLIDE_STEP = 60;
@@ -37,6 +37,10 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 	const [focus, setFocus] = useState<Focus | null>(null);
 	const [unread, setUnread] = useState<readonly SightId[]>([]);
 	const [isNotebookOpen, setIsNotebookOpen] = useState(false);
+	const [isLeaving, setIsLeaving] = useState(false);
+	/** Counts the things found in this look, so that each one is written anew. */
+	const [notice, setNotice] = useState(0);
+	const [isNoticeShown, setIsNoticeShown] = useState(false);
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const eyepiece = useRef<Eyepiece>(null);
 
@@ -56,7 +60,9 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 			onFind: (id) => {
 				setFound((found) => new Map(found).set(id, Date.now()));
 				setUnread((unread) => [...unread, id]);
-				FOUND_CHORD.forEach((note, i) => screen.sound.pluck(note, 0.12, 1.2, i * 0.09));
+				setNotice((notice) => notice + 1);
+				setIsNoticeShown(true);
+				screen.sound.discovery();
 			},
 		});
 		eyepiece.current = opened;
@@ -69,6 +75,7 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 	useEffect(() => saveDiscoveries(found), [found]);
 
 	useEffect(() => {
+		if (found.size >= SIGHTS.length / 2) onAchieve("halfSky");
 		if (found.size === SIGHTS.length) onAchieve("wholeSky");
 	}, [found, onAchieve]);
 
@@ -76,10 +83,16 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 	useEffect(() => {
 		if (!seen) return;
 		if (seen in BODIES) onAchieve("astronomer", seen);
-		if (seen === "gamepad") onAchieve("lostConstellation");
 	}, [seen, onAchieve]);
 
 	const closeNotebook = () => setIsNotebookOpen(false);
+
+	/** The lens closes before the room is back. */
+	const leave = () => {
+		if (reducedMotion) return screen.close();
+		screen.uncover?.();
+		setIsLeaving(true);
+	};
 
 	const title = seen ? nameOf(seen) : t("house.telescope.something");
 	const hint = seen
@@ -89,19 +102,22 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 	return (
 		<section
 			className="telescope"
+			data-leaving={isLeaving || undefined}
 			role="dialog"
 			aria-modal="true"
 			aria-label={t("house.bedroom.objects.telescope")}
 			onKeyDown={({ key }) => {
-				if (key === "Escape") screen.close();
+				if (key === "Escape") leave();
 			}}
 		>
+			{/* Black for a moment, between the sky and the room */}
+			{isLeaving && <div className="telescope-dark" onAnimationEnd={screen.close} />}
 			<canvas ref={canvas} tabIndex={0} role="application" aria-label={t("house.telescope.canvas")} />
 			<p className="visually-hidden" role="status">{focus && `${title}. ${hint}`}</p>
 			<button type="button" className="telescope-open" onClick={() => setIsNotebookOpen(true)}>
-				{t("house.telescope.notebook")} {found.size}/{SIGHTS.length}
+				{t("house.telescope.notebook")}
 			</button>
-			<button type="button" className="telescope-leave" aria-keyshortcuts="Escape" onClick={screen.close}>
+			<button type="button" className="telescope-leave" aria-keyshortcuts="Escape" onClick={leave}>
 				{t("house.ui.leaveGame")}
 				<kbd aria-hidden="true">Esc</kbd>
 			</button>
@@ -113,6 +129,8 @@ const Telescope: React.FC<TelescopeProps> = ({ screen, reducedMotion, hasArrows,
 					<IoRemove aria-hidden="true" />
 				</button>
 			</div>
+			{isNoticeShown && !isLeaving && <FoundNotice key={notice} reducedMotion={reducedMotion} onDone={() => setIsNoticeShown(false)} />}
+			{isLeaving && <div className="telescope-ring" />}
 			{hasArrows && (
 				<div className="telescope-arrows">
 					{ARROWS.map(({ name, Icon, slide: [x, y] }) => (

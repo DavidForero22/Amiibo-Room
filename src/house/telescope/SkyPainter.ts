@@ -15,8 +15,9 @@ export interface SkyShot {
 	/** Degrees that fit across the lens. */
 	fieldOfView: number;
 	found: ReadonlySet<SightId>;
-	/** The only thing that shows its name. */
-	named: { text: string; id: SightId } | null;
+	/** How much the name of each thing shows, from 0 to 1. Those missing do not show. */
+	names: ReadonlyMap<SightId, number>;
+	nameOf: (id: SightId) => string;
 	/** What is being discovered, from 0 to 1. */
 	finding: { id: SightId; progress: number } | null;
 	/** In seconds, for the twinkling. It stays still with reduced motion. */
@@ -232,16 +233,17 @@ export class SkyPainter {
 		this.disc(x, y, radius * 0.45);
 	}
 
-	private paintFigures({ found, finding, named }: SkyShot) {
+	private paintFigures(shot: SkyShot) {
+		const { found, finding } = shot;
 		for (const sight of SIGHTS) {
 			if (sight.kind !== "constellation") continue;
 			const isFound = found.has(sight.id);
-			if (isFound || finding?.id === sight.id) this.paintFigure(sight, isFound ? 1 : finding!.progress, isFound, named);
+			if (isFound || finding?.id === sight.id) this.paintFigure(sight, isFound ? 1 : finding!.progress, isFound, shot);
 		}
 	}
 
 	/** Draws its lines one after another, up to `progress`. */
-	private paintFigure({ id, at, stars, lines }: ConstellationSight, progress: number, isFound: boolean, named: SkyShot["named"]) {
+	private paintFigure({ id, at, stars, lines }: ConstellationSight, progress: number, isFound: boolean, shot: SkyShot) {
 		const { context, lens } = this;
 		const points = stars.map((star) => lens.project(star.at));
 		context.lineCap = "round";
@@ -266,12 +268,12 @@ export class SkyPainter {
 		context.lineWidth = isFound ? 1.4 : 2.2;
 		context.stroke();
 		const middle = lens.project(at);
-		if (named?.id !== id || !middle) return;
-		this.write(named.text, middle[0], Math.max(...points.map((point) => point?.[1] ?? 0)) + 26);
+		if (middle) this.write(shot, id, middle[0], Math.max(...points.map((point) => point?.[1] ?? 0)) + 26);
 	}
 
 	/** Faint from far, and from farther still nothing, unless it has been found. */
-	private paintWonders({ found, named, fieldOfView, time }: SkyShot) {
+	private paintWonders(shot: SkyShot) {
+		const { found, fieldOfView, time } = shot;
 		const { context, lens } = this;
 		for (const sight of SIGHTS) {
 			if (sight.kind !== "wonder") continue;
@@ -284,17 +286,17 @@ export class SkyPainter {
 			context.globalAlpha = showing * (sight.size > 1.5 ? clamp(fieldOfView / (sight.size * 3), 0.1, 1) : 1);
 			paintWonder(context, sight.id as WonderId, ...point, radius, time);
 			context.globalAlpha = 1;
-			if (named?.id === sight.id) this.writeUnder(named.text, point, radius);
+			this.writeUnder(shot, sight.id, point, radius);
 		}
 	}
 
 	/** Its name, under it but never outside of the lens. */
-	private writeUnder(text: string, [x, y]: readonly [number, number], radius: number) {
+	private writeUnder(shot: SkyShot, id: SightId, [x, y]: readonly [number, number], radius: number) {
 		const lens = this.circle;
-		this.write(text, x, Math.min(y + radius + 24, lens.y + lens.radius - 34));
+		this.write(shot, id, x, Math.min(y + radius + 24, lens.y + lens.radius - 34));
 	}
 
-	private paintBodies({ named }: SkyShot) {
+	private paintBodies(shot: SkyShot) {
 		const { context, lens } = this;
 		// Past the old closest look they grow no more: they would not fit
 		const scale = Math.max(3.6, Math.min(lens.pixelsPerDegree, (this.circle.radius * 2) / 5) * 0.61);
@@ -310,7 +312,7 @@ export class SkyPainter {
 			context.fillStyle = light;
 			this.disc(x, y, halo);
 			paintBody(context, sight.id as BodyId, x, y, radius);
-			if (named?.id === sight.id) this.writeUnder(named.text, point, radius);
+			this.writeUnder(shot, sight.id, point, radius);
 		}
 	}
 
@@ -378,11 +380,17 @@ export class SkyPainter {
 		this.context.fill();
 	}
 
-	private write(text: string, x: number, y: number) {
+	/** The name of something, as much as it shows. */
+	private write({ names, nameOf }: SkyShot, id: SightId, x: number, y: number) {
+		const showing = names.get(id);
+		if (!showing) return;
 		const { context } = this;
+		const before = context.globalAlpha;
+		context.globalAlpha = showing;
 		context.font = this.font;
 		context.textAlign = "center";
 		context.fillStyle = "#cdd9ff";
-		context.fillText(text, x, y);
+		context.fillText(nameOf(id), x, y);
+		context.globalAlpha = before;
 	}
 }
