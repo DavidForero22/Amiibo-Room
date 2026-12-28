@@ -18,7 +18,7 @@ Secret achievements of the rooms: until they are won, the player only sees their
 - **Order:** by name, date, difficulty or place, both ways. By name and by date, the locked ones go at the end. The most recent come first to begin with.
 - **Filters:** by difficulty and by place. Platinum has no filter, because there is only one.
 - **Saving:** in the browser, with the date and the progress of those that count times. They are in the copy that is exported. Deleting the collection does not delete them; "Erase everything" does.
-- **Testing:** the development panel can win one, win them all or remove them all. After using it, also with its figures, achievements are seen but not saved: on reloading, yours are back.
+- **Testing:** the "Pruebas" panel (Ctrl + Alt + P) can win one, win them all or remove them all. After using it, also with its figures, achievements are seen but not saved: on reloading, yours are back.
 
 ### Where everything is
 

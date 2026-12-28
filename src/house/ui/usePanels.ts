@@ -60,7 +60,7 @@ export const usePanels = (isEnabled: boolean) => {
 			if (key === "Alt") {
 				// Or the browser would go to its menu
 				event.preventDefault();
-				if (repeat) return;
+				if (repeat || ctrlKey) return;
 				if (!latest.current.isMapOpen) heldSince = performance.now();
 				return toggle("map");
 			}

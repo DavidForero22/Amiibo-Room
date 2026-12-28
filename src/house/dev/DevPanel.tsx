@@ -34,7 +34,7 @@ const FESTIVITY_NAMES: Record<Festivity, string> = {
 /** Limits for a room at rest, from docs/house.md. */
 const BUDGET = { calls: 120, triangles: 80_000 };
 
-/** Shortcuts to test a room. Only in development, so its text is not translated. */
+/** Shortcuts to test a room. Not for visitors, so its text is not translated. */
 const DevPanel: React.FC<Props> = ({
 	engine, figures, catalog, onAdd, onParcel, onSky, onFestivity, onAchievement, onAllAchievements, onNoAchievements,
 }) => {
@@ -49,7 +49,7 @@ const DevPanel: React.FC<Props> = ({
 
 	useEffect(() => {
 		// To look inside from the browser console
-		Object.assign(window, { house: engine });
+		if (import.meta.env.DEV) Object.assign(window, { house: engine });
 		const timer = setInterval(() => {
 			setCost(engine.cost);
 			setQuality(engine.quality);
@@ -67,7 +67,7 @@ const DevPanel: React.FC<Props> = ({
 	return (
 		<details className="house-dev">
 			<summary>Pruebas</summary>
-			<p>Solo se ve en desarrollo. No toca tu colección y, tras usarlo, los logros no se guardan hasta recargar.</p>
+			<p>Ctrl + Alt + P lo muestra u oculta. No toca tu colección y, tras usarlo, los logros no se guardan hasta recargar.</p>
 			<div>
 				<button type="button" onClick={() => fillUpTo(figures.length + 1)}>Añadir 1 figura</button>
 				<button type="button" onClick={() => fillUpTo(figures.length + 6)}>Añadir 6</button>

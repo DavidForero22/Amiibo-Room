@@ -18,7 +18,7 @@ Logros secretos de las habitaciones: hasta conseguirlos, el jugador solo ve su d
 - **Orden:** por nombre, fecha, dificultad o ubicación, en los dos sentidos. Por nombre y por fecha, los bloqueados van al final. De entrada salen primero los más recientes.
 - **Filtros:** por dificultad y por ubicación. El platino no tiene filtro, porque es uno solo.
 - **Guardado:** en el navegador, con la fecha y el progreso de los que cuentan veces. Van en la copia que se exporta. Borrar la colección no los borra; «Borrar todo», sí.
-- **Pruebas:** el panel de desarrollo puede conseguir uno, conseguirlos todos o quitarlos todos. Tras usarlo, también con sus figuras, los logros se ven pero no se guardan: al recargar vuelven los tuyos.
+- **Pruebas:** el panel de pruebas (Ctrl + Alt + P) puede conseguir uno, conseguirlos todos o quitarlos todos. Tras usarlo, también con sus figuras, los logros se ven pero no se guardan: al recargar vuelven los tuyos.
 
 ### Dónde está cada cosa
 

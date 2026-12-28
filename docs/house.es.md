@@ -24,7 +24,7 @@ Cómo se reparte el código de `src/house/`, para poder cambiar una habitación 
 | `achievements/` | Catálogo de logros |
 | `telescope/` y `notebook/` | El cielo del telescopio y su bloc de apuntes |
 | `ui/` | Componentes de React sobre la escena |
-| `dev/` | Panel «Pruebas», solo en desarrollo |
+| `dev/` | Panel «Pruebas»: se ve en desarrollo y, en cualquier sitio, con Ctrl + Alt + P |
 
 Las dependencias van en una sola dirección, y la página lo une todo:
 

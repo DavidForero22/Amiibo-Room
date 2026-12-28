@@ -42,7 +42,7 @@ export const useSky = () => {
 	const [remembered] = useState(readWeather);
 	const [report, setReport] = useState<WeatherReport | null>(remembered.report);
 	const [status, setStatus] = useState<WeatherStatus>("off");
-	/** To see any sky while testing. */
+	/** To see any sky in test mode. */
 	const [sample, setSample] = useState<Sky | null>(null);
 
 	useEffect(() => {

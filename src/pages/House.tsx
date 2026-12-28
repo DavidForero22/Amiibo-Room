@@ -44,6 +44,7 @@ import { useQuality } from "../house/ui/useQuality";
 import { useSingleKeys } from "../house/ui/useSingleKeys";
 import { useSky } from "../house/ui/useSky";
 import { useSwitch } from "../house/ui/useSwitch";
+import { useTestMode } from "../house/ui/useTestMode";
 import { useWrittenMoves } from "../house/ui/useWrittenMoves";
 import { uncover } from "../intro";
 import { useIntroPlaying } from "../intro/useIntroPlaying";
@@ -59,7 +60,8 @@ import "../styles/house.css";
 import "../styles/house-achievements.css";
 import "../styles/house-stamp-sheet.css";
 
-const DevPanel = import.meta.env.DEV ? lazy(() => import("../house/dev/DevPanel")) : null;
+/** Only downloaded when the test mode is turned on. */
+const DevPanel = lazy(() => import("../house/dev/DevPanel"));
 
 /** The address that opens the privacy notice, for links from outside. */
 const PRIVACY_HASH = "#privacy";
@@ -101,6 +103,7 @@ const House = () => {
 	const areLettersOn = useSingleKeys();
 	const quality = useQuality();
 	const keyHints = useKeyHints();
+	const isTestMode = useTestMode();
 	/** Tapping figures puts them in the drawer. It ends when the drawer closes. */
 	const [isQuick, setIsQuick] = useState(false);
 	const house = useHouseEngine({
@@ -211,6 +214,16 @@ const House = () => {
 	const sendSample = (sample: Figure) => {
 		setIsTesting(true);
 		delivery.sendSample(sample);
+	};
+
+	/** A made up sky or festivity is testing too: what it wins is not saved. */
+	const trySky: typeof weather.setSample = (sample) => {
+		if (sample) setIsTesting(true);
+		weather.setSample(sample);
+	};
+	const tryFestivity: typeof festivities.setSample = (sample) => {
+		if (sample) setIsTesting(true);
+		festivities.setSample(sample);
 	};
 
 	const hasDrawer = collected > 0;
@@ -382,7 +395,7 @@ const House = () => {
 							)
 						)}
 					</div>
-					{DevPanel && (
+					{isTestMode && (
 						<Suspense fallback={null}>
 							<DevPanel
 								engine={engine}
@@ -390,8 +403,8 @@ const House = () => {
 								catalog={catalog ?? []}
 								onAdd={addSamples}
 								onParcel={sendSample}
-								onSky={weather.setSample}
-								onFestivity={festivities.setSample}
+								onSky={trySky}
+								onFestivity={tryFestivity}
 								onAchievement={winSample}
 								onAllAchievements={winAll}
 								onNoAchievements={loseAll}
