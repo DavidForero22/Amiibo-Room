@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 
 /**
  * Whether the test panel is shown: Ctrl + Alt + P shows or hides it,
- * also on the published site. It starts shown only in development, and nothing
- * is remembered.
+ * also on the published site. It always starts hidden, and nothing is
+ * remembered.
  */
 export const useTestMode = () => {
-	const [isOn, setIsOn] = useState(import.meta.env.DEV);
+	const [isOn, setIsOn] = useState(false);
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {

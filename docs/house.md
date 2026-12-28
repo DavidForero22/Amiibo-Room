@@ -24,7 +24,7 @@ How the code of `src/house/` is divided, so that a room can be changed without t
 | `achievements/` | Catalogue of achievements |
 | `telescope/` and `notebook/` | The sky of the telescope and its notebook |
 | `ui/` | React components over the scene |
-| `dev/` | The "Pruebas" (tests) panel: shown in development and, anywhere, with Ctrl + Alt + P |
+| `dev/` | The "Pruebas" (tests) panel: hidden until Ctrl + Alt + P, also on the published site |
 
 Dependencies go in a single direction, and the page joins everything together:
 
